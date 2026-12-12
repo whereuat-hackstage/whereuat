@@ -30,6 +30,8 @@ export default function AppLayout() {
     >
       {/* Read by VoiceOver for the back button. */}
       <Stack.Screen name="index" options={{ title: 'Groups' }} />
+      {/* The map also opens from a group (/map?group=<id>). */}
+      <Stack.Screen name="group" options={{ title: 'Group' }} />
     </Stack>
   );
 }
