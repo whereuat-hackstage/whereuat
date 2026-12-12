@@ -7,6 +7,7 @@ import { PlaceCard } from './PlaceCard';
 import { type Place } from './places';
 import {
   type AppMessage,
+  type HeatCell,
   type MemberPin,
   parsePageMessage,
   toPageScript,
@@ -22,6 +23,8 @@ const PAGE_BASE_URL = 'https://map.whereuat.local/';
 type FestivalMapProps = {
   /** Group members to show as live dots (#13). Omit for the plain festival map. */
   members?: MemberPin[];
+  /** Festival heatmap cells (#30), drawn on the ground under the model. */
+  heatmap?: HeatCell[];
   /** Centres the map here; a new object (even with the same coordinates) centres again. */
   focus?: { lat: number; lng: number } | null;
   /** Overlays drawn above the map, e.g. the member list. */
@@ -29,7 +32,7 @@ type FestivalMapProps = {
 };
 
 /** The festival map: a MapLibre page bundled in the app (map-web/), shown in a WebView. */
-export function FestivalMap({ members, focus, children }: FestivalMapProps) {
+export function FestivalMap({ members, heatmap, focus, children }: FestivalMapProps) {
   const webView = useRef<Pick<WebView, 'injectJavaScript'> | null>(null);
   const [html, setHtml] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
@@ -64,6 +67,12 @@ export function FestivalMap({ members, focus, children }: FestivalMapProps) {
       );
     }
   }, [ready, membersJson]);
+
+  useEffect(() => {
+    if (ready && heatmap) {
+      webView.current?.injectJavaScript(toPageScript({ type: 'setHeatmap', cells: heatmap }));
+    }
+  }, [ready, heatmap]);
 
   useEffect(() => {
     if (ready && focus) {

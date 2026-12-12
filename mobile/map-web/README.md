@@ -32,10 +32,28 @@ Page → app (`window.ReactNativeWebView.postMessage(JSON.stringify(message))`):
 
 App → page (`injectJavaScript(toPageScript(message))`, which calls `window.whereuat.receive`):
 
-| Message                         | Effect                                   |
-| ------------------------------- | ---------------------------------------- |
-| `{ type: 'clearSelection' }`    | Removes the selected place's highlight   |
-| `{ type: 'setViewMode', mode }` | `3d`: tilts to 60°. `2d`: flat, north up |
+| Message                           | Effect                                                                                                                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{ type: 'clearSelection' }`      | Removes the selected place's highlight                                                                                                                                       |
+| `{ type: 'setViewMode', mode }`   | `3d`: tilts to 60°. `2d`: flat, north up                                                                                                                                     |
+| `{ type: 'setMembers', members }` | Replaces the people on the map (#13): `[{ id, name, lat, lng, me, stale }]`. `me` is drawn blue, `stale` (no update for 60 s) grey, the others pink                          |
+| `{ type: 'focus', lat, lng }`     | Centres the map there, zooming in to at least 17.5                                                                                                                           |
+| `{ type: 'setHeatmap', cells }`   | Replaces the crowd heatmap (#30): `[{ h3, lat, lng, people }]` from `GET /festival/heatmap`. The app polls it every 30 s while the map screen is focused and the app is open |
+
+## Layers
+
+Bottom to top (#30):
+
+1. Base map (OpenFreeMap `dark`)
+2. Festival board: a flat dark fill of the festival area (`src/board.ts`, the same corners as the
+   backend's `whereuat.festival.area`). It hides the base map's streets under the festival. Flat on
+   purpose: a `fill-extrusion` would hide the heatmap
+3. Festival places: coloured polygons and outlines, also the tap targets (`src/places.ts`)
+4. Crowd heatmap: a MapLibre `heatmap` layer, one point per H3 cell weighted by `people`, blended
+   like a population density map, yellow to dark red (`src/heatmap.ts`)
+5. 3D model, from zoom 15 (`src/model.ts`)
+6. Place names, from zoom 17
+7. People: dots and names, always on top (`src/members.ts`)
 
 ## Festival places
 

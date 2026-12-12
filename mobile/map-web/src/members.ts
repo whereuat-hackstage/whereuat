@@ -29,6 +29,8 @@ export function addMembers(map: Map): void {
     source: SOURCE,
     paint: {
       'circle-radius': 7,
+      // Lie flat on the ground when the map is tilted, like the rest of the map.
+      'circle-pitch-alignment': 'map',
       'circle-color': ['case', ['get', 'me'], ME_COLOR, ['get', 'stale'], STALE_COLOR, LIVE_COLOR],
       'circle-stroke-width': 2,
       'circle-stroke-color': '#ffffff',
