@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Verify your email</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f8f9fa; color: #333; }
+        .container { max-width: 500px; margin: 40px auto; background: #fff; padding: 30px; border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07); }
+        .code { font-size: 32px; font-weight: bold; letter-spacing: 8px; text-align: center; padding: 16px;
+            background: #f1f3f5; border-radius: 6px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Hello <span th:text="${username}">user</span>!</h2>
+    <p>Thanks for signing up to WhereUAt! Enter this code in the app to verify your email address:</p>
+    <p class="code" th:text="${code}">000000</p>
+    <p>The code expires in 10 minutes.</p>
+    <p>If you didn't create this account, you can ignore this email.</p>
+    <p>The WhereUAt team</p>
+</div>
+</body>
+</html>
