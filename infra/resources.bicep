@@ -12,7 +12,7 @@ param backendCpu int
 param backendMaxReplicas int
 param redisSku string
 param budgetStartDate string
-@description('GitHub repository (owner/name) whose `main` branch may deploy and tear down (#16, #17)')
+@description('GitHub repository whose `main` branch may deploy and tear down (#16, #17), as in the OIDC subject claim (owner@ownerId/name@repoId)')
 param githubRepository string
 
 var suffix = take(uniqueString(subscription().id, environmentName), 8)

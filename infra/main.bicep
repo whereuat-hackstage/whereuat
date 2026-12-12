@@ -38,8 +38,8 @@ param redisSku string = 'Balanced_B1'
 @description('Budget alerts and dates (design §16)')
 param budgetStartDate string = '2026-12-01'
 
-@description('GitHub repository whose main branch deploys and tears down through OIDC')
-param githubRepository string = 'whereuat-hackstage/whereuat'
+@description('GitHub repository whose main branch deploys and tears down through OIDC, as it appears in the OIDC subject claim. The repository uses immutable subjects (owner@ownerId/name@repoId; GET repos/{repo}/actions/oidc/customization/sub)')
+param githubRepository string = 'whereuat-hackstage@368142224/whereuat@1493641024'
 
 var tags = {
   'azd-env-name': environmentName
