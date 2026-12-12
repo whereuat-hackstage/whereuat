@@ -10,7 +10,8 @@ export type Group = {
   memberCount: number;
   createdAt: string;
 };
-export type Member = { userId: string; username: string };
+/** `phone`: E.164 or null; for location by SMS. Missing from servers older than that feature. */
+export type Member = { userId: string; username: string; phone?: string | null };
 export type Details = Omit<Group, 'memberCount'> & { members: Member[] };
 export const link = (code: string) => 'whereuat://join/' + code;
 

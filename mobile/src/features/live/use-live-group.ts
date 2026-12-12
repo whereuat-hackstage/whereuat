@@ -5,6 +5,7 @@ import { AppState } from 'react-native';
 
 import { useMyPosition } from '@/features/location/sender';
 import { type MemberPin } from '@/features/map/protocol';
+import { useSmsPins } from '@/features/sms/store';
 import { refreshDetails, useGroups } from '@/groups/store';
 import { realtime } from '@/realtime/stomp-client';
 
@@ -80,7 +81,10 @@ export type MemberInfo = {
   lng: number | null;
   /** Milliseconds since the last fix, or null without one. */
   ageMs: number | null;
+  /** Not live: no update for a minute, or the position came by SMS. */
   stale: boolean;
+  /** The position is one they texted us (newer than any live one). */
+  viaSms: boolean;
   acc: number | null;
   bat: number | null;
   /** Metres from us, when both positions are known. */
@@ -99,7 +103,8 @@ function distanceMetres(aLat: number, aLng: number, bLat: number, bLng: number):
 
 /**
  * The group as the map shows it: us first, then members with a recent position, then the
- * rest. Positions are live; names come from the group details. Without a group: only us.
+ * rest. Positions are live, or texted by SMS when newer; names come from the group details,
+ * or from the members cached on the device when offline. Without a group: only us.
  */
 export function useGroupMembers(groupId: string | null): {
   groupName: string | undefined;
@@ -108,6 +113,8 @@ export function useGroupMembers(groupId: string | null): {
 } {
   useGroupSubscription(groupId);
   const positions = useLivePositions((state) => state.positions);
+  const smsPins = useSmsPins((state) => state.pins);
+  const contacts = useGroups((state) => state.contacts);
   const mine = useMyPosition((state) => state.position);
   const account = useGroups((state) => state.account);
   const now = useNow(STALE_CHECK_MS);
@@ -120,13 +127,21 @@ export function useGroupMembers(groupId: string | null): {
     staleTime: 0,
   });
 
-  const others = groupId ? (details.data?.members ?? []).filter((m) => m.userId !== account) : [];
+  const cached = Object.entries(contacts ?? {}).flatMap(([userId, contact]) =>
+    groupId && contact.groupIds.includes(groupId) ? [{ userId, username: contact.name }] : [],
+  );
+  const others = groupId
+    ? (details.data?.members ?? cached).filter((m) => m.userId !== account)
+    : [];
   // Someone sending before the details load (or who just joined) still shows up.
   const ids = new Set(groupId ? [...others.map((m) => m.userId), ...Object.keys(positions)] : []);
   const names = new Map(others.map((m) => [m.userId, m.username]));
 
   const members: MemberInfo[] = [...ids].map((id) => {
-    const position = positions[id];
+    const live = positions[id];
+    const sms = smsPins[id];
+    const viaSms = sms !== undefined && (!live || sms.t > live.ts);
+    const position = viaSms ? { ...sms, bat: null, ts: sms.t } : live;
     const ageMs = position ? now - position.ts * 1000 : null;
     return {
       id,
@@ -135,7 +150,8 @@ export function useGroupMembers(groupId: string | null): {
       lat: position?.lat ?? null,
       lng: position?.lng ?? null,
       ageMs,
-      stale: ageMs === null || ageMs > STALE_AFTER_MS,
+      stale: viaSms || ageMs === null || ageMs > STALE_AFTER_MS,
+      viaSms,
       acc: position?.acc ?? null,
       bat: position?.bat ?? null,
       distanceM:
@@ -157,6 +173,7 @@ export function useGroupMembers(groupId: string | null): {
       lng: mine.lng,
       ageMs: now - mine.ts,
       stale: false,
+      viaSms: false,
       acc: mine.acc,
       bat: null,
       distanceM: null,
@@ -166,7 +183,19 @@ export function useGroupMembers(groupId: string | null): {
   const pins: MemberPin[] = members.flatMap((m) =>
     m.lat === null || m.lng === null
       ? []
-      : [{ id: m.id, name: m.name, lat: m.lat, lng: m.lng, me: m.me, stale: m.stale }],
+      : [
+          {
+            id: m.id,
+            name: m.viaSms
+              ? `${m.name} · SMS ${Math.max(1, Math.round((m.ageMs ?? 0) / 60_000))} min`
+              : m.name,
+            lat: m.lat,
+            lng: m.lng,
+            me: m.me,
+            stale: m.stale,
+            sms: m.viaSms,
+          },
+        ],
   );
   return { groupName: groupId ? details.data?.name : undefined, members, pins };
 }

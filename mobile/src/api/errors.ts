@@ -20,6 +20,7 @@ export const KNOWN_ERROR_CODES = [
   'INVALID_REFRESH_TOKEN',
   'REFRESH_TOKEN_REUSED',
   'USER_NOT_FOUND',
+  'INVALID_PHONE',
   'TRY_AGAIN',
 ] as const;
 

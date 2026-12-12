@@ -10,6 +10,7 @@ const NAME_LAYER = 'members-name';
 const LIVE_COLOR = '#FF2D95';
 const STALE_COLOR = '#8a8a8a';
 const ME_COLOR = '#3B82F6';
+const SMS_COLOR = '#F5A524';
 /** Zoom used when the app centres the map on someone. */
 const FOCUS_ZOOM = 17.5;
 
@@ -29,7 +30,16 @@ export function addMembers(map: Map): void {
     source: SOURCE,
     paint: {
       'circle-radius': 7,
-      'circle-color': ['case', ['get', 'me'], ME_COLOR, ['get', 'stale'], STALE_COLOR, LIVE_COLOR],
+      'circle-color': [
+        'case',
+        ['get', 'me'],
+        ME_COLOR,
+        ['get', 'sms'],
+        SMS_COLOR,
+        ['get', 'stale'],
+        STALE_COLOR,
+        LIVE_COLOR,
+      ],
       'circle-stroke-width': 2,
       'circle-stroke-color': '#ffffff',
     },

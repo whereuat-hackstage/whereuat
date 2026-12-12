@@ -136,6 +136,11 @@ export default function GroupsScreen() {
       <Button variant="link" title="Festival map" onPress={() => router.push('/map')} />
       <Button
         variant="link"
+        title={user?.phone ? `Phone for SMS: ${user.phone}` : 'Add your phone for SMS'}
+        onPress={() => router.push('/phone')}
+      />
+      <Button
+        variant="link"
         title="Log out"
         loading={logout.isPending}
         onPress={() => logout.mutate()}

@@ -55,6 +55,8 @@ export type UserProfile = {
   id: string;
   username: string;
   email: string;
+  /** E.164, shown to our group members for location by SMS; null if not set. */
+  phone?: string | null;
   /** ISO-8601 instant. */
   createdAt: string;
   /** ISO-8601 instant, null while the account is pending. */

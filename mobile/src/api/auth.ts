@@ -77,6 +77,15 @@ export const authApi = {
     return apiRequest('/me');
   },
 
+  /** Stored as E.164; `400 INVALID_PHONE` if it isn't an international number. */
+  setPhone(phone: string): Promise<UserProfile> {
+    return apiRequest('/me/phone', { method: 'PUT', body: { phone } });
+  },
+
+  deletePhone(): Promise<UserProfile> {
+    return apiRequest('/me/phone', { method: 'DELETE' });
+  },
+
   async deleteMe(): Promise<void> {
     await apiRequest('/me', { method: 'DELETE' });
     await tokenStore.clear();
