@@ -4,9 +4,13 @@ import com.microsoft.azure.functions.ExecutionContext;
 import com.microsoft.azure.functions.HttpRequestMessage;
 import com.microsoft.azure.functions.HttpResponseMessage;
 import com.microsoft.azure.functions.HttpStatus;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,12 +18,13 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_SELF;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class QrHandlerTest {
@@ -73,12 +78,24 @@ class QrHandlerTest {
 
     @Test
     void logsOnlyFailureClass() {
-        Logger logger = mock();
+        var logger = Logger.getAnonymousLogger();
+        logger.setUseParentHandlers(false);
+        logger.setLevel(Level.ALL);
+        var records = new ArrayList<LogRecord>();
+        logger.addHandler(new Handler() {
+            @Override public void publish(LogRecord record) { records.add(record); }
+            @Override public void flush() {}
+            @Override public void close() {}
+        });
         when(context.getLogger()).thenReturn(logger);
         headers.put("authorization", "broken");
         function.run(request, QrFunctionTest.CODE, context);
         verify(request).createResponseBuilder(HttpStatus.SERVICE_UNAVAILABLE);
-        verify(logger).warning(IllegalStateException.class.getName());
-        verifyNoMoreInteractions(logger);
+        assertEquals(1, records.size());
+        var record = records.getFirst();
+        assertEquals(Level.WARNING, record.getLevel());
+        assertEquals(IllegalStateException.class.getName(), record.getMessage());
+        assertNull(record.getThrown());
+        assertNull(record.getParameters());
     }
 }
