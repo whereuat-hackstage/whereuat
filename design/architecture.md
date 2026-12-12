@@ -231,8 +231,14 @@ transaction is not possible. Instead:
 - **Join:** (1) reserve the group in `user:{u}:groups` with a Lua script that only adds it
   while the user is in fewer than 10 groups, so the limit holds under concurrent joins;
   (2) a Lua script on the group slot checks the group exists, the user isn't a member and
-  `ZCARD < 50`, then `ZADD`s; (3) if the group is full or gone, the reservation is removed.
-  Joining a group you're already in is a no-op.
+  `ZCARD < 50` and that the scanned code is **still the group's current join code** (so a
+  code rotated mid-request can't be used), then `ZADD`s; (3) if the group is full or gone,
+  the reservation is removed. Joining a group you're already in is a no-op.
+- **Per-user serialization:** join and leave/remove each hold `lock:membership:{userId}`
+  (`SET NX PX 5000`, released with compare-and-delete) for the user whose membership
+  changes. Otherwise a concurrent join and leave by the same user could interleave across
+  the two slots and leave `user:{u}:groups` and the member set out of sync. Different users
+  never contend; if the lock can't be taken within 3 s the request returns `503 TRY_AGAIN`.
 - **Leave / remove:** remove from `user:{u}:groups` first, then a Lua script on the group
   slot `ZREM`s the member and applies the rules below. If the second step fails,
   membership is intact and a retry (or the reconciliation job) repairs the index.
