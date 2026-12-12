@@ -489,8 +489,18 @@ from Redis), so multi-replica behaviour is exercised from day one.
   `membership.invalidate`; all replicas evict it. The replica that made the change evicts at
   once, and a load that overlaps an eviction isn't cached. A join that fails after reserving
   the index slot (§6.3) also publishes, since a cache may have loaded the reserved entry.
-- When a user is removed from a group, the replica holding their connection also drops
-  their STOMP subscription to that group and sends `/user/queue/events`.
+- When a user leaves or is removed from a group (or it's deleted), the `member.left` /
+  `group.deleted` event reaches every replica watching it; the replica holding the user's
+  connection drops their topic subscription in the broker (so no more events or
+  locations) and sends `{type: "group.removed"}` on `/user/queue/events`.
+- Logout (one session), password reset and account deletion (all sessions) publish the
+  user id, plus the session id on logout, on `user.revoked`; every replica closes the
+  matching WebSockets (close code 4001). Access tokens carry their session id (`sid`, the
+  refresh-token family), and `CONNECT` refuses tokens whose session ended, whose user is
+  gone, or that were issued before the user's `sessionsRevokedAt` (§11.2).
+- A socket is closed (code 4002) once its access token expires, so a `user.revoked` message
+  a replica missed leaves a socket open for at most one access-token lifetime. A socket
+  stays tracked until it has actually closed; failed closes are retried every 15 s.
 
 ### 8.5 Presence
 
@@ -683,19 +693,23 @@ Rules:
 - **Hashing:** Argon2id (Spring Security `Argon2PasswordEncoder`, OWASP parameters
   m = 19 MiB, t = 2, p = 1). A semaphore limits concurrent hashes per replica (e.g. 4) so
   sign-up spikes can't exhaust the 2–4 GiB replicas.
-- **Access token:** JWT, **ES256**, 15 min, claims `sub`, `username`, `email_verified`.
+- **Access token:** JWT, **ES256**, 15 min, claims `sub`, `username`, `email_verified`,
+  `sid` (the refresh-token family it came from).
   The private key is in Key Vault; the public key is at `/.well-known/jwks.json` for the
   QR Function.
 - **Accepted trade-off:** access tokens are stateless, so after logout or a password reset
   an already-issued access token stays valid until it expires (**at most 15 min**).
   Refresh tokens are revoked immediately. Checking every request (and later every
-  WebSocket frame) against Redis isn't worth it for that window.
+  WebSocket frame) against Redis isn't worth it for that window. WebSocket `CONNECT` is
+  the exception (below), since a socket outlives its token.
 - **Refresh token:** opaque 256-bit random value, stored only as a SHA-256 hash in Redis
   (`refresh:{hash}` → `userId, familyId`, EX 7 days). **Rotated on every use**; reusing
   an old token revokes the whole family (theft detection).
-- **WebSockets:** the access token is checked on STOMP `CONNECT`. The app reconnects with
-  a fresh token after refresh. Logout and password reset publish `user.revoked` so every
-  replica closes that user's sockets.
+- **WebSockets:** the access token is checked on STOMP `CONNECT`, including against Redis:
+  its `sid` must not be revoked, the user must exist, and it must be issued after
+  `sessionsRevokedAt`. Sockets close when their token expires and the app reconnects with
+  a fresh one. Logout, password reset and account deletion publish `user.revoked` so every
+  replica closes the ended sessions' sockets (§8.4).
 - **Mobile:** tokens are kept in `expo-secure-store`; refresh happens automatically
   before expiry.
 

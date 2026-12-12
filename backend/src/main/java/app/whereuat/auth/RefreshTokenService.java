@@ -16,7 +16,9 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -36,10 +38,14 @@ public class RefreshTokenService {
     private final AuthProperties properties;
     private final Clock clock;
 
-    public record Rotation(User user, String refreshToken) {
+    /** A refresh token and the family (session) it belongs to. */
+    public record Session(String id, String refreshToken) {
     }
 
-    public String issue(String userId) {
+    public record Rotation(User user, Session session) {
+    }
+
+    public Session issue(String userId) {
         return issue(userId, UUID.randomUUID().toString());
     }
 
@@ -53,7 +59,7 @@ public class RefreshTokenService {
         var familyId = (String) stored.get("familyId");
         var issuedAt = Instant.parse((String) stored.get("issuedAt"));
 
-        if (Boolean.TRUE.equals(redis.hasKey(revokedFamilyKey(familyId)))) {
+        if (isRevoked(familyId)) {
             throw ApiException.unauthorized("INVALID_REFRESH_TOKEN");
         }
         var markedUsed = redis.opsForHash().putIfAbsent(key, "usedAt", clock.instant().toString());
@@ -68,15 +74,22 @@ public class RefreshTokenService {
         return new Rotation(user, issue(userId, familyId));
     }
 
-    /** Logout: revokes every token derived from this one. Unknown tokens are ignored. */
-    public void revoke(String refreshToken) {
-        var familyId = (String) redis.opsForHash().get(key(refreshToken), "familyId");
-        if (familyId != null) {
-            revokeFamily(familyId);
+    /** Logout: revokes every token derived from this one and returns the ended session. Unknown tokens are ignored. */
+    public Optional<SessionsRevokedEvent> revoke(String refreshToken) {
+        var stored = redis.<String, String>opsForHash().multiGet(key(refreshToken), List.of("familyId", "userId"));
+        if (stored.get(0) == null || stored.get(1) == null) {
+            return Optional.empty();
         }
+        revokeFamily(stored.get(0));
+        return Optional.of(new SessionsRevokedEvent(stored.get(1), stored.get(0)));
     }
 
-    private String issue(String userId, String familyId) {
+    /** Whether the session was logged out or caught reusing a token. */
+    public boolean isRevoked(String familyId) {
+        return Boolean.TRUE.equals(redis.hasKey(revokedFamilyKey(familyId)));
+    }
+
+    private Session issue(String userId, String familyId) {
         var bytes = new byte[32];
         random.nextBytes(bytes);
         var token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
@@ -84,7 +97,7 @@ public class RefreshTokenService {
                 "userId", userId,
                 "familyId", familyId,
                 "issuedAt", clock.instant().toString()), properties.refreshTokenTtl());
-        return token;
+        return new Session(familyId, token);
     }
 
     private void revokeFamily(String familyId) {

@@ -92,6 +92,37 @@ public class Watchers {
         }
     }
 
+    /** A subscription that {@link #revoke} took away. */
+    record Revoked(String sessionId, String subscriptionId, String userId) {
+    }
+
+    /**
+     * Stops {@code userId} (or, if {@code null}, everyone) from watching the group on this replica and returns the
+     * subscriptions that were removed, so the broker can drop them too (#23).
+     */
+    synchronized java.util.List<Revoked> revoke(String groupId, String userId) {
+        var revoked = new java.util.ArrayList<Revoked>();
+        var sessions = watchersByGroup.get(groupId);
+        if (sessions == null) {
+            return revoked;
+        }
+        for (var entry : new HashMap<>(sessions).entrySet()) {
+            if (userId != null && !userId.equals(entry.getValue())) {
+                continue;
+            }
+            var subscriptions = groupsBySession.get(entry.getKey());
+            if (subscriptions != null) {
+                for (var subscription : new HashMap<>(subscriptions).entrySet()) {
+                    if (subscription.getValue().equals(groupId)) {
+                        revoked.add(new Revoked(entry.getKey(), subscription.getKey(), entry.getValue()));
+                        remove(entry.getKey(), subscription.getKey());
+                    }
+                }
+            }
+        }
+        return revoked;
+    }
+
     synchronized void removeSession(String sessionId) {
         var subscriptions = groupsBySession.remove(sessionId);
         if (subscriptions != null) {

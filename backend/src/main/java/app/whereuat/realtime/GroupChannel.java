@@ -5,7 +5,12 @@ import app.whereuat.location.LocationUpdate;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
+import org.springframework.messaging.simp.SimpMessageType;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.messaging.simp.broker.SimpleBrokerMessageHandler;
+import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -22,12 +27,15 @@ import java.util.List;
 @RequiredArgsConstructor
 public class GroupChannel {
     private static final String PREFIX = "grp:";
+    public static final String EVENTS_QUEUE = "/queue/events";
 
     private final Backplane backplane;
     private final WatchRegistry watchRegistry;
     private final LocationCoalescer coalescer;
     private final SimpMessagingTemplate messaging;
     private final MeterRegistry meters;
+    private final Watchers watchers;
+    private final ObjectProvider<SimpleBrokerMessageHandler> brokerHandler;
 
     /** The braces are a hash tag: with sharded pub/sub the channel lives on the group's slot. */
     static String of(String groupId) {
@@ -77,6 +85,31 @@ public class GroupChannel {
             coalescer.add(LocationUpdate.of(List.of(groupId), parts[1], location));
         } else if (parts[0].equals("E") && parts.length == 3) {
             messaging.convertAndSend("/topic/group." + groupId, new GroupEventMessage(parts[1], groupId, parts[2]));
+            switch (parts[1]) {
+                case "member.left" -> revoke(groupId, parts[2]);
+                case "group.deleted" -> revoke(groupId, null);
+                default -> { }
+            }
+        }
+    }
+
+    /**
+     * A member who left or was removed (or everyone, when the group is deleted) stops watching the group on this
+     * replica: their topic subscription is dropped in the broker, so no more events or locations reach them, and
+     * they're told on {@code /user/queue/events} (design §8.4, #23).
+     */
+    private void revoke(String groupId, String userId) {
+        var broker = brokerHandler.getIfAvailable();
+        for (var revoked : watchers.revoke(groupId, userId)) {
+            if (broker != null) {
+                var unsubscribe = SimpMessageHeaderAccessor.create(SimpMessageType.UNSUBSCRIBE);
+                unsubscribe.setSessionId(revoked.sessionId());
+                unsubscribe.setSubscriptionId(revoked.subscriptionId());
+                broker.getSubscriptionRegistry().unregisterSubscription(
+                        MessageBuilder.createMessage(new byte[0], unsubscribe.getMessageHeaders()));
+            }
+            messaging.convertAndSendToUser(revoked.userId(), EVENTS_QUEUE,
+                    new GroupEventMessage("group.removed", groupId, revoked.userId()));
         }
     }
 
