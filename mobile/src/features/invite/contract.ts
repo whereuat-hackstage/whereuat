@@ -10,6 +10,13 @@ export function scanCode(value: string) {
   return validCode(code) ? code : null;
 }
 
+// A pasted invitation: the shared link or just its code. Same rules as a scan, minus whitespace.
+export function pastedCode(value: string) {
+  const text = value.trim();
+  if (text.startsWith('whereuat://')) return scanCode(text);
+  return validCode(text) ? text : null;
+}
+
 // Normalize only invitation URLs. Leave dev-client and other app routes untouched.
 export function invitePath(path: string) {
   if (!/^whereuat:\/\/join(?:[/?#]|$)/.test(path)) return path;

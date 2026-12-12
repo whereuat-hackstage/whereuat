@@ -5,13 +5,16 @@ import { ActivityIndicator, AppState, Linking, StyleSheet, Text, View } from 're
 import { Button } from '@/components/ui/button';
 import { Message } from '@/components/ui/message';
 import { Screen } from '@/components/ui/screen';
+import { TextField } from '@/components/ui/text-field';
 import { colors, spacing } from '@/components/ui/theme';
-import { scanCode } from '@/features/invite/contract';
+import { pastedCode, scanCode } from '@/features/invite/contract';
 
 export default function ScanScreen() {
   const [permission, request, check] = useCameraPermissions();
   const [active, setActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pasted, setPasted] = useState('');
+  const [pasteError, setPasteError] = useState<string>();
   const locked = useRef(false);
   useFocusEffect(
     useCallback(() => {
@@ -45,18 +48,29 @@ export default function ScanScreen() {
     }
     router.replace({ pathname: '/join/[code]', params: { code } });
   }
+
+  // For when the QR can't be scanned: an invite link shared by message, or the same phone.
+  function joinPasted() {
+    const code = pastedCode(pasted);
+    if (!code) {
+      setPasteError('That isn’t a WhereUAt invitation. Paste the whole link: whereuat://join/…');
+      return;
+    }
+    locked.current = true;
+    router.replace({ pathname: '/join/[code]', params: { code } });
+  }
+
   return (
     <Screen
-      title="Scan group QR"
-      subtitle="Point your camera at a friend’s invitation. You’ll join automatically."
+      title="Join a group"
+      subtitle="Scan a friend’s group QR, or paste the invite link they shared with you."
     >
       {!permission ? (
         <ActivityIndicator color={colors.primary} />
       ) : !permission.granted ? (
         <>
           <Text style={styles.info}>
-            Camera access is needed to scan a QR. You can also open an invite link without using the
-            camera.
+            Camera access is needed to scan a QR. You can also paste an invite link below.
           </Text>
           <Button
             title={permission.canAskAgain ? 'Allow camera access' : 'Open settings'}
@@ -93,6 +107,19 @@ export default function ScanScreen() {
           }}
         />
       )}
+      <TextField
+        label="Or paste an invite link"
+        placeholder="whereuat://join/…"
+        value={pasted}
+        onChangeText={(text) => {
+          setPasted(text);
+          setPasteError(undefined);
+        }}
+        error={pasteError}
+        returnKeyType="go"
+        onSubmitEditing={joinPasted}
+      />
+      <Button title="Join group" disabled={!pasted.trim()} onPress={joinPasted} />
       <Button
         title="Cancel"
         variant="link"

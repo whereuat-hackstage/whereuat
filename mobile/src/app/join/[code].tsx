@@ -84,7 +84,11 @@ export default function InviteScreen() {
           />
         )}
         {status === 'signedIn' && (
-          <Button title="Scan another QR" variant="link" onPress={() => router.replace('/scan')} />
+          <Button
+            title="Try another invitation"
+            variant="link"
+            onPress={() => router.replace('/scan')}
+          />
         )}
         <Button
           title="Close"
