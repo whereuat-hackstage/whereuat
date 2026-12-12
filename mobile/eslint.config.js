@@ -7,7 +7,9 @@ module.exports = defineConfig([
   expoConfig,
   // Must come last: turns off ESLint rules that would fight with Prettier.
   prettierConfig,
-  { ignores: ['dist/*', '.expo/*', 'android/*', 'ios/*'] },
+  {
+    ignores: ['dist/*', '.expo/*', 'android/*', 'ios/*', 'assets/map/*'],
+  },
   {
     files: ['**/*.ts', '**/*.tsx'],
     rules: {

@@ -133,6 +133,7 @@ export default function GroupsScreen() {
           onPress={() => setCreating(true)}
         />
       )}
+      <Button variant="link" title="Festival map" onPress={() => router.push('/map')} />
       <Button
         variant="link"
         title="Log out"

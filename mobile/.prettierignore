@@ -4,3 +4,5 @@ dist
 android
 ios
 package-lock.json
+assets/map
+map-web/data
