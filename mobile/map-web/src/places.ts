@@ -46,7 +46,7 @@ export function addPlaces(map: Map): void {
     type: 'line',
     source: SOURCE,
     paint: {
-      'line-color': ['case', isSelected, '#111111', categoryColor],
+      'line-color': ['case', isSelected, '#ffffff', categoryColor],
       'line-width': ['case', isSelected, 2.5, 1],
     },
   });
@@ -61,7 +61,7 @@ export function addPlaces(map: Map): void {
       'text-size': 11,
       'text-max-width': 8,
     },
-    paint: { 'text-color': '#333333', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 },
+    paint: { 'text-color': '#f2f2f2', 'text-halo-color': '#111111', 'text-halo-width': 1.2 },
   });
 
   map.on('click', (event) => {

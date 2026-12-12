@@ -14,7 +14,7 @@ import { addViewControls, setViewMode } from './view';
 setWorkerUrl(URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' })));
 
 // Whole world for now, with online tiles. Later: restrict to the festival and go offline (#29).
-const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
+const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
 
 window.addEventListener('error', (event) => send({ type: 'error', message: event.message }));
 

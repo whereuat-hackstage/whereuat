@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
-import mapPage from './mapPage.generated';
+import { loadMapPage } from './mapPage';
 import { PlaceCard } from './PlaceCard';
 import { type Place } from './places';
 import { type AppMessage, parsePageMessage, toPageScript, type ViewMode } from './protocol';
@@ -16,10 +16,23 @@ const PAGE_BASE_URL = 'https://map.whereuat.local/';
 /** The festival map: a MapLibre page bundled in the app (map-web/), shown in a WebView. */
 export function FestivalMap() {
   const webView = useRef<Pick<WebView, 'injectJavaScript'> | null>(null);
+  const [html, setHtml] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
   const [selected, setSelected] = useState<Place | null>(null);
   // Follows the page: it reports every change, including tilting with two fingers.
   const [viewMode, setViewMode] = useState<ViewMode>('2d');
+
+  useEffect(() => {
+    let cancelled = false;
+    loadMapPage()
+      .then((page) => !cancelled && setHtml(page))
+      .catch(
+        (error: unknown) => !cancelled && setStatus({ kind: 'failed', message: String(error) }),
+      );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function sendToPage(message: AppMessage) {
     webView.current?.injectJavaScript(toPageScript(message));
@@ -57,23 +70,25 @@ export function FestivalMap() {
 
   return (
     <View style={styles.container}>
-      <WebView
-        // WebView's typings default its props generic to `undefined`, which makes `WebView` (and a
-        // RefObject of it) unusable as a type. A callback ref keeping only what we call works.
-        ref={(instance) => {
-          webView.current = instance;
-        }}
-        style={styles.webView}
-        source={{ html: mapPage, baseUrl: PAGE_BASE_URL }}
-        originWhitelist={['*']}
-        onMessage={onMessage}
-        onError={(event) => setStatus({ kind: 'failed', message: event.nativeEvent.description })}
-        webviewDebuggingEnabled={__DEV__}
-      />
+      {html !== null && (
+        <WebView
+          // WebView's typings default its props generic to `undefined`, which makes `WebView` (and
+          // a RefObject of it) unusable as a type. A callback ref keeping only what we call works.
+          ref={(instance) => {
+            webView.current = instance;
+          }}
+          style={styles.webView}
+          source={{ html, baseUrl: PAGE_BASE_URL }}
+          originWhitelist={['*']}
+          onMessage={onMessage}
+          onError={(event) => setStatus({ kind: 'failed', message: event.nativeEvent.description })}
+          webviewDebuggingEnabled={__DEV__}
+        />
+      )}
       {status.kind !== 'ready' && (
         <View style={styles.overlay} pointerEvents="none">
           {status.kind === 'loading' ? (
-            <ActivityIndicator size="large" />
+            <ActivityIndicator size="large" color="#f2f2f2" />
           ) : (
             <Text style={styles.error}>Map failed to load: {status.message}</Text>
           )}
@@ -91,13 +106,14 @@ export function FestivalMap() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  webView: { flex: 1 },
+  // Matches the map's dark background while the page loads.
+  container: { flex: 1, backgroundColor: '#0e0e0e' },
+  webView: { flex: 1, backgroundColor: '#0e0e0e' },
   overlay: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
   },
-  error: { textAlign: 'center' },
+  error: { textAlign: 'center', color: '#f2f2f2' },
 });
