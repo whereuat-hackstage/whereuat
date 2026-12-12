@@ -17,10 +17,10 @@ What gets seeded (design §17.2):
 
 Seeding refuses to run if synthetic users already exist; run `cleanup` first.
 
-Cleanup only deletes keys built from `synth-` ids or codes, so real users' data is safe. It doesn't find:
+Cleanup only deletes keys built from `synth-` ids or codes, so real users' data is safe. First it removes memberships that cross between synthetic and real data (synthetic users in real groups, real users in synthetic groups), so real groups and users don't keep phantom entries. It doesn't find:
 
 - groups that synthetic users create through the API, or join codes rotated through the API (they get backend ids and codes, not `synth-` ones);
-- synthetic users' memberships in real groups (the demo-mode case);
+- a `synth-g-…` id left in a real user's `user:{id}:groups` by an interrupted join (no matching membership to find it by; #24's reconciliation clears it);
 - refresh tokens (keyed by token hash) if a synthetic user logged in with the password; those expire on their own.
 
 To get access tokens for seeded users without logging in, use the backend's `POST /internal/test/tokens` (#6).
@@ -98,4 +98,4 @@ docker run --rm -e REDIS_HOST=host.docker.internal whereuat-loadgen cleanup
 | `SIM_RECONNECT_SHARE_PER_MINUTE` | `0.01` | Share of users that drop and reconnect each minute |
 | `SIM_BBOX` | `44.38,26.02,44.48,26.18` | minLat,minLng,maxLat,maxLng that users move in |
 
-Running it in Azure (ACA jobs, Entra ID auth to Redis) is part of #15, #16, #20 and #22.
+Running it in Azure (ACA jobs, Entra ID auth to Redis) is part of #15, #16, #20 and #22. Azure Managed Redis there has access keys disabled, so `REDIS_PASSWORD` won't connect: before #20 can run in Azure, the loadgen needs the same Entra token credentials provider #22 adds to the backend (`DefaultAzureCredential`, user = the job's managed identity object id). The simulator doesn't use Redis.

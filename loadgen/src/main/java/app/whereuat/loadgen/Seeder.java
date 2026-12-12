@@ -3,12 +3,14 @@ package app.whereuat.loadgen;
 import io.lettuce.core.LettuceFutures;
 import io.lettuce.core.RedisFuture;
 import io.lettuce.core.ScoredValue;
+import io.lettuce.core.SetArgs;
 
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -36,6 +38,7 @@ final class Seeder {
     private final LoadgenConfig config;
     private final SecureRandom random = new SecureRandom();
     private final List<RedisFuture<?>> inFlight = new ArrayList<>(BATCH);
+    private final Map<String, RedisFuture<String>> indexWrites = new LinkedHashMap<>();
 
     Seeder(RedisConnection redis, LoadgenConfig config) {
         this.redis = redis;
@@ -94,8 +97,8 @@ final class Seeder {
                 "createdAt", now.toString(),
                 "emailVerifiedAt", now.toString(),
                 "synthetic", "true")));
-        send(redis.async().set("username:" + id, id));
-        send(redis.async().set("email:" + email, id));
+        writeIndex("username:" + id, id);
+        writeIndex("email:" + email, id);
     }
 
     private void writeGroup(String groupId, int[] members, Instant now) {
@@ -113,7 +116,7 @@ final class Seeder {
             scored[i] = ScoredValue.just(now.toEpochMilli() + i, userId(members[i]));
         }
         send(redis.async().zadd(key + ":members", scored));
-        send(redis.async().set("joincode:" + joinCode, groupId));
+        writeIndex("joincode:" + joinCode, groupId);
     }
 
     /** Random, so nobody can guess the code of a demo group that real users share with synthetic ones. */
@@ -121,6 +124,13 @@ final class Seeder {
         var bytes = new byte[JOIN_CODE_BYTES];
         random.nextBytes(bytes);
         return PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    /** {@code SET NX}: never takes over an index key a real account already holds (checked in {@link #flush}). */
+    private void writeIndex(String key, String value) {
+        var future = redis.async().set(key, value, SetArgs.Builder.nx());
+        indexWrites.put(key, future);
+        send(future);
     }
 
     private void send(RedisFuture<?> future) {
@@ -137,6 +147,12 @@ final class Seeder {
             throw new IllegalStateException("Redis didn't answer a batch within 60 s");
         }
         inFlight.clear();
+        indexWrites.forEach((key, write) -> {
+            if (write.resultNow() == null) {
+                throw new IllegalStateException(key + " already exists; check who owns it before running cleanup");
+            }
+        });
+        indexWrites.clear();
     }
 
     private static String userKey(String userId) {
