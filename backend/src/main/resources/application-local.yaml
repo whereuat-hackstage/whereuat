@@ -1,0 +1,15 @@
+# Used by `./mvnw spring-boot:run`: spring-boot-docker-compose starts Redis + Mailpit from compose.yaml
+# (and leaves them running), and emails go to Mailpit.
+spring:
+  docker:
+    compose:
+      lifecycle-management: start-only
+
+whereuat:
+  auth:
+    code-secret: ${WHEREUAT_CODE_SECRET:local-dev-code-secret-change-me}
+    jwt:
+      allow-ephemeral-key: true
+  email:
+    mode: ${EMAIL_MODE:smtp}
+    max-per-minute: 60

@@ -1,15 +1,15 @@
-# whereuat — Architecture Proposal
+# WhereUAt — Architecture Proposal
 
 > Status: **Draft** · Branch: `alexaelenei/architecture-proposal` · Last updated: 2026-12-12
 
 ## 1. Overview
 
-whereuat is a "Find My iPhone"-style application. Users belong to **groups** and see the
+WhereUAt is a "Find My iPhone"-style application. Users belong to **groups** and see the
 live location of every other member of their groups in real time. Users join a group by
 **scanning the group's QR code** — there is no invite or approval flow; scanning joins
 immediately.
 
-> **Demonstrator:** whereuat is a demonstrator. Only a handful of real accounts are
+> **Demonstrator:** WhereUAt is a demonstrator. Only a handful of real accounts are
 > expected; the 100k-user scale is proven with **synthetic traffic** for load and
 > performance testing, and synthetic users also provide live background movement during
 > demos (§17).
@@ -574,15 +574,15 @@ sequenceDiagram
     U->>S: POST /auth/register {username, email, password}
     S->>S: Validate input, hash password (Argon2id)
     S->>R: SET username:{u} NX, SET email:{e} NX (24 h TTL while pending)
-    S->>R: HSET user:{id} status=PENDING, EX 24 h
-    S->>R: HSET verify:{id} codeHash, attempts=0, EX 10 min
+    S->>R: HSET user:{id} status=PENDING + PEXPIRE 24 h (one Lua script)
+    S->>R: Lua: cooldown check + HSET verify:{id} codeHash + PEXPIRE 10 min
     S->>Q: XADD email:outbox {type: verify, to, code}
     S-->>U: 202 Accepted
     Q->>E: Outbox worker sends email (rate-limited)
     E-->>U: Email with 6-digit code
     U->>S: POST /auth/verify-email {email, code}
-    S->>R: Check code hash, attempts < 5, not expired
-    S->>R: status=ACTIVE, PERSIST user/username/email keys, DEL verify:{id}
+    S->>R: Lua: check code hash, count attempt, DEL verify:{id} on match
+    S->>R: PERSIST username/email keys, status=ACTIVE, PERSIST user (retried with jitter)
     S-->>U: 200 {accessToken, refreshToken}
 ```
 
@@ -599,12 +599,27 @@ Rules:
 - **Verification code:** 6 random digits, stored only as an HMAC-SHA256 hash, valid
   **10 min**, max **5 attempts** (then the code is burned and a new one must be
   requested). Resend has a **60 s cooldown** and a limit of **5 per hour** per account.
-- **Registering again with a pending email** resends the code instead of failing, so
-  users who lost the first email aren't stuck.
+- **Atomic code handling:** issuing (cooldown check + write + expiry) and verifying (check,
+  count the attempt, delete on success or when burned) are each **one Lua script**. Under
+  concurrent requests a code is valid exactly once, only one code is issued per cooldown,
+  and parallel guesses can't exceed 5 per code (max 25 guesses per hour per account).
+- **An email can't be registered twice**, even while its account is still pending:
+  `409 EMAIL_TAKEN`. Replacing a pending account's password would let anyone who knows
+  the email set the password its owner then activates. Lost codes are handled by
+  `/auth/resend-verification`; mistyped passwords are prevented by a **confirm-password
+  field** in the app's sign-up screen. A pending account nobody can use expires after 24 h.
+- **Activation** touches `username:`, `email:` and `user:` keys on different cluster slots,
+  so it can't be one transaction. The steps are idempotent and ordered (index keys first,
+  then the user), and are **retried automatically with exponential backoff and full
+  jitter** on Redis errors. If they still fail, the request returns `503 TRY_AGAIN` and the
+  user (still pending) requests a new code.
 - **No account enumeration:** resend and forgot-password always return `202`. Login
   returns a generic `401` for unknown user or wrong password.
+- **Expiries are set atomically** with the value (`SET … PX`, or a Lua script for hashes
+  and counters), so no auth key can be left without a TTL.
 - **Password reset** reuses the same code mechanism (`reset:{userId}`, 10 min,
-  5 attempts). A successful reset revokes all refresh tokens.
+  5 attempts). A successful reset revokes all refresh tokens by setting
+  `sessionsRevokedAt` on the user; refresh tokens issued before it are rejected.
 
 ### 11.2 Passwords and tokens
 
@@ -614,6 +629,10 @@ Rules:
 - **Access token:** JWT, **ES256**, 15 min, claims `sub`, `username`, `email_verified`.
   The private key is in Key Vault; the public key is at `/.well-known/jwks.json` for the
   QR Function.
+- **Accepted trade-off:** access tokens are stateless, so after logout or a password reset
+  an already-issued access token stays valid until it expires (**at most 15 min**).
+  Refresh tokens are revoked immediately. Checking every request (and later every
+  WebSocket frame) against Redis isn't worth it for that window.
 - **Refresh token:** opaque 256-bit random value, stored only as a SHA-256 hash in Redis
   (`refresh:{hash}` → `userId, familyId`, EX 7 days). **Rotated on every use**; reusing
   an old token revokes the whole family (theft detection).
@@ -628,9 +647,15 @@ Rules:
 - **Service:** Azure Communication Services + Email Communication Service, called from
   the backend with its **managed identity** (no connection strings).
 - **Outbox:** the API never calls ACS directly. It appends to a Redis stream
-  `email:outbox`; a consumer group (one active worker, any replica) sends emails at the
-  allowed rate, with retries and a dead-letter stream. This handles ACS rate limits and
-  backend restarts.
+  `email:outbox`, drained by consumer group `mailer`:
+  - Only the holder of `lock:mailer` sends, at the allowed rate. The lock is renewed
+    right before every send (TTL ≥ 3× the send interval); a replica that lost it skips
+    the send.
+  - Each replica reads with its **own consumer name**, one entry at a time. Entries left
+    unacknowledged by a replica that died are claimed (`XPENDING` + `XCLAIM` with min idle
+    = 2× lock TTL) and sent once.
+  - Failed sends are retried; after 5 attempts, or if an entry can't be parsed, it moves
+    to `email:dead` **without the code**, capped at ~1,000 entries.
 - **Sender domain and limits:**
 
   | Domain type               | Default send limit   | Use                                            |
@@ -638,10 +663,12 @@ Rules:
   | **Azure-managed subdomain** | 5 / min, 10 / hour | **Chosen for the demonstrator**: only a handful of real sign-ups are expected |
   | Custom domain (SPF + DKIM) | 30 / min, 100 / hour | Only if real sign-ups exceed ~10/hour; quota increase via support request |
 
-  whereuat is a **demonstrator**: real accounts will be few (team and demo audience).
+  WhereUAt is a **demonstrator**: real accounts will be few (team and demo audience).
   Volume comes from **synthetic users**, which are created pre-verified and never
   trigger emails (§17). If more real sign-ups are expected, add a custom domain.
-- **Dev and tests:** `EMAIL_MODE=log` writes codes to the log instead of sending them.
+- **`EMAIL_MODE` is required** (`log`, `smtp` or `acs`); there's no default, so a
+  deployment can't silently write codes to the logs. Dev and tests: `log` writes codes
+  to the log; `smtp` delivers to the local Mailpit inbox (§13).
   **Load tests never send real email** (cost and sender reputation).
 - **Templates:** plain text + minimal HTML, < 10 KB, containing only the code and app
   name.
@@ -649,15 +676,18 @@ Rules:
 ### 11.4 Auth data in Redis
 
 ```
-user:{userId}             HASH    username, email, passwordHash, status (PENDING|ACTIVE),
-                                  emailVerifiedAt, createdAt, ...      (EX 24 h while PENDING)
+user:{userId}             HASH    username, email, passwordHash, status (PENDING|ACTIVE), locale,
+                                  emailVerifiedAt, createdAt, sessionsRevokedAt  (EX 24 h while PENDING)
 username:{username}       STRING  userId                               (EX 24 h while PENDING)
 email:{email}             STRING  userId                               (EX 24 h while PENDING)
-verify:{userId}           HASH    codeHash, attempts, sentAt           EX 600
-reset:{userId}            HASH    codeHash, attempts                   EX 600
+verify:{userId}           HASH    codeHash, attempts, sentAt (epoch ms) EX 600
+reset:{userId}            HASH    codeHash, attempts, sentAt (epoch ms) EX 600
 refresh:{tokenHash}       HASH    userId, familyId, expiresAt          EX 7 d
 revoked-family:{familyId} STRING  1                                    EX 7 d
-email:outbox              STREAM  pending emails (consumer group "mailer")
+email:outbox              STREAM  pending emails (consumer group "mailer", one consumer per replica)
+email:dead                STREAM  failed / unreadable emails, code removed  MAXLEN ~1000
+lock:mailer               STRING  leader replica's consumer name            PX ≥ 30 s
+ratelimit:{scope}:{id}    STRING  counter                                   PX window (set with INCR)
 ```
 
 ### 11.5 Other security controls
@@ -668,8 +698,13 @@ email:outbox              STREAM  pending emails (consumer group "mailer")
   Public endpoint (private endpoints dropped for cost, §16).
 - **Network:** no VNet or private endpoints, for cost. Everything is protected by Entra
   ID / managed identity and TLS. Acceptable for a 3–4 day deployment.
-- **Abuse:** rate limits in Redis (join, login, location publish). No Front Door WAF
-  (cost).
+- **Abuse:** the backend enforces **per-account** limits only (login attempts per
+  username/email, codes per hour, 5 guesses per code), because only the app knows the
+  account. **Per-IP** throttling belongs at the deployment edge (Front Door WAF rate-limit
+  rules or APIM); ACA ingress has none, and both are out of budget, so it's an accepted
+  risk for the demo (#15). Keeping per-IP limits out of the backend also avoids blocking
+  festival crowds behind one venue or carrier IP and trusting the spoofable
+  `X-Forwarded-For`.
 - **Privacy:** locations visible only to group members; location keys expire after 24 h.
 
 ## 12. Backend package structure
@@ -701,8 +736,10 @@ functions/qr/
 
 ## 13. Local development
 
-- `backend/compose.yaml` runs `redis:8` (or `valkey/valkey`) with `--appendonly yes`;
-  `./mvnw spring-boot:run` starts it via `spring-boot-docker-compose`.
+- `backend/compose.yaml` runs `redis:8` with `--appendonly yes` and **Mailpit** (local
+  SMTP inbox, UI on `http://localhost:8025`). `./mvnw spring-boot:run` starts both via
+  `spring-boot-docker-compose`; `docker compose --profile app up --build` also runs the
+  backend container from `backend/Dockerfile`.
 - Multi-replica testing locally: run two backend instances on different ports against the
   same Redis and connect clients to each.
 - Functions run locally with Azure Functions Core Tools (`func start`).
@@ -849,7 +886,7 @@ it right after the environment is created.
 
 ## 17. Synthetic traffic, load and performance testing
 
-> **Note:** whereuat is a demonstrator with few real accounts. The 100k-user target
+> **Note:** WhereUAt is a demonstrator with few real accounts. The 100k-user target
 > (§9) is validated with **synthetic traffic**: simulated users that sign in, move, send
 > locations every 5 s, join groups and watch maps exactly like the mobile app. The same
 > generator also runs a small **demo mode** so maps show live movement during

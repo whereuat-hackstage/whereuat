@@ -1,0 +1,48 @@
+# Local testing only (design §13). Nothing here touches Azure.
+#
+#   docker compose --profile app up --build   -> Redis + Mailpit + backend container
+#   ./mvnw spring-boot:run                    -> starts Redis + Mailpit from this file, backend runs on the host
+#
+# Mailpit UI (verification / reset emails): http://localhost:8025
+services:
+  redis:
+    image: redis:8
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  backend:
+    profiles: ["app"]
+    build: .
+    image: whereuat-backend:local
+    ports:
+      - "8080:8080"
+    environment:
+      REDIS_HOST: redis
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      EMAIL_MODE: smtp
+      EMAIL_MAX_PER_MINUTE: "60"
+      WHEREUAT_CODE_SECRET: local-dev-code-secret-change-me
+      WHEREUAT_JWT_ALLOW_EPHEMERAL_KEY: "true"
+    depends_on:
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+volumes:
+  redis-data:
