@@ -25,14 +25,18 @@ import java.util.Set;
 @Configuration
 @ConditionalOnProperty(name = "whereuat.redis.auth", havingValue = "entra")
 class EntraRedisAuthConfig {
-    private static final Set<String> REDIS_SCOPE = Set.of("https://redis.azure.com/.default");
+    /**
+     * For a managed identity the library passes this to MSAL as the <em>resource</em>, so it must not carry the
+     * {@code /.default} suffix of an OAuth scope (the token endpoint rejects it).
+     */
+    private static final Set<String> REDIS_RESOURCE = Set.of("https://redis.azure.com");
 
     /** Closed on shutdown, which stops its token renewal. */
     @Bean(destroyMethod = "close")
     TokenBasedRedisCredentialsProvider redisCredentialsProvider(@Value("${AZURE_CLIENT_ID}") String clientId) {
         return TokenBasedRedisCredentialsProvider.create(EntraIDTokenAuthConfigBuilder.builder()
                 .userAssignedManagedIdentity(UserManagedIdentityType.CLIENT_ID, clientId)
-                .scopes(REDIS_SCOPE)
+                .scopes(REDIS_RESOURCE)
                 .build());
     }
 
