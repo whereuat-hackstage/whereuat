@@ -745,10 +745,10 @@ backend/src/main/java/app/whereuat/
 
 ```
 functions/qr/
-└── src/main/java/app/whereuat/qr/
+└── src/main/java/app/whereuat/functions/
     ├── QrFunction.java       HTTP trigger, JWT validation, ZXing rendering
-    ├── RedisExport.java      hourly timer: AMR database export to Blob (§6.4)
-    └── JwksKeyProvider.java  cached public keys
+    ├── RedisExport.java      planned hourly timer for AMR export to Blob (§6.4, #8)
+    └── TokenVerifier.java    ES256 validation with cached public keys
 ```
 
 ## 13. Local development

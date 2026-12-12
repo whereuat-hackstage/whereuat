@@ -8,7 +8,9 @@
       "Microsoft.Azure.WebJobs.Script.WebHost": "None"
     },
     "applicationInsights": {
-      "enableHttpTriggerExtendedInfoCollection": false
+      "httpAutoCollectionOptions": {
+        "enableHttpTriggerExtendedInfoCollection": false
+      }
     }
   }
 }
