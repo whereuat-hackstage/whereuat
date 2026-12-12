@@ -82,13 +82,53 @@ module resources 'resources.bicep' = {
   }
 }
 
-// The teardown (#17) deletes the resource group and purges the soft-deleted Key Vault, which is a subscription-level
-// action; deploying code (#16) only needs the resource group.
-resource githubContributor 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(subscription().id, 'github-actions', environmentName)
+// Subscription-level rights the GitHub identities need beyond their resource group (#16, #17): reading the azd
+// deployment outputs, and for the teardown purging the soft-deleted Key Vault. Nothing else at this scope.
+resource deploymentReader 'Microsoft.Authorization/roleDefinitions@2022-04-01' = {
+  name: guid(subscription().id, 'whereuat-deployment-reader')
   properties: {
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'b24988ac-6180-42a0-ab88-20f7382dd24c')
-    principalId: resources.outputs.githubPrincipalId
+    roleName: 'WhereUAt deployment reader (${environmentName})'
+    description: 'Reads azd deployment outputs and resource groups.'
+    assignableScopes: [subscription().id]
+    permissions: [{ actions: ['Microsoft.Resources/deployments/read', 'Microsoft.Resources/subscriptions/resourceGroups/read'] }]
+  }
+}
+
+resource vaultPurger 'Microsoft.Authorization/roleDefinitions@2022-04-01' = {
+  name: guid(subscription().id, 'whereuat-vault-purger')
+  properties: {
+    roleName: 'WhereUAt teardown (${environmentName})'
+    description: 'Reads azd deployments and purges soft-deleted Key Vaults after the resource group is deleted.'
+    assignableScopes: [subscription().id]
+    permissions: [
+      {
+        actions: [
+          'Microsoft.Resources/deployments/read'
+          'Microsoft.Resources/deployments/delete'
+          'Microsoft.Resources/subscriptions/resourceGroups/read'
+          'Microsoft.KeyVault/locations/deletedVaults/read'
+          'Microsoft.KeyVault/locations/deletedVaults/purge/action'
+          'Microsoft.KeyVault/deletedVaults/read'
+        ]
+      }
+    ]
+  }
+}
+
+resource githubDeployReader 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(subscription().id, 'github-deploy', environmentName)
+  properties: {
+    roleDefinitionId: deploymentReader.id
+    principalId: resources.outputs.githubDeployPrincipalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+resource githubTeardown 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(subscription().id, 'github-teardown', environmentName)
+  properties: {
+    roleDefinitionId: vaultPurger.id
+    principalId: resources.outputs.githubTeardownPrincipalId
     principalType: 'ServicePrincipal'
   }
 }
@@ -100,4 +140,5 @@ output AZURE_CONTAINER_APPS_ENVIRONMENT_NAME string = resources.outputs.containe
 output BACKEND_URL string = resources.outputs.backendUrl
 output QR_URL string = resources.outputs.qrUrl
 output REDIS_HOST string = resources.outputs.redisHost
-output GITHUB_ACTIONS_CLIENT_ID string = resources.outputs.githubClientId
+output GITHUB_DEPLOY_CLIENT_ID string = resources.outputs.githubDeployClientId
+output GITHUB_TEARDOWN_CLIENT_ID string = resources.outputs.githubTeardownClientId

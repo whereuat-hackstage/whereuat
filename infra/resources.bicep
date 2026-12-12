@@ -25,8 +25,10 @@ var roles = {
   contributor: 'b24988ac-6180-42a0-ab88-20f7382dd24c'
   acrPush: '8311e382-0749-4cb8-b61a-304f252e45ec'
 }
-// Until the first `azd deploy` the app runs a placeholder (it listens on 80 and has no health endpoints).
-var placeholderImage = 'mcr.microsoft.com/k8se/quickstart:latest'
+// Until the first `azd deploy` the app runs a placeholder. It listens on 8080 like the backend, so ingress is right
+// from the start and the first `azd up` serves the backend at once; it has no /actuator endpoints, so the health
+// probes are only added by the next provision.
+var placeholderImage = 'mcr.microsoft.com/dotnet/samples:aspnetapp'
 var backendName = 'ca-backend-${suffix}'
 
 resource vault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
@@ -246,7 +248,7 @@ resource backend 'Microsoft.App/containerApps@2025-01-01' = {
       activeRevisionsMode: 'Single'
       ingress: {
         external: true
-        targetPort: hasBackendImage ? 8080 : 80
+        targetPort: 8080
         // `auto` serves HTTP/1.1 with WebSocket upgrades.
         transport: 'auto'
         allowInsecure: false
@@ -458,42 +460,59 @@ resource qrFunction 'Microsoft.Web/sites@2024-04-01' = {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// GitHub Actions (OIDC, no stored secrets): deploys code from `main` (#16) and runs the scheduled teardown (#17).
-// Contributor on the subscription is assigned in main.bicep (deleting the resource group and purging Key Vault).
+// GitHub Actions (OIDC, no stored secrets). Two identities, each trusted only by one GitHub environment of this
+// repository, so the deploy workflow can never act as the teardown:
+// - deploy (#16, environment `production`): Contributor on this resource group, AcrPush, blob upload.
+// - teardown (#17, environment `teardown`): Contributor on this resource group (deletes it) plus a custom
+//   subscription role in main.bicep that can only read deployments and purge deleted Key Vaults.
 
-resource githubIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
-  name: 'id-github-${suffix}'
+var githubIdentities = {
+  deploy: 'production'
+  teardown: 'teardown'
+}
+
+resource github 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = [for item in items(githubIdentities): {
+  name: 'id-github-${item.key}-${suffix}'
   location: location
   tags: tags
-}
+}]
 
-resource githubMain 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2023-01-31' = {
-  parent: githubIdentity
-  name: 'github-main'
+resource githubCredential 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2023-01-31' = [for (item, i) in items(githubIdentities): {
+  parent: github[i]
+  name: 'github-${item.value}'
   properties: {
     issuer: 'https://token.actions.githubusercontent.com'
-    // Only workflows running on main (push, schedule, manual run on main); never pull requests.
-    subject: 'repo:${githubRepository}:ref:refs/heads/main'
+    subject: 'repo:${githubRepository}:environment:${item.value}'
     audiences: ['api://AzureADTokenExchange']
   }
-}
+}]
 
+resource githubGroupContributor 'Microsoft.Authorization/roleAssignments@2022-04-01' = [for (item, i) in items(githubIdentities): {
+  name: guid(resourceGroup().id, github[i].id, roles.contributor)
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.contributor)
+    principalId: github[i].properties.principalId
+    principalType: 'ServicePrincipal'
+  }
+}]
+
+// items() sorts by key: index 0 is deploy, 1 is teardown.
 resource githubAcrPush 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(registry.id, githubIdentity.id, roles.acrPush)
+  name: guid(registry.id, github[0].id, roles.acrPush)
   scope: registry
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.acrPush)
-    principalId: githubIdentity.properties.principalId
+    principalId: github[0].properties.principalId
     principalType: 'ServicePrincipal'
   }
 }
 
 resource githubStorage 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(storage.id, githubIdentity.id, roles.storageBlobDataContributor)
+  name: guid(storage.id, github[0].id, roles.storageBlobDataContributor)
   scope: storage
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.storageBlobDataContributor)
-    principalId: githubIdentity.properties.principalId
+    principalId: github[0].properties.principalId
     principalType: 'ServicePrincipal'
   }
 }
@@ -522,5 +541,7 @@ output containerAppsEnvironmentName string = environment.name
 output backendUrl string = 'https://${backend.properties.configuration.ingress.fqdn}'
 output qrUrl string = 'https://${qrFunction.properties.defaultHostName}/api/qr'
 output redisHost string = redis.properties.hostName
-output githubPrincipalId string = githubIdentity.properties.principalId
-output githubClientId string = githubIdentity.properties.clientId
+output githubDeployPrincipalId string = github[0].properties.principalId
+output githubDeployClientId string = github[0].properties.clientId
+output githubTeardownPrincipalId string = github[1].properties.principalId
+output githubTeardownClientId string = github[1].properties.clientId

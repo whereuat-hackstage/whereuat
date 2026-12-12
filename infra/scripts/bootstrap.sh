@@ -31,8 +31,25 @@ done
 has() { printf '%s\n' "$existing" | grep -qx "$1"; }
 put() { az keyvault secret set --vault-name "$vault" --name "$1" --file "$2" --output none; echo "Created secret $1"; }
 
-if ! has jwt-private-key || ! has jwt-public-key; then
-  # A new pair replaces both halves together (EC P-256, PKCS#8 / X.509 PEM; backend README).
+get() { az keyvault secret show --vault-name "$vault" --name "$1" --query value -o tsv > "$2"; }
+
+# The pair is only kept if the stored public key belongs to the stored private key. A run that stopped between the
+# two writes (or two provisions at once) leaves a mismatch, which is detected here and repaired by a new pair. Both
+# halves are then written private first: a public key is never stored without its private key.
+pair_ok=false
+if has jwt-private-key && has jwt-public-key; then
+  get jwt-private-key "$tmp/stored-private.pem"
+  get jwt-public-key "$tmp/stored-public.pem"
+  # Compared without whitespace: Key Vault returns the PEM without openssl's trailing newline.
+  derived=$(openssl ec -in "$tmp/stored-private.pem" -pubout 2>/dev/null | tr -d ' \n\r')
+  if [ -n "$derived" ] && [ "$derived" = "$(tr -d ' \n\r' < "$tmp/stored-public.pem")" ]; then
+    pair_ok=true
+  else
+    echo "JWT key pair in Key Vault doesn't match: replacing it (issued access tokens become invalid)" >&2
+  fi
+fi
+if [ "$pair_ok" = false ]; then
+  # EC P-256, PKCS#8 / X.509 PEM (backend README).
   openssl ecparam -name prime256v1 -genkey -noout | openssl pkcs8 -topk8 -nocrypt -out "$tmp/private.pem"
   openssl ec -in "$tmp/private.pem" -pubout -out "$tmp/public.pem" 2>/dev/null
   put jwt-private-key "$tmp/private.pem"
