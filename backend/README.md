@@ -59,6 +59,7 @@ valid until they expire (15 min); refresh tokens are revoked immediately.
 |---|---|---|
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_SSL` | `localhost`, `6379`, –, `false` | Redis connection |
 | `REDIS_AUTH` | `password` | `entra`: authenticate to Azure Managed Redis with the managed identity in `AZURE_CLIENT_ID` (Entra ID token, renewed and re-sent to open connections before it expires). Access keys are disabled on the cache |
+| `REDIS_CLUSTER_ANNOUNCED_HOST` | – | AMR OSS cluster only: the cache host name. Shards are advertised by IP, which their TLS certificate doesn't name, so every advertised address is mapped to this host with the shard's port |
 | `SPRING_DATA_REDIS_CLUSTER_NODES` | – | `host:port` of a clustered Redis (AMR OSS cluster policy). Switches to the cluster-aware client; `REDIS_HOST`/`REDIS_PORT` are then ignored |
 | `WHEREUAT_CODE_SECRET` | **required** (set in `local` profile and compose) | HMAC key for stored verification codes |
 | `WHEREUAT_JWT_PRIVATE_KEY`, `WHEREUAT_JWT_PUBLIC_KEY` | – | EC P-256 key pair (PKCS#8 / X.509 PEM). Required outside local runs |

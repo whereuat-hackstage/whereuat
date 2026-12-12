@@ -82,6 +82,8 @@ class RedisClusterModeIntegrationTest {
             Thread.sleep(100);
         }
         registry.add("spring.data.redis.cluster.nodes", () -> "127.0.0.1:" + PORT);
+        // As on Azure: every address the cluster advertises is mapped to the configured host name.
+        registry.add("whereuat.redis.cluster-announced-host", () -> "localhost");
     }
 
     @TestConfiguration

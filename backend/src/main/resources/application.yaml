@@ -59,6 +59,8 @@ whereuat:
   redis:
     # password | entra (managed identity, design §11.5). Azure Managed Redis has access keys disabled.
     auth: ${REDIS_AUTH:password}
+    # AMR OSS cluster: map the shards' advertised IPs to the cache host name so TLS can verify them.
+    cluster-announced-host: ${REDIS_CLUSTER_ANNOUNCED_HOST:}
   groups:
     max-groups-per-user: 10
     max-members: 50
