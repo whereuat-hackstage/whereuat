@@ -40,7 +40,7 @@ export default function SmsLocationScreen() {
         text={
           result.error === 'stranger'
             ? 'This location is from someone who isn’t in your groups, or your groups haven’t loaded on this phone yet. Open them once while online.'
-            : 'This location link is incomplete or too old.'
+            : 'This location can’t be shown: the link is incomplete, more than a day old, or more than 5 km from the festival.'
         }
       />
       <Button title="Back to groups" onPress={() => router.replace('/')} />
