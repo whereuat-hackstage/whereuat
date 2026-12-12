@@ -95,10 +95,6 @@ jobs:
       AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME }}
       AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
       AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      # Template parameters without a default (infra/main.parameters.json): azd refuses to load the environment
-      # without them, even for refresh/deploy/down. Same values as the last `azd provision`.
-      AZURE_PRINCIPAL_ID: ${{ vars.AZURE_PRINCIPAL_ID }}
-      WHEREUAT_ALERT_EMAIL: ${{ secrets.WHEREUAT_ALERT_EMAIL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -118,8 +114,6 @@ jobs:
         run: |
           azd config set auth.useAzCliAuth true
           azd env new "$AZURE_ENV_NAME" --subscription "$AZURE_SUBSCRIPTION_ID" --location "$AZURE_LOCATION" --no-prompt
-          azd env set AZURE_PRINCIPAL_ID "$AZURE_PRINCIPAL_ID"
-          azd env set WHEREUAT_ALERT_EMAIL "$WHEREUAT_ALERT_EMAIL"
           # Outputs of the last `azd provision` (registry, app names); nothing is provisioned here.
           azd env refresh --no-prompt
       - name: Deploy backend and QR Function
