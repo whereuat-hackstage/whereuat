@@ -1,0 +1,9 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "java",
+    "AzureWebJobsStorage": "",
+    "WHEREUAT_JWKS_URL": "http://127.0.0.1:8080/.well-known/jwks.json",
+    "WHEREUAT_JWT_ISSUER": "whereuat"
+  }
+}

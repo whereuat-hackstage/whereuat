@@ -1,0 +1,14 @@
+{
+  "version": "2.0",
+  "logging": {
+    "logLevel": {
+      "default": "Warning",
+      "Host.Results": "None",
+      "Microsoft.AspNetCore.Hosting.Diagnostics": "None",
+      "Microsoft.Azure.WebJobs.Script.WebHost": "None"
+    },
+    "applicationInsights": {
+      "enableHttpTriggerExtendedInfoCollection": false
+    }
+  }
+}
