@@ -1,9 +1,6 @@
 package app.whereuat.common;
 
 import app.whereuat.email.EmailSender;
-import com.github.dockerjava.api.model.ExposedPort;
-import com.github.dockerjava.api.model.PortBinding;
-import com.github.dockerjava.api.model.Ports;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,12 +16,9 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import java.io.IOException;
-import java.net.ServerSocket;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
@@ -56,32 +50,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class RedisClusterModeIntegrationTest {
     private static final String PASSWORD = "correct-horse-battery";
     private static final Pattern CODE = Pattern.compile("\\b(\\d{6})\\b");
-    /** Cluster nodes announce their own address, so the host must reach them on the same port. */
-    private static final int PORT = freePort();
-
     @Container
-    static final GenericContainer<?> REDIS = new GenericContainer<>("redis:8")
-            .withCommand("redis-server", "--port", Integer.toString(PORT), "--cluster-enabled", "yes",
-                    "--cluster-announce-ip", "127.0.0.1", "--appendonly", "no",
-                    // Single node, bus port not published: nothing else can join. The default bus port is
-                    // port + 10000, which can exceed 65535 for a random port.
-                    "--cluster-port", "16379", "--cluster-bus-port-protected-mode", "no")
-            .withExposedPorts(PORT)
-            .withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withPortBindings(
-                    new PortBinding(Ports.Binding.bindPort(PORT), new ExposedPort(PORT))));
+    static final RedisClusterContainer REDIS = new RedisClusterContainer();
 
     @DynamicPropertySource
-    static void clusterNodes(DynamicPropertyRegistry registry) throws Exception {
-        var assigned = REDIS.execInContainer("redis-cli", "-p", Integer.toString(PORT),
-                "CLUSTER", "ADDSLOTSRANGE", "0", "16383");
-        assertThat(assigned.getStdout()).contains("OK");
-        var deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
-        while (!REDIS.execInContainer("redis-cli", "-p", Integer.toString(PORT), "CLUSTER", "INFO")
-                .getStdout().contains("cluster_state:ok")) {
-            assertThat(System.nanoTime()).as("cluster ready").isLessThan(deadline);
-            Thread.sleep(100);
-        }
-        registry.add("spring.data.redis.cluster.nodes", () -> "127.0.0.1:" + PORT);
+    static void clusterNodes(DynamicPropertyRegistry registry) {
+        registry.add("spring.data.redis.cluster.nodes", REDIS::node);
         // As on Azure: every address the cluster advertises is mapped to the configured host name.
         registry.add("whereuat.redis.cluster-announced-host", () -> "localhost");
     }
@@ -198,13 +172,5 @@ class RedisClusterModeIntegrationTest {
 
     private static String read(ResultActions result, String path) throws Exception {
         return JsonPath.read(result.andReturn().getResponse().getContentAsString(), path);
-    }
-
-    private static int freePort() {
-        try (var socket = new ServerSocket(0)) {
-            return socket.getLocalPort();
-        } catch (IOException exception) {
-            throw new IllegalStateException(exception);
-        }
     }
 }

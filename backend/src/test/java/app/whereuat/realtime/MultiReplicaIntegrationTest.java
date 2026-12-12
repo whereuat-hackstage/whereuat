@@ -2,14 +2,12 @@ package app.whereuat.realtime;
 
 import app.whereuat.WhereuatBackendApplication;
 import app.whereuat.auth.AccessTokenService;
+import app.whereuat.common.RedisClusterContainer;
 import app.whereuat.group.GroupService;
 import app.whereuat.user.User;
 import app.whereuat.user.UserStatus;
 import app.whereuat.user.UserStore;
 import com.jayway.jsonpath.JsonPath;
-import com.github.dockerjava.api.model.ExposedPort;
-import com.github.dockerjava.api.model.PortBinding;
-import com.github.dockerjava.api.model.Ports;
 import io.lettuce.core.RedisClient;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.AfterAll;
@@ -32,7 +30,6 @@ import org.springframework.web.socket.client.standard.StandardWebSocketClient;
 import org.springframework.web.socket.messaging.SessionConnectedEvent;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 import org.springframework.web.socket.messaging.WebSocketStompClient;
-import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -62,18 +59,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Testcontainers
 class MultiReplicaIntegrationTest {
 
-    /** Cluster nodes announce their own address, so the host must reach them on the same port. */
-    private static final int PORT = freePort();
-
     /** Cluster mode with sharded pub/sub, as on Azure Managed Redis (OSS cluster policy). */
     @Container
-    static final GenericContainer<?> REDIS = new GenericContainer<>("redis:8")
-            .withCommand("redis-server", "--port", Integer.toString(PORT), "--cluster-enabled", "yes",
-                    "--cluster-announce-ip", "127.0.0.1", "--appendonly", "no",
-                    "--cluster-port", "16379", "--cluster-bus-port-protected-mode", "no")
-            .withExposedPorts(PORT)
-            .withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withPortBindings(
-                    new PortBinding(Ports.Binding.bindPort(PORT), new ExposedPort(PORT))));
+    static final RedisClusterContainer REDIS = new RedisClusterContainer();
 
     static Replica one;
     static Replica two;
@@ -99,13 +87,6 @@ class MultiReplicaIntegrationTest {
 
     @BeforeAll
     static void startReplicas() throws Exception {
-        var assigned = REDIS.execInContainer("redis-cli", "-p", Integer.toString(PORT),
-                "CLUSTER", "ADDSLOTSRANGE", "0", "16383");
-        assertThat(assigned.getStdout()).contains("OK");
-        while (!REDIS.execInContainer("redis-cli", "-p", Integer.toString(PORT), "CLUSTER", "INFO")
-                .getStdout().contains("cluster_state:ok")) {
-            Thread.sleep(100);
-        }
         var generator = KeyPairGenerator.getInstance("EC");
         generator.initialize(new ECGenParameterSpec("secp256r1"));
         var keys = generator.generateKeyPair();
@@ -113,7 +94,7 @@ class MultiReplicaIntegrationTest {
         Map<String, Object> properties = Map.of(
                 "server.port", "0",
                 "spring.docker.compose.enabled", "false",
-                "spring.data.redis.cluster.nodes", "127.0.0.1:" + PORT,
+                "spring.data.redis.cluster.nodes", REDIS.node(),
                 "whereuat.auth.code-secret", "test-secret",
                 "whereuat.auth.jwt.private-key", pem("PRIVATE KEY", keys.getPrivate().getEncoded()),
                 "whereuat.auth.jwt.public-key", pem("PUBLIC KEY", keys.getPublic().getEncoded()),
@@ -311,14 +292,6 @@ class MultiReplicaIntegrationTest {
         return MessageBuilder.createMessage(new byte[0], accessor.getMessageHeaders());
     }
 
-    private static int freePort() {
-        try (var socket = new java.net.ServerSocket(0)) {
-            return socket.getLocalPort();
-        } catch (java.io.IOException exception) {
-            throw new IllegalStateException(exception);
-        }
-    }
-
     private static WebSocketStompClient stompClient() {
         var stomp = new WebSocketStompClient(new StandardWebSocketClient());
         stomp.setDefaultHeartbeat(new long[] {0, 0});
@@ -343,7 +316,7 @@ class MultiReplicaIntegrationTest {
     }
 
     private static long channelSubscribers(String groupId) {
-        var client = RedisClient.create("redis://127.0.0.1:" + PORT);
+        var client = RedisClient.create("redis://" + REDIS.node());
         try (var connection = client.connect()) {
             return connection.sync().pubsubShardNumsub(GroupChannel.of(groupId)).get(GroupChannel.of(groupId));
         } finally {
