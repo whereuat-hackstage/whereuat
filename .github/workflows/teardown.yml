@@ -1,0 +1,77 @@
+# Deletes all WhereUAt Azure resources on 2026-12-16 (design §16.6, #17), so nothing keeps billing after the
+# hackathon if a manual teardown is forgotten. Manual runs default to a dry run that only lists what would be deleted.
+name: Teardown
+
+on:
+  schedule:
+    # 20:00 UTC (22:00 in Romania) on 16 December; GitHub can start scheduled runs late. A date check below keeps
+    # the job from doing anything in any other year.
+    - cron: '0 20 16 12 *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check: list what would be deleted. destroy: delete everything now.'
+        type: choice
+        options: [check, destroy]
+        default: check
+
+permissions:
+  contents: read
+  # OIDC: the federated credential only trusts this repository's main branch (infra/resources.bicep).
+  id-token: write
+
+concurrency:
+  group: teardown
+  cancel-in-progress: false
+
+jobs:
+  teardown:
+    runs-on: ubuntu-latest
+    env:
+      AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME }}
+      AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+    steps:
+      - name: Decide
+        id: decide
+        run: |
+          if [ "${{ github.event_name }}" = schedule ]; then
+            if [ "$(date -u +%Y-%m-%d)" = 2026-12-16 ]; then destroy=true; else destroy=false; fi
+          else
+            [ "${{ inputs.mode }}" = destroy ] && destroy=true || destroy=false
+          fi
+          echo "destroy=$destroy" >> "$GITHUB_OUTPUT"
+          echo "Destroy: $destroy"
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: Azure/setup-azd@v2
+      - name: List resources
+        run: |
+          if [ "$(az group exists -n rg-whereuat)" = true ]; then
+            az resource list -g rg-whereuat --query "[].{name:name, type:type}" -o table
+          else
+            echo "rg-whereuat does not exist"
+          fi
+      - name: Delete everything
+        if: steps.decide.outputs.destroy == 'true'
+        run: |
+          azd config set auth.useAzCliAuth true
+          azd env new "$AZURE_ENV_NAME" --subscription "$AZURE_SUBSCRIPTION_ID" --location "$AZURE_LOCATION" --no-prompt
+          azd env refresh --no-prompt || true
+          # --purge also removes the soft-deleted Key Vault (purge protection is off for this reason).
+          azd down --purge --force --no-prompt
+      - name: Verify nothing is left
+        if: steps.decide.outputs.destroy == 'true'
+        run: |
+          # The resource group, or a deployment-time leftover, would keep billing.
+          if [ "$(az group exists -n rg-whereuat)" = true ]; then
+            echo "rg-whereuat still exists; deleting it directly" >&2
+            az group delete -n rg-whereuat --yes
+          fi
+          left=$(az keyvault list-deleted --query "[?starts_with(name, 'kv-whereuat-')].name" -o tsv)
+          for vault in $left; do az keyvault purge --name "$vault"; done
+          echo "Teardown complete. Check Cost Management for remaining charges in the next days."
