@@ -113,16 +113,16 @@ export function useLocationSharing(): void {
     });
     return () => {
       subscription.remove();
-      void (async () => {
-        await locationSharing.stop();
+      // Close this session's connection right away (stop() drops it synchronously), so the
+      // next sign-in, maybe with another account, always opens its own with its own token.
+      void realtime.stop();
+      void locationSharing.stop().then(() => {
         if (session !== mine) {
           // Mounted again while we were stopping (fast re-login, or React's dev double
-          // mount): the new session keeps the connection, and its sharing comes back.
+          // mount): bring location sharing back for the new session.
           void locationSharing.start();
-          return;
         }
-        await realtime.stop();
-      })();
+      });
     };
   }, []);
 }
