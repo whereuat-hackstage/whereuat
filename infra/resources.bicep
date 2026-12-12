@@ -267,6 +267,8 @@ resource backend 'Microsoft.App/containerApps@2025-01-01' = {
           env: concat([
             // Cluster-aware client for the OSS cluster policy, Entra ID instead of keys (#22).
             { name: 'SPRING_DATA_REDIS_CLUSTER_NODES', value: '${redis.properties.hostName}:10000' }
+            // Shards are advertised by IP; TLS only names the cache host (#22).
+            { name: 'REDIS_CLUSTER_ANNOUNCED_HOST', value: redis.properties.hostName }
             { name: 'REDIS_SSL', value: 'true' }
             { name: 'REDIS_AUTH', value: 'entra' }
             { name: 'REDIS_SHARDED_PUBSUB', value: 'true' }
