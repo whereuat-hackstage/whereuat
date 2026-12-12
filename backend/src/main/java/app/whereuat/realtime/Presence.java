@@ -2,6 +2,7 @@ package app.whereuat.realtime;
 
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -28,11 +29,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * hash goes from empty to non-empty, {@code member.offline} when removing a field empties it. A crashed replica's
  * field expires without an event; clients treat an old location {@code ts} as offline.
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class Presence {
     private static final Duration TTL = Duration.ofSeconds(60);
     private static final Duration REFRESH = Duration.ofSeconds(20);
+    /** HEXPIRE reply for a field (or key) that doesn't exist. */
+    private static final long FIELD_MISSING = -2;
     /** Adds this replica's field; returns 1 if the user wasn't online anywhere before. */
     private static final RedisScript<Long> ADD = RedisScript.of("""
             local existed = redis.call('EXISTS', KEYS[1])
@@ -97,7 +101,12 @@ public class Presence {
             if (!open.remove(event.getSessionId()) || !open.isEmpty()) {
                 return open;
             }
-            wentOffline.set(Long.valueOf(1).equals(redis.execute(REMOVE, List.of(key(userId)), replicaId)));
+            try {
+                wentOffline.set(Long.valueOf(1).equals(redis.execute(REMOVE, List.of(key(userId)), replicaId)));
+            } catch (RuntimeException exception) {
+                // Forget the user anyway, or refresh() would keep them online forever; the field expires in 60 s.
+                log.warn("Could not remove presence of {}", userId, exception);
+            }
             return null;
         });
         if (wentOffline.get()) {
@@ -109,18 +118,41 @@ public class Presence {
         membershipCache.groupsOf(userId).forEach(groupId -> groupChannel.publishEvent(groupId, type, userId));
     }
 
-    /** Renews this replica's fields in one pipeline. HEXPIRE never recreates a field that was removed meanwhile. */
-    private void refresh() {
+    /**
+     * Renews this replica's fields in one pipeline. HEXPIRE never recreates a field, so one removed by a concurrent
+     * disconnect stays removed. A field that is missing for a user who still has sessions here (it expired during a
+     * Redis outage) is added again, decided under the same per-user lock as connect and disconnect.
+     */
+    void refresh() {
         var userIds = List.copyOf(sessions.keySet());
         if (userIds.isEmpty()) {
             return;
         }
         var field = replicaId.getBytes(StandardCharsets.UTF_8);
-        redis.executePipelined((RedisCallback<Object>) connection -> {
+        var results = redis.executePipelined((RedisCallback<Object>) connection -> {
             for (var userId : userIds) {
                 connection.hashCommands().hExpire(key(userId).getBytes(StandardCharsets.UTF_8), TTL, field);
             }
             return null;
         });
+        for (int i = 0; i < userIds.size(); i++) {
+            if (results.get(i) instanceof List<?> codes && Long.valueOf(FIELD_MISSING).equals(codes.getFirst())) {
+                restore(userIds.get(i));
+            }
+        }
+    }
+
+    private void restore(String userId) {
+        var cameOnline = new AtomicBoolean();
+        sessions.computeIfPresent(userId, (id, open) -> {
+            if (!open.isEmpty()) {
+                cameOnline.set(Long.valueOf(1).equals(redis.execute(ADD, List.of(key(userId)), replicaId,
+                        Long.toString(TTL.toSeconds()))));
+            }
+            return open;
+        });
+        if (cameOnline.get()) {
+            announce(userId, "member.online");
+        }
     }
 }

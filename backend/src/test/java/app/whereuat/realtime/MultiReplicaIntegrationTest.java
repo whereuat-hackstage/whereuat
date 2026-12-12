@@ -250,6 +250,25 @@ class MultiReplicaIntegrationTest {
     }
 
     @Test
+    void presenceComesBackAfterItExpiredDuringARedisOutage() throws Exception {
+        var alice = newUser();
+        var bob = newUser();
+        var groupId = groupOf(alice, bob);
+        var aliceClient = connect(one, alice);
+        var aliceTopic = subscribe(aliceClient.session(), "/topic/group." + groupId);
+        next(aliceClient.locations());
+        connect(one, bob);
+        nextEvent(aliceTopic, "member.online");
+
+        // What an outage longer than the TTL leaves behind: the field is gone while Bob is still connected.
+        redis().delete("presence:" + bob.id());
+        one.bean(Presence.class).refresh();
+
+        assertThat(redis().hasKey("presence:" + bob.id())).isTrue();
+        assertThat(nextEvent(aliceTopic, "member.online")).contains(bob.id());
+    }
+
+    @Test
     void aRepeatedDisconnectEventDoesNotEndTheUsersOtherSession() {
         var bob = newUser();
         var presence = one.bean(Presence.class);
