@@ -66,6 +66,9 @@ whereuat:
     acs:
       endpoint: ${ACS_ENDPOINT:}
       connection-string: ${ACS_CONNECTION_STRING:}
+  realtime:
+    # SPUBLISH/SSUBSCRIBE between replicas (design §8.2.5); needs the AMR OSS cluster policy.
+    sharded-pubsub: ${REDIS_SHARDED_PUBSUB:false}
   loadtest:
     # Mints tokens without a password (design §17.2): keep off except during a load-test run.
     enabled: ${LOADTEST_ENABLED:false}

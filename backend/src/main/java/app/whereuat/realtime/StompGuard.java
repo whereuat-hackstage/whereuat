@@ -74,6 +74,7 @@ public class StompGuard implements ChannelInterceptor {
             return;
         }
         var groupId = groupIdOf(destination);
+        // The member set itself, not the cached index: subscribes are rare and this is the privacy boundary.
         if (groupId == null || !groupStore.isMember(groupId, userId)) {
             throw new MessagingException("FORBIDDEN");
         }
