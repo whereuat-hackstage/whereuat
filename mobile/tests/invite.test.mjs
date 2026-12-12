@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createJoin, invitePath, scanCode, validCode } from '../src/features/invite/contract.ts';
+import {
+  createJoin,
+  invitePath,
+  pastedCode,
+  scanCode,
+  validCode,
+} from '../src/features/invite/contract.ts';
 
 const code = 'Abcd-123_4567890';
 const url = 'whereuat://join/' + code;
@@ -92,4 +98,25 @@ test('15 and 65 characters are rejected before any join request', async () => {
     assert.equal(invitePath(link), '/join/invalid');
     await assert.rejects(join(value, 'alice'), /Invalid invitation/);
   }
+});
+
+test('a pasted invitation joins like a scan: the whole link or just its code', () => {
+  for (const value of [url, code, '  ' + url + '\n', '\t' + code + ' ']) {
+    assert.equal(pastedCode(value), code);
+  }
+});
+
+test('pasted text that is not exactly one invitation is rejected', () => {
+  for (const value of [
+    '',
+    '   ',
+    'Join my group: ' + url,
+    url + '/extra',
+    url + '?code=other',
+    'whereuat://other/' + code,
+    'https://join/' + code,
+    code.slice(1),
+    code + ' ' + code,
+  ])
+    assert.equal(pastedCode(value), null);
 });
