@@ -125,6 +125,55 @@ class SeedAndCleanupIntegrationTest {
         assertThat(redis.sync().exists(realKeys.toArray(String[]::new))).isEqualTo(realKeys.size());
     }
 
+    @Test
+    void cleanupRemovesMembershipsBetweenSyntheticAndRealData() {
+        new Seeder(redis, config).seed();
+        var synthGroup = Seeder.groupId(0);
+        var synthUser = Seeder.userId(0);
+        // A real user in a synthetic group, and a synthetic user in a real group.
+        redis.sync().zadd("group:{" + synthGroup + "}:members", 1, "3f2a");
+        redis.sync().zadd("group:{8c1e}:members", 1, "3f2a");
+        redis.sync().zadd("group:{8c1e}:members", 2, synthUser);
+        redis.sync().sadd("user:3f2a:groups", synthGroup, "8c1e");
+        redis.sync().sadd("user:" + synthUser + ":groups", "8c1e");
+
+        new Cleanup(redis).run();
+
+        assertThat(redis.sync().zrange("group:{8c1e}:members", 0, -1)).containsExactly("3f2a");
+        assertThat(redis.sync().smembers("user:3f2a:groups")).containsExactly("8c1e");
+    }
+
+    @Test
+    void cleanupLeavesRealGroupsTheWayTheBackendWould() {
+        new Seeder(redis, config).seed();
+        var owner = Seeder.userId(0);
+        // Real group owned by a synthetic user, with one real member: ownership passes to the real member.
+        redis.sync().hset("group:{8c1e}", Map.of("ownerId", owner, "joinCode", "code8c1e"));
+        redis.sync().zadd("group:{8c1e}:members", 1, owner);
+        redis.sync().zadd("group:{8c1e}:members", 2, "3f2a");
+        redis.sync().sadd("user:" + owner + ":groups", "8c1e");
+        // Real group with only synthetic members: deleted with its join code.
+        redis.sync().hset("group:{9d2f}", Map.of("ownerId", owner, "joinCode", "code9d2f"));
+        redis.sync().zadd("group:{9d2f}:members", 1, owner);
+        redis.sync().set("joincode:code9d2f", "9d2f");
+        redis.sync().sadd("user:" + owner + ":groups", "9d2f");
+
+        new Cleanup(redis).run();
+
+        assertThat(redis.sync().hget("group:{8c1e}", "ownerId")).isEqualTo("3f2a");
+        assertThat(redis.sync().exists("group:{9d2f}", "group:{9d2f}:members", "joincode:code9d2f")).isZero();
+    }
+
+    @Test
+    void refusesToTakeOverAnIndexKeyARealAccountHolds() {
+        redis.sync().set("email:synth-000007@loadtest.invalid", "3f2a");
+
+        assertThatThrownBy(() -> new Seeder(redis, config).seed())
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("email:synth-000007@loadtest.invalid");
+        assertThat(redis.sync().get("email:synth-000007@loadtest.invalid")).isEqualTo("3f2a");
+    }
+
     private List<String> scan(String pattern) {
         var keys = new ArrayList<String>();
         ScanCursor cursor = ScanCursor.INITIAL;
