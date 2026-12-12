@@ -10,7 +10,8 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-import modelUrl from '../data/models/beach-please-boxes.glb?inline';
+// Swap for `beach-please-boxes.glb` (same names and positions, plain boxes) to check placement.
+import modelUrl from '../data/models/beach-please.glb?inline';
 import { send } from './bridge';
 import { CORNER_A } from './festival';
 
