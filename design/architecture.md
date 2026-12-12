@@ -33,6 +33,21 @@ stateless replicas**. Scaling out must be a configuration change, not a redesign
 >   as possible** (≈ €0.18/h idle, ≈ €1.04/h at the 100k-user peak) while still
 >   supporting 100k users. See §16 for the full cost model and guardrails.
 
+> **⚠️ Infrastructure as code (hard rule)**
+>
+> - **All production Azure infrastructure is defined in Bicep** under `infra/` and deployed
+>   only from those templates (`azd provision` / `az deployment group create`), locally or
+>   from CI (#16).
+> - This covers every resource *and* its configuration: SKUs and scale settings, Redis
+>   persistence and cluster policy, managed identities and role assignments, Key Vault,
+>   lifecycle rules, alerts, the Cost Management budget, and the load-test ACA Jobs.
+> - **No production resource is created or changed in the portal or with ad-hoc CLI
+>   commands.** A change means editing the Bicep and redeploying. Scaling up for a load test
+>   (Redis B1 → B3, more replicas) is a parameter change in Bicep, and so is scaling back.
+> - Allowed outside Bicep: data-plane operations (Redis import/export, setting secret
+>   *values* in Key Vault so they never live in the repo), one-time subscription setup
+>   (resource provider registration, §16.5), and teardown (`azd down --purge`, §16.6).
+
 ### Goals
 
 - Real-time location sharing over WebSockets with low latency.
@@ -60,7 +75,7 @@ whereuat/
 ├── backend/     Java 25 + Spring Boot 4.2 service (container)
 ├── functions/   Azure Functions app (QR code generation, hourly Redis export)
 ├── loadgen/     Synthetic traffic: seeder + Java WebSocket simulator (§17)
-├── infra/       Bicep / azd templates (later)
+├── infra/       Bicep templates + azd config: all production Azure infrastructure
 ├── design/      Design documents (this file)
 ├── .gitignore
 └── README.md
@@ -103,7 +118,8 @@ flowchart LR
 
 All resources live in **one resource group** (`rg-whereuat`) in **Sweden Central**, the
 cheapest nearby EU region for both AMR and ACA requests. Every resource is tagged
-`expiresOn=2026-12-16`.
+`expiresOn=2026-12-16`, and every resource below is defined in the Bicep templates under
+`infra/` (see the infrastructure-as-code rule in §1).
 
 | Component                  | Azure service / SKU                                  | Notes                                                                 |
 | -------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------- |
@@ -266,7 +282,8 @@ Details:
   `watch:`, `ratelimit:`). On restore these either expire on their own via TTL or are
   overwritten by live traffic within seconds.
 - **Restore runbook:**
-  1. Create or fix the cache with the same SKU and cluster policy.
+  1. Re-deploy the cache from the Bicep template (same SKU and cluster policy); never
+     recreate it by hand.
   2. Run `az redisenterprise database import --cluster-name … --sas-uris <latest export>`.
      This **flushes the target first**.
   3. Restart backend replicas so near-caches are rebuilt. Clients reconnect and resend
@@ -775,9 +792,11 @@ functions/qr/
    listed dependencies; add `compose.yaml` for Redis and a `Dockerfile`.
 3. Generate `functions/qr` with the Azure Functions Maven archetype (Java, HTTP trigger and the hourly `RedisExport` timer trigger);
    add ZXing.
-4. Add `infra/` with Bicep + `azd` (ACA environment, ACR, AMR, Function app, Key Vault,
-   App Insights, Communication Services + Email) using the **budget SKUs and caps from §16**, plus a resource-group budget
-   with alerts and `expiresOn` tags. Follow-up task.
+4. Add `infra/` with Bicep + `azd` (ACA environment, ACR, AMR, Function app, Storage,
+   Key Vault, App Insights, Communication Services + Email, managed identities and role
+   assignments, alerts, load-test ACA Jobs) using the **budget SKUs and caps from §16**,
+   plus a resource-group budget with alerts and `expiresOn` tags. This is the **only** way
+   production infrastructure is created or changed (§1).
 5. Add root `.gitignore` and `README.md`.
 6. Create `loadgen/` (Java 25, Maven): `seeder` and `simulator` modules, packaged as one
    container image run as ACA Jobs (§17).
@@ -838,12 +857,13 @@ Load Testing at 100k VUs, Azure Web PubSub.
 
 1. **Cost Management budget** on `rg-whereuat`: €130, with alerts at 50 %, 80 % and
    100 % of actual spend and at 100 % of forecast.
-2. **Hard caps in IaC:** ACA `maxReplicas: 3`, Function `maximumInstanceCount: 10`,
+2. **Hard caps in the Bicep templates:** ACA `maxReplicas: 3`, Function `maximumInstanceCount: 10`,
    Log Analytics daily cap 1 GB, App Insights sampling, 24 h backup retention, no private endpoints.
 3. **Subscription spending limit** stays on (Visual Studio Enterprise credit). If the
    credit is used up, Azure disables the resources instead of billing more.
 4. **Scale down after peaks:** go back to 1 replica at 1 vCPU / 2 GiB and Redis B1 after
-   load tests or demos.
+   load tests or demos, by redeploying the Bicep templates with the idle parameters (scale
+   changes are never made in the portal, §1).
 
 ### 16.5 Subscription readiness (checked 2026-12-12)
 
@@ -934,7 +954,8 @@ for small HTTP scenario tests (register, verify, join via QR) with a few dozen V
 
 ### 17.4 Where it runs and why
 
-- Generators run as **ACA Jobs** (manual trigger, `parallelism` = number of instances)
+- Generators run as **ACA Jobs** defined in the Bicep templates (manual trigger,
+  `parallelism` = number of instances)
   in the **same Container Apps environment and region** as the backend.
 - They connect to the backend's **internal ingress** (`http://backend` inside the
   environment). This:
