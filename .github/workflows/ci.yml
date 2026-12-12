@@ -1,0 +1,115 @@
+# Tests on every pull request; on main, deploys the backend and the QR Function to Azure (#16).
+# Infrastructure changes are not applied here: they go through `azd provision` from infra/ (design §1, infra/README.md).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Never cancel a run on main: it may be deploying.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      # Integration tests use Testcontainers (Docker is available on the runner).
+      - run: ./mvnw -B test
+
+  functions:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: functions/qr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: functions/qr/pom.xml
+      - run: mvn -B test
+
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # The unit tests run TypeScript with --experimental-strip-types (Node 22.15+).
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run test:groups
+      - run: npm run test:invite
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [backend, functions]
+    runs-on: ubuntu-latest
+    # One deployment at a time; a newer push waits instead of racing.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      # OIDC: the federated credential only trusts this repository's main branch (infra/resources.bicep).
+      id-token: write
+    env:
+      AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME }}
+      AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: functions/qr/pom.xml
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: Azure/setup-azd@v2
+      - name: Select the azd environment
+        run: |
+          azd config set auth.useAzCliAuth true
+          azd env new "$AZURE_ENV_NAME" --subscription "$AZURE_SUBSCRIPTION_ID" --location "$AZURE_LOCATION" --no-prompt
+          # Outputs of the last `azd provision` (registry, app names); nothing is provisioned here.
+          azd env refresh --no-prompt
+      - name: Deploy backend and QR Function
+        run: azd deploy --all --no-prompt
+      - name: Check the backend is ready
+        run: |
+          url=$(azd env get-value BACKEND_URL)
+          for _ in $(seq 1 30); do
+            if [[ "$(curl -fsS "$url/actuator/health/readiness" || true)" == *'"UP"'* ]]; then echo "Ready: $url"; exit 0; fi
+            sleep 10
+          done
+          echo "Backend not ready after deploy" >&2
+          exit 1
