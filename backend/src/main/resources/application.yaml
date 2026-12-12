@@ -61,6 +61,19 @@ whereuat:
     auth: ${REDIS_AUTH:password}
     # AMR OSS cluster: map the shards' advertised IPs to the cache host name so TLS can verify them.
     cluster-announced-host: ${REDIS_CLUSTER_ANNOUNCED_HOST:}
+  festival:
+    # Beach, Please! (design §8.7): the corners proposed in the 3D export's COORDONATE.md, which take in the whole
+    # festival. The export's own corners A–D leave Stage A, Stage C and the south-east entrance outside.
+    area:
+      - { lat: 43.963737, lng: 28.639228 }
+      - { lat: 43.961928, lng: 28.645679 }
+      - { lat: 43.965320, lng: 28.647361 }
+      - { lat: 43.966989, lng: 28.641154 }
+    # Uber H3 hexagons. Resolution 11: ~29 m sides, ~2,300 m² here; the closest to the 30 m cells asked in #28
+    resolution: 11
+    min-people: 3
+    window: 5m
+    interval: 30s
   groups:
     max-groups-per-user: 10
     max-members: 50

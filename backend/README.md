@@ -54,13 +54,14 @@ A client on `:8080` watching a group then sees members who send their location t
 | POST | `/auth/logout` | `{refreshToken}` |
 | POST | `/auth/forgot-password` | `{email}` → always `202`; sends a reset code |
 | POST | `/auth/reset-password` | `{email, code, newPassword}`; revokes all sessions |
-| GET / DELETE | `/me` | Bearer token required. `DELETE` also leaves every group |
+| GET / DELETE | `/me` | Bearer token required. `DELETE` also leaves every group and the festival heatmap |
 | POST | `/groups` | `{name}` → `201` with `{id, name, joinCode, ownerId, memberCount, createdAt}`; `409 GROUP_LIMIT_REACHED` past 10 groups |
 | GET | `/me/groups` | The user's groups, with the current `joinCode` |
 | GET | `/groups/{id}` | Members (oldest first) with username, `joinedAt` and latest location; `404 GROUP_NOT_FOUND` for non-members |
 | POST | `/groups/join/{joinCode}` | Join by scanned QR; no-op if already a member. `404 JOIN_CODE_NOT_FOUND`, `409 GROUP_FULL` / `GROUP_LIMIT_REACHED` |
 | DELETE | `/groups/{id}/members/{userId}` | Leave (yourself) or remove a member (owner only, `403 NOT_GROUP_OWNER`) |
 | POST | `/groups/{id}/join-code` | Rotate the join code (owner only); the old QR stops working |
+| GET | `/festival/heatmap` | `[{h3, lat, lng, people}]`: festival cells (Uber H3 hexagons, resolution 11, ~29 m sides) with at least 3 people in the last 5 minutes, with their H3 address and centre; recomputed every 30 s, `[]` before the first run. Area and resolution: `whereuat.festival` in `application.yaml` (design §8.7) |
 | GET | `/.well-known/jwks.json` | Public ES256 key (for the QR Function) |
 | GET | `/actuator/health/{liveness,readiness}` | Probes |
 | POST | `/internal/test/tokens` | **Load tests only.** Not exposed unless `LOADTEST_ENABLED=true`; without the right secret every call is 401. Header `X-Loadtest-Secret`, body `{userIds}` (max 1000) → access tokens; refuses any user that isn't an active `synth-*` user with `synthetic=true` |
@@ -128,6 +129,7 @@ src/main/java/app/whereuat/
 ├── group/      Groups, join codes, membership (RedisGroupStore Lua scripts), GroupController, GroupEvent
 ├── location/   /app/location ingest (throttle, loc:{id} writes) and the map snapshot
 ├── realtime/   STOMP config and guard, Redis pub/sub backplane, watch registry, coalescer, presence, membership cache
+├── festival/   Crowd heatmap: festival area and H3 grid, presence store, single-leader HeatmapWorker, endpoint
 ├── ratelimit/  Redis fixed-window rate limiter
 └── common/     response envelope, errors, clock
 ```
