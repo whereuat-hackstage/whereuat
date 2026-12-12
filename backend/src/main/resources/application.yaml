@@ -13,6 +13,12 @@ spring:
       password: ${REDIS_PASSWORD:}
       ssl:
         enabled: ${REDIS_SSL:false}
+      # Clustered Azure Managed Redis (OSS cluster policy): set SPRING_DATA_REDIS_CLUSTER_NODES=host:port.
+      lettuce:
+        cluster:
+          refresh:
+            adaptive: true
+            period: 60s
   mail:
     host: ${SMTP_HOST:localhost}
     port: ${SMTP_PORT:1025}
@@ -50,6 +56,9 @@ whereuat:
     rate-limits:
       login-per-minute: 10
       forgot-password-per-hour: 5
+  redis:
+    # password | entra (managed identity, design §11.5). Azure Managed Redis has access keys disabled.
+    auth: ${REDIS_AUTH:password}
   groups:
     max-groups-per-user: 10
     max-members: 50
