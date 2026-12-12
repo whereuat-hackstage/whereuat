@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { colors } from '@/components/ui/theme';
 import { useAuthStore } from '@/features/auth/store';
 import { queryClient } from '@/lib/query-client';
+import '@/features/location/task';
 
 // Keep the native splash screen up until we know whether the user is signed in.
 SplashScreen.preventAutoHideAsync();
