@@ -190,7 +190,7 @@ class FestivalHeatmapIntegrationTest {
                 .status(UserStatus.PENDING).locale("en").createdAt(Instant.now()).build();
         userStore.createPending(user, Duration.ofHours(1));
         userStore.activate(user, Instant.now());
-        return new TestUser(id, accessTokens.issue(user.withStatus(UserStatus.ACTIVE)));
+        return new TestUser(id, accessTokens.issue(user.withStatus(UserStatus.ACTIVE), UUID.randomUUID().toString()));
     }
 
     private ResultActions as(TestUser user, MockHttpServletRequestBuilder request) throws Exception {
