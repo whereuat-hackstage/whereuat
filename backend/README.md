@@ -34,6 +34,7 @@ Stop everything with `docker compose --profile app down` (add `-v` to also delet
 | GET / DELETE | `/me` | Bearer token required |
 | GET | `/.well-known/jwks.json` | Public ES256 key (for the QR Function) |
 | GET | `/actuator/health/{liveness,readiness}` | Probes |
+| POST | `/internal/test/tokens` | **Load tests only.** 404 unless `LOADTEST_ENABLED=true`. Header `X-Loadtest-Secret`, body `{userIds}` (max 1000) → access tokens; refuses any user that isn't an active `synth-*` user with `synthetic=true` |
 
 Responses use `{ "success": bool, "error": "CODE" | null, "data": ... }`.
 
@@ -51,6 +52,9 @@ valid until they expire (15 min); refresh tokens are revoked immediately.
 | `WHEREUAT_JWT_ALLOW_EPHEMERAL_KEY` | `false` | Generate a throw-away key when none is set (local only) |
 | `EMAIL_MODE` | **required** (set in `local` profile and compose) | `log` (codes in the log), `smtp` (Mailpit), `acs` (Azure Communication Services). Any other value registers no sender (tests plug in their own) |
 | `EMAIL_FROM` | `no-reply@whereuat.local` | Sender address |
+| `LOADTEST_ENABLED` | `false` | Registers `/internal/test/tokens`. Turn on only during a load-test run, on internal ingress |
+| `LOADTEST_SECRET` | – | Shared secret for that endpoint, ≥ 32 chars; startup fails without it when enabled |
+| `LOADTEST_TOKEN_TTL` | `2h` | Lifetime of minted tokens, at most `24h` |
 | `EMAIL_MAX_PER_MINUTE` | `5` | Mailer send rate (ACS Azure-managed domain limit) |
 | `SMTP_HOST`, `SMTP_PORT` | `localhost`, `1025` | Used when `EMAIL_MODE=smtp` |
 | `ACS_ENDPOINT` / `ACS_CONNECTION_STRING` | – | Used when `EMAIL_MODE=acs` (endpoint uses the managed identity) |
