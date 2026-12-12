@@ -55,9 +55,10 @@ A client on `:8080` watching a group then sees members who send their location t
 | POST | `/auth/forgot-password` | `{email}` → always `202`; sends a reset code |
 | POST | `/auth/reset-password` | `{email, code, newPassword}`; revokes all sessions |
 | GET / DELETE | `/me` | Bearer token required. `DELETE` also leaves every group and the festival heatmap |
+| PUT / DELETE | `/me/phone` | `{phone}` → stored as E.164 (`+40712345678`; spaces, dashes and a `00` prefix accepted), `400 INVALID_PHONE` otherwise. Group members see it, for location by SMS |
 | POST | `/groups` | `{name}` → `201` with `{id, name, joinCode, ownerId, memberCount, createdAt}`; `409 GROUP_LIMIT_REACHED` past 10 groups |
 | GET | `/me/groups` | The user's groups, with the current `joinCode` |
-| GET | `/groups/{id}` | Members (oldest first) with username, `joinedAt` and latest location; `404 GROUP_NOT_FOUND` for non-members |
+| GET | `/groups/{id}` | Members (oldest first) with username, `phone` (or `null`), `joinedAt` and latest location; `404 GROUP_NOT_FOUND` for non-members |
 | POST | `/groups/join/{joinCode}` | Join by scanned QR; no-op if already a member. `404 JOIN_CODE_NOT_FOUND`, `409 GROUP_FULL` / `GROUP_LIMIT_REACHED` |
 | DELETE | `/groups/{id}/members/{userId}` | Leave (yourself) or remove a member (owner only, `403 NOT_GROUP_OWNER`) |
 | POST | `/groups/{id}/join-code` | Rotate the join code (owner only); the old QR stops working |

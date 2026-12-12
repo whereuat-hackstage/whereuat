@@ -31,6 +31,9 @@ public interface UserStore {
 
     void updatePassword(String userId, String passwordHash);
 
+    /** Sets the phone number, or removes it when {@code phone} is {@code null}. */
+    void updatePhone(String userId, String phone);
+
     /** Invalidates every refresh token issued before {@code at}. */
     void revokeSessions(String userId, Instant at);
 

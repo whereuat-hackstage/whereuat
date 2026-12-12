@@ -4,11 +4,19 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { queryClient } from '@/lib/query-client';
 import { isApiError } from '@/api/errors';
-import { groupsApi, type Group } from './api';
+import { groupsApi, type Group, type Member } from './api';
 import { createCache, type Entry } from './cache';
 
-type State = { account: string | null; groups: Group[]; index: Record<string, Entry> };
-const empty: State = { account: null, groups: [], index: {} };
+/** A member of one of our groups, kept on the device so location by SMS works offline. */
+export type Contact = { name: string; phone: string | null; groupIds: string[] };
+type State = {
+  account: string | null;
+  groups: Group[];
+  index: Record<string, Entry>;
+  /** By user id, ourselves included. Updated whenever group details load. */
+  contacts: Record<string, Contact>;
+};
+const empty: State = { account: null, groups: [], index: {}, contacts: {} };
 export const useGroups = create<State>()(
   persist(() => empty, {
     name: 'whereuat-groups-v1',
@@ -81,7 +89,16 @@ function replace(groups: Group[]) {
     if (!groups.some((g) => g.id === old.id && g.joinCode === old.joinCode))
       cache.invalidate(old.id);
   }
-  useGroups.setState({ groups });
+  useGroups.setState((state) => {
+    // A group we've left: its members are no longer our contacts (unless we share another one).
+    const ids = new Set(groups.map((g) => g.id));
+    const contacts: Record<string, Contact> = {};
+    for (const [userId, contact] of Object.entries(state.contacts ?? {})) {
+      const groupIds = contact.groupIds.filter((g) => ids.has(g));
+      if (groupIds.length) contacts[userId] = { ...contact, groupIds };
+    }
+    return { groups, contacts };
+  });
 }
 export async function refreshGroups() {
   const start = revision;
@@ -92,6 +109,24 @@ export async function refreshGroups() {
 export function forget(id: string) {
   replace(useGroups.getState().groups.filter((group) => group.id !== id));
   queryClient.removeQueries({ queryKey: ['groups', 'members', id] });
+}
+/** Replaces what we know about the group's members; people in no group of ours are dropped. */
+function rememberMembers(groupId: string, members: Member[]) {
+  useGroups.setState((state) => {
+    const contacts: Record<string, Contact> = {};
+    for (const [userId, contact] of Object.entries(state.contacts ?? {})) {
+      const groupIds = contact.groupIds.filter((g) => g !== groupId);
+      if (groupIds.length) contacts[userId] = { ...contact, groupIds };
+    }
+    for (const member of members) {
+      contacts[member.userId] = {
+        name: member.username,
+        phone: member.phone ?? null,
+        groupIds: [...(contacts[member.userId]?.groupIds ?? []), groupId],
+      };
+    }
+    return { contacts };
+  });
 }
 export async function refreshDetails(id: string) {
   const start = revision;
@@ -106,6 +141,7 @@ export async function refreshDetails(id: string) {
           .getState()
           .groups.map((g) => (g.id === id ? { ...group, memberCount: members.length } : g)),
       );
+      rememberMembers(id, members);
     }
     return details;
   } catch (error) {

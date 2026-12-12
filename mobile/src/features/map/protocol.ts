@@ -15,8 +15,8 @@ export type PageMessage =
   | { type: 'viewModeChanged'; mode: ViewMode };
 
 /**
- * A person on the live map (#13). `me`: our own position, drawn blue. `stale`: no update for a
- * while, drawn grey.
+ * A person on the live map (#13). `me`: our own position, drawn blue. `sms`: a position they
+ * texted us, drawn amber, its age in the name. `stale`: no update for a while, drawn grey.
  */
 export type MemberPin = {
   id: string;
@@ -25,6 +25,7 @@ export type MemberPin = {
   lng: number;
   me: boolean;
   stale: boolean;
+  sms: boolean;
 };
 
 /** Sent by the app with `injectJavaScript`, received by `window.whereuat.receive`. */
