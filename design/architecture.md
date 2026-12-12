@@ -228,8 +228,7 @@ group:{groupId}           HASH    name, ownerId, joinCode, createdAt
 group:{groupId}:members   ZSET    userId → joinedAt (epoch ms)   (source of truth; member count = ZCARD)
 joincode:{joinCode}       STRING  groupId
 loc:{userId}              HASH    lat, lng, accuracy, battery, ts (epoch s)  EX 86400
-presence:{userId}         STRING  replicaId                            EX 60
-watch:{groupId}           STRING  1  (group has ≥ 1 active watcher)    EX 30
+presence:{userId}         HASH    replicaId → 1, each field EX 60 (hash-field TTL, Redis ≥ 7.4)
 ratelimit:{scope}:{id}    STRING  counter                              EX window
 ```
 
@@ -301,7 +300,7 @@ Details:
   `redis-backups`. A **lifecycle rule deletes blobs older than 24 h**, so at most ~24
   exports of < 200 MB exist at once (well under 5 GB, a few cents).
 - **What is exported:** the whole database, including ephemeral keys (`loc:`, `presence:`,
-  `watch:`, `ratelimit:`). On restore these either expire on their own via TTL or are
+  `ratelimit:`). On restore these either expire on their own via TTL or are
   overwritten by live traffic within seconds.
 - **Restore runbook:**
   1. Re-deploy the cache from the Bicep template (same SKU and cluster policy); never
@@ -385,8 +384,8 @@ sequenceDiagram
     S->>R: INCR ratelimit:join:{userId}
     S->>R: GET joincode:{joinCode} → groupId
     S->>R: SADD group members → SADD user groups
-    S->>R: PUBLISH grp:{groupId} member.joined
-    S->>R: PUBLISH membership.invalidate {groupId, userId}
+    S->>R: PUBLISH membership.invalidate {userId}
+    S->>R: PUBLISH grp:{groupId} member.joined (only if watched)
     S-->>B: 200 { group }
     R-->>S: grp:{groupId} delivered to replicas with subscribers
     S-->>A: STOMP /topic/group.{groupId} member.joined
@@ -411,8 +410,10 @@ members or rotate the join code.
 | `/user/queue/events`      | server → client | Per-user events (e.g. removed from group)      |
 
 Group events: `member.joined`, `member.left`, `member.online`, `member.offline`,
-`group.joinCodeRotated`, `group.deleted`. Location frames contain
-`[{groupIds, userId, lat, lng, acc, bat, ts}, …]`, de-duplicated per member.
+`group.joinCodeRotated`, `group.deleted`, sent as `{type, groupId, userId}` (`userId` is the
+member who joined, left, came online or went offline, or who rotated the code). Location
+frames contain `[{groupIds, userId, lat, lng, acc, bat, ts}, …]`, de-duplicated per member;
+fields without a value are left out. Snapshot entries also carry `online`.
 
 > **Cost-driven rule: send always, receive only while watching.** Every client *sends*
 > its location every 5 s (ingress is free). A client only *receives* live locations while
@@ -440,13 +441,15 @@ flowchart LR
 1. **Location in:** replica receives `/app/location`, validates and rate-limits it,
    writes `loc:{userId}` at most every 15 s (§9.3), then publishes to `grp:{groupId}`
    **only for the sender's groups that currently have watchers** (≤ 10 groups checked).
-2. **Watch registry:** while a replica has at least one local watcher of group `g`, it
-   keeps `watch:{g}` alive in Redis (`SET watch:{g} 1 EX 30`, refreshed every 10 s) and
-   announces start/stop on a `watch.events` channel. Every replica keeps a local
-   `Set<groupId>` of watched groups from these events, re-synced from the `watch:*` keys
-   every 30 s, so a sender's replica checks "is this group watched?" in memory with no
-   Redis round trip. Unwatched groups generate **no** publishes and **no** outbound
-   traffic.
+2. **Watch registry:** a replica announces on the `watch.events` channel when its first
+   local watcher of group `g` appears (`+ replica g`) and when its last one leaves
+   (`- replica g`), and re-announces all its watched groups every 10 s (`= replica g1,g2,…`,
+   at most 500 per message). Every replica keeps the announcements of the others in memory
+   for 30 s, so a sender's replica checks "is this group watched?" with no Redis round
+   trip, and a crashed replica's groups age out on their own. A starting replica asks the
+   others to re-announce at once (`? replica`). Unwatched groups generate **no** publishes
+   and **no** outbound traffic. (No `watch:{g}` keys: re-syncing from them would need a
+   `SCAN` over every shard of the clustered cache.)
 3. **Dynamic subscriptions:** a replica subscribes to `grp:{groupId}` in Redis **only
    while it has at least one local watcher** of that group (reference-counted), and
    unsubscribes when the last one stops watching. This keeps per-replica Redis traffic
@@ -467,25 +470,36 @@ from Redis), so multi-replica behaviour is exercised from day one.
 
 ### 8.3 Subscription guard and snapshot
 
-- A `ChannelInterceptor` rejects `SUBSCRIBE /topic/group.{g}` unless the user is a member
-  (checked against the near-cache, falling back to `SISMEMBER` in Redis).
-- After a successful subscribe the replica sends a **snapshot**: `SMEMBERS
-  group:{g}:members` + pipelined `HGETALL loc:{u}` + `EXISTS presence:{u}`.
+- A `ChannelInterceptor` rejects `SUBSCRIBE /topic/group.{g}` unless the user is a member,
+  checked against `group:{g}:members` itself (`ZSCORE`), not the near-cache: subscribes
+  happen once per map open, and this is the privacy boundary.
+- After a successful subscribe (and once this replica's Redis subscription to `grp:{g}` is
+  confirmed, so nothing published afterwards is missed) the replica sends a **snapshot**:
+  `ZRANGE group:{g}:members` + pipelined `HGETALL loc:{u}` + pipelined `EXISTS presence:{u}`,
+  as one `/user/queue/locations` frame whose entries carry `online`.
 
 ### 8.4 Membership near-cache invalidation
 
-- Each replica caches `userId → groupIds` and `groupId → memberIds` with a short TTL
-  (e.g. 60 s).
-- Every membership change publishes on `membership.invalidate`; all replicas evict the
-  affected entries.
+- Each replica caches `userId → groupIds` (from `user:{u}:groups`) for 60 s, for the hot
+  path: the groups of every accepted location.
+- Every membership change (create, join, leave, removal, deletion) publishes the user id on
+  `membership.invalidate`; all replicas evict it. The replica that made the change evicts at
+  once, and a load that overlaps an eviction isn't cached. A join that fails after reserving
+  the index slot (§6.3) also publishes, since a cache may have loaded the reserved entry.
 - When a user is removed from a group, the replica holding their connection also drops
   their STOMP subscription to that group and sends `/user/queue/events`.
 
 ### 8.5 Presence
 
-- On STOMP `CONNECT` and every heartbeat: `SET presence:{u} {replicaId} EX 60`.
-- On transition (key created / disconnect with no other sessions), publish
-  `member.online` / `member.offline` to the user's groups.
+- `presence:{u}` holds **one field per replica** the user is connected to, each with its
+  own 60 s TTL: during a reconnect a user is briefly on two replicas (the new socket lands
+  on B before A notices the dead one), and each replica must only touch its own field.
+- On the user's first session on a replica: `HSET` + `HEXPIRE` its field. Every 20 s (the
+  heartbeat interval) each replica renews its fields in one pipeline with `HEXPIRE`, which
+  never recreates a field that was removed in the meantime. On the last session: `HDEL`.
+- `member.online` / `member.offline` go to the user's watched groups when the hash goes
+  from empty to non-empty, or removing a field empties it. Sessions are tracked by id, since
+  Spring can report one disconnect twice.
 - Crashed replicas are covered by TTL expiry; clients treat a stale `ts` on the location
   as offline.
 
