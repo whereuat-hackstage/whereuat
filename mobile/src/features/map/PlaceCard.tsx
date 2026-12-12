@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { colors, radius, spacing } from '@/components/ui/theme';
+
 import { PLACE_CATEGORIES, type Place } from './places';
 
 type Props = { place: Place; onClose: () => void };
@@ -11,7 +13,7 @@ export function PlaceCard({ place, onClose }: Props) {
   const category = PLACE_CATEGORIES[place.category];
 
   return (
-    <View style={[styles.card, { marginBottom: insets.bottom + 12 }]}>
+    <View style={[styles.card, { marginBottom: insets.bottom + spacing.md }]}>
       <View style={styles.text}>
         <Text style={styles.name}>{place.name}</Text>
         <View style={styles.categoryRow}>
@@ -29,21 +31,23 @@ export function PlaceCard({ place, onClose }: Props) {
 const styles = StyleSheet.create({
   card: {
     position: 'absolute',
-    left: 12,
-    right: 12,
+    left: spacing.md,
+    right: spacing.md,
     bottom: 0,
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 12,
-    padding: 16,
-    borderRadius: 16,
-    backgroundColor: '#ffffff',
-    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
   },
   text: { flex: 1, gap: 6 },
-  name: { fontSize: 17, fontWeight: '600', color: '#111111' },
+  name: { fontSize: 17, fontWeight: '600', color: colors.text },
   categoryRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  category: { fontSize: 14, color: '#555555' },
-  close: { fontSize: 18, color: '#555555' },
+  category: { fontSize: 14, color: colors.textMuted },
+  close: { fontSize: 18, color: colors.textMuted },
 });

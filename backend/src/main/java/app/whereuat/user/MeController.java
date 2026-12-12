@@ -2,6 +2,7 @@ package app.whereuat.user;
 
 import app.whereuat.common.ApiException;
 import app.whereuat.common.BaseResponse;
+import app.whereuat.group.GroupService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,6 +20,7 @@ import java.time.Instant;
 @RequestMapping("/me")
 public class MeController {
     private final UserStore userStore;
+    private final GroupService groupService;
 
     public record UserProfile(String id, String username, String email, Instant createdAt, Instant emailVerifiedAt) {
     }
@@ -33,6 +35,7 @@ public class MeController {
     @DeleteMapping
     public BaseResponse<Void> delete(@AuthenticationPrincipal Jwt jwt) {
         var user = currentUser(jwt);
+        groupService.leaveAll(user.id());
         userStore.delete(user);
         log.info("Deleted user {}", user.id());
         return BaseResponse.ok();

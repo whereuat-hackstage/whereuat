@@ -33,6 +33,21 @@ stateless replicas**. Scaling out must be a configuration change, not a redesign
 >   as possible** (≈ €0.18/h idle, ≈ €1.04/h at the 100k-user peak) while still
 >   supporting 100k users. See §16 for the full cost model and guardrails.
 
+> **⚠️ Infrastructure as code (hard rule)**
+>
+> - **All production Azure infrastructure is defined in Bicep** under `infra/` and deployed
+>   only from those templates (`azd provision` / `az deployment group create`), locally or
+>   from CI (#16).
+> - This covers every resource *and* its configuration: SKUs and scale settings, Redis
+>   persistence and cluster policy, managed identities and role assignments, Key Vault,
+>   lifecycle rules, alerts, the Cost Management budget, and the load-test ACA Jobs.
+> - **No production resource is created or changed in the portal or with ad-hoc CLI
+>   commands.** A change means editing the Bicep and redeploying. Scaling up for a load test
+>   (Redis B1 → B3, more replicas) is a parameter change in Bicep, and so is scaling back.
+> - Allowed outside Bicep: data-plane operations (Redis import/export, setting secret
+>   *values* in Key Vault so they never live in the repo), one-time subscription setup
+>   (resource provider registration, §16.5), and teardown (`azd down --purge`, §16.6).
+
 ### Goals
 
 - Real-time location sharing over WebSockets with low latency.
@@ -60,7 +75,7 @@ whereuat/
 ├── backend/     Java 25 + Spring Boot 4.2 service (container)
 ├── functions/   Azure Functions app (QR code generation, hourly Redis export)
 ├── loadgen/     Synthetic traffic: seeder + Java WebSocket simulator (§17)
-├── infra/       Bicep / azd templates (later)
+├── infra/       Bicep templates + azd config: all production Azure infrastructure
 ├── design/      Design documents (this file)
 ├── .gitignore
 └── README.md
@@ -103,7 +118,8 @@ flowchart LR
 
 All resources live in **one resource group** (`rg-whereuat`) in **Sweden Central**, the
 cheapest nearby EU region for both AMR and ACA requests. Every resource is tagged
-`expiresOn=2026-12-16`.
+`expiresOn=2026-12-16`, and every resource below is defined in the Bicep templates under
+`infra/` (see the infrastructure-as-code rule in §1).
 
 | Component                  | Azure service / SKU                                  | Notes                                                                 |
 | -------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------- |
@@ -208,16 +224,19 @@ persistence on HA caches.
 ```
 user:{userId}             HASH    username, email, passwordHash, status, avatarUrl, createdAt  (auth keys: §11.4)
 user:{userId}:groups      SET     groupIds                 (derived index)
-group:{groupId}           HASH    name, ownerId, joinCode, createdAt, memberCount
-group:{groupId}:members   SET     userIds                  (source of truth)
+group:{groupId}           HASH    name, ownerId, joinCode, createdAt
+group:{groupId}:members   ZSET    userId → joinedAt (epoch ms)   (source of truth; member count = ZCARD)
 joincode:{joinCode}       STRING  groupId
-loc:{userId}              HASH    lat, lng, accuracy, battery, ts      EX 86400
+loc:{userId}              HASH    lat, lng, accuracy, battery, ts (epoch s)  EX 86400
 presence:{userId}         STRING  replicaId                            EX 60
 watch:{groupId}           STRING  1  (group has ≥ 1 active watcher)    EX 30
 ratelimit:{scope}:{id}    STRING  counter                              EX window
 ```
 
 IDs are random (UUIDv7 or 128-bit base64url), so keys spread evenly across cluster slots.
+The braces in `group:{groupId}` and `group:{groupId}:members` are real **Redis Cluster hash
+tags**: a group's hash and member set share a slot, so every group-side change is a single
+Lua script. Other keys (`user:…`, `joincode:…`) are on other slots.
 
 ### 6.3 Consistency rules (cluster-safe)
 
@@ -225,14 +244,33 @@ IDs are random (UUIDv7 or 128-bit base64url), so keys spread evenly across clust
 transaction is not possible. Instead:
 
 - `group:{id}:members` is the **source of truth**; `user:{id}:groups` is a derived index.
-- **Join:** `SADD group:{g}:members u` → `SADD user:{u}:groups g` → `HINCRBY memberCount`
-  only if the first `SADD` returned 1. Both `SADD`s are idempotent, so retries are safe.
-- **Leave:** remove from `user:{u}:groups` first, then from `group:{g}:members`.
+- **Join:** (1) reserve the group in `user:{u}:groups` with a Lua script that only adds it
+  while the user is in fewer than 10 groups, so the limit holds under concurrent joins;
+  (2) a Lua script on the group slot checks the group exists, the user isn't a member and
+  `ZCARD < 50` and that the scanned code is **still the group's current join code** (so a
+  code rotated mid-request can't be used), then `ZADD`s; (3) if the group is full or gone,
+  the reservation is removed. Joining a group you're already in is a no-op.
+- **Per-user serialization:** join and leave/remove each hold `lock:membership:{userId}`
+  (`SET NX PX 5000`, released with compare-and-delete) for the user whose membership
+  changes. Otherwise a concurrent join and leave by the same user could interleave across
+  the two slots and leave `user:{u}:groups` and the member set out of sync. Different users
+  never contend; if the lock can't be taken within 3 s the request returns `503 TRY_AGAIN`.
+- **Leave / remove:** remove from `user:{u}:groups` first, then a Lua script on the group
+  slot `ZREM`s the member and applies the rules below. If the second step fails,
+  membership is intact and a retry (or the reconciliation job) repairs the index.
+- **Ownership and deletion:** when the owner leaves, the **longest-standing member**
+  (lowest `joinedAt`) becomes owner. When the **last member leaves**, the group hash, its
+  member set and `joincode:{code}` are deleted (`group.deleted`). Account deletion
+  (`DELETE /me`) leaves every group the same way.
+- **Join code rotation:** claim the new `joincode:` key (`SET NX`), swap it into the group
+  hash with an owner check (Lua), then delete the old key only if it still points to the
+  group.
 - A periodic **reconciliation job** (one replica, elected with a Redis lock
   `SET lock:reconcile NX EX`) repairs any drift between the two sets.
 - **Limits:** max **10 groups per user** (product requirement) and max **50 members per
-  group** (configurable). Enforced in the backend before writing; joining an 11th group
-  returns `409 GROUP_LIMIT_REACHED`.
+  group** (configurable). Enforced atomically as above; joining or creating an 11th group
+  returns `409 GROUP_LIMIT_REACHED`, joining a full group `409 GROUP_FULL`. Non-members
+  get `404 GROUP_NOT_FOUND` for a group, so group IDs can't be probed.
 
 ### 6.4 Snapshots and backups (hourly)
 
@@ -266,7 +304,8 @@ Details:
   `watch:`, `ratelimit:`). On restore these either expire on their own via TTL or are
   overwritten by live traffic within seconds.
 - **Restore runbook:**
-  1. Create or fix the cache with the same SKU and cluster policy.
+  1. Re-deploy the cache from the Bicep template (same SKU and cluster policy); never
+     recreate it by hand.
   2. Run `az redisenterprise database import --cluster-name … --sas-uris <latest export>`.
      This **flushes the target first**.
   3. Restart backend replicas so near-caches are rebuilt. Clients reconnect and resend
@@ -355,8 +394,9 @@ sequenceDiagram
     S-->>B: snapshot of members' latest locations
 ```
 
-Rules: joining twice is a no-op; join is rate-limited per user and per IP (Redis counters,
-shared across replicas); only the owner can remove members or rotate the join code.
+Rules: joining twice is a no-op; join is rate-limited **per user** (Redis counters, shared
+across replicas; per-IP throttling is at the edge, §11.5); only the owner can remove
+members or rotate the join code.
 
 ## 8. Real-time architecture
 
@@ -728,10 +768,10 @@ backend/src/main/java/app/whereuat/
 
 ```
 functions/qr/
-└── src/main/java/app/whereuat/qr/
+└── src/main/java/app/whereuat/functions/
     ├── QrFunction.java       HTTP trigger, JWT validation, ZXing rendering
-    ├── RedisExport.java      hourly timer: AMR database export to Blob (§6.4)
-    └── JwksKeyProvider.java  cached public keys
+    ├── RedisExport.java      planned hourly timer for AMR export to Blob (§6.4, #8)
+    └── TokenVerifier.java    ES256 validation with cached public keys
 ```
 
 ## 13. Local development
@@ -775,9 +815,11 @@ functions/qr/
    listed dependencies; add `compose.yaml` for Redis and a `Dockerfile`.
 3. Generate `functions/qr` with the Azure Functions Maven archetype (Java, HTTP trigger and the hourly `RedisExport` timer trigger);
    add ZXing.
-4. Add `infra/` with Bicep + `azd` (ACA environment, ACR, AMR, Function app, Key Vault,
-   App Insights, Communication Services + Email) using the **budget SKUs and caps from §16**, plus a resource-group budget
-   with alerts and `expiresOn` tags. Follow-up task.
+4. Add `infra/` with Bicep + `azd` (ACA environment, ACR, AMR, Function app, Storage,
+   Key Vault, App Insights, Communication Services + Email, managed identities and role
+   assignments, alerts, load-test ACA Jobs) using the **budget SKUs and caps from §16**,
+   plus a resource-group budget with alerts and `expiresOn` tags. This is the **only** way
+   production infrastructure is created or changed (§1).
 5. Add root `.gitignore` and `README.md`.
 6. Create `loadgen/` (Java 25, Maven): `seeder` and `simulator` modules, packaged as one
    container image run as ACA Jobs (§17).
@@ -838,12 +880,13 @@ Load Testing at 100k VUs, Azure Web PubSub.
 
 1. **Cost Management budget** on `rg-whereuat`: €130, with alerts at 50 %, 80 % and
    100 % of actual spend and at 100 % of forecast.
-2. **Hard caps in IaC:** ACA `maxReplicas: 3`, Function `maximumInstanceCount: 10`,
+2. **Hard caps in the Bicep templates:** ACA `maxReplicas: 3`, Function `maximumInstanceCount: 10`,
    Log Analytics daily cap 1 GB, App Insights sampling, 24 h backup retention, no private endpoints.
 3. **Subscription spending limit** stays on (Visual Studio Enterprise credit). If the
    credit is used up, Azure disables the resources instead of billing more.
 4. **Scale down after peaks:** go back to 1 replica at 1 vCPU / 2 GiB and Redis B1 after
-   load tests or demos.
+   load tests or demos, by redeploying the Bicep templates with the idle parameters (scale
+   changes are never made in the portal, §1).
 
 ### 16.5 Subscription readiness (checked 2026-12-12)
 
@@ -934,7 +977,8 @@ for small HTTP scenario tests (register, verify, join via QR) with a few dozen V
 
 ### 17.4 Where it runs and why
 
-- Generators run as **ACA Jobs** (manual trigger, `parallelism` = number of instances)
+- Generators run as **ACA Jobs** defined in the Bicep templates (manual trigger,
+  `parallelism` = number of instances)
   in the **same Container Apps environment and region** as the backend.
 - They connect to the backend's **internal ingress** (`http://backend` inside the
   environment). This:

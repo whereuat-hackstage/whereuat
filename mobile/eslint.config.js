@@ -11,6 +11,7 @@ module.exports = defineConfig([
     ignores: ['dist/*', '.expo/*', 'android/*', 'ios/*', 'assets/map/*'],
   },
   {
+    files: ['**/*.ts', '**/*.tsx'],
     rules: {
       'no-console': ['warn', { allow: ['warn', 'error'] }],
       '@typescript-eslint/no-unused-vars': [

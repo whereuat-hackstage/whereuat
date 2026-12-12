@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
+import { colors, spacing } from '@/components/ui/theme';
+
 import { type ViewMode } from './protocol';
 
 type Props = { mode: ViewMode; onPress: () => void };
@@ -22,16 +24,18 @@ export function ViewModeButton({ mode, onPress }: Props) {
 const styles = StyleSheet.create({
   button: {
     position: 'absolute',
-    top: 12,
-    right: 12,
+    top: spacing.md,
+    right: spacing.md,
     width: 48,
     height: 48,
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#ffffff',
-    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.4)',
   },
   pressed: { opacity: 0.6 },
-  label: { fontSize: 15, fontWeight: '700', color: '#111111' },
+  label: { fontSize: 15, fontWeight: '700', color: colors.text },
 });

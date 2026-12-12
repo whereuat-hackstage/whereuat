@@ -3,13 +3,11 @@ package app.whereuat.user;
 import app.whereuat.common.RedisWrites;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -25,10 +23,6 @@ import java.util.Optional;
 @Component
 @RequiredArgsConstructor
 public class RedisUserStore implements UserStore {
-    private static final RedisScript<Long> DELETE_IF_VALUE_MATCHES = RedisScript.of(
-            "if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) else return 0 end",
-            Long.class);
-
     private final StringRedisTemplate redis;
 
     @Override
@@ -62,12 +56,12 @@ public class RedisUserStore implements UserStore {
 
     @Override
     public void releaseUsername(String username, String userId) {
-        redis.execute(DELETE_IF_VALUE_MATCHES, List.of(usernameKey(username)), userId);
+        RedisWrites.deleteIfEquals(redis, usernameKey(username), userId);
     }
 
     @Override
     public void releaseEmail(String email, String userId) {
-        redis.execute(DELETE_IF_VALUE_MATCHES, List.of(emailKey(email)), userId);
+        RedisWrites.deleteIfEquals(redis, emailKey(email), userId);
     }
 
     @Override
