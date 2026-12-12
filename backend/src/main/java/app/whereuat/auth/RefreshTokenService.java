@@ -16,7 +16,9 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -68,12 +70,14 @@ public class RefreshTokenService {
         return new Rotation(user, issue(userId, familyId));
     }
 
-    /** Logout: revokes every token derived from this one. Unknown tokens are ignored. */
-    public void revoke(String refreshToken) {
-        var familyId = (String) redis.opsForHash().get(key(refreshToken), "familyId");
-        if (familyId != null) {
-            revokeFamily(familyId);
+    /** Logout: revokes every token derived from this one and returns its user. Unknown tokens are ignored. */
+    public Optional<String> revoke(String refreshToken) {
+        var stored = redis.<String, String>opsForHash().multiGet(key(refreshToken), List.of("familyId", "userId"));
+        if (stored.get(0) == null) {
+            return Optional.empty();
         }
+        revokeFamily(stored.get(0));
+        return Optional.ofNullable(stored.get(1));
     }
 
     private String issue(String userId, String familyId) {

@@ -489,8 +489,13 @@ from Redis), so multi-replica behaviour is exercised from day one.
   `membership.invalidate`; all replicas evict it. The replica that made the change evicts at
   once, and a load that overlaps an eviction isn't cached. A join that fails after reserving
   the index slot (§6.3) also publishes, since a cache may have loaded the reserved entry.
-- When a user is removed from a group, the replica holding their connection also drops
-  their STOMP subscription to that group and sends `/user/queue/events`.
+- When a user leaves or is removed from a group (or it's deleted), the `member.left` /
+  `group.deleted` event reaches every replica watching it; the replica holding the user's
+  connection drops their topic subscription in the broker (so no more events or
+  locations) and sends `{type: "group.removed"}` on `/user/queue/events`.
+- Logout, password reset and account deletion publish the user id on `user.revoked`; every
+  replica closes that user's WebSockets (close code 4001). Access tokens stay valid until
+  they expire, so a client holding one could reconnect until then (§11.2).
 
 ### 8.5 Presence
 

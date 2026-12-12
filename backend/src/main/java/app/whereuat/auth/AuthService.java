@@ -16,6 +16,7 @@ import app.whereuat.user.UserStatus;
 import app.whereuat.user.UserStore;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -47,6 +48,7 @@ public class AuthService {
     private final RateLimiter rateLimiter;
     private final AuthProperties properties;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     /**
      * Creates a pending account. An email that already has an account, verified or not, is rejected: replacing
@@ -138,7 +140,7 @@ public class AuthService {
     }
 
     public void logout(String refreshToken) {
-        refreshTokens.revoke(refreshToken);
+        refreshTokens.revoke(refreshToken).ifPresent(userId -> events.publishEvent(new SessionsRevokedEvent(userId)));
     }
 
     public void forgotPassword(String email) {
@@ -160,6 +162,7 @@ public class AuthService {
         codes.verify(CodePurpose.RESET_PASSWORD, user.id(), request.code());
         userStore.updatePassword(user.id(), passwordHasher.hash(request.newPassword()));
         userStore.revokeSessions(user.id(), clock.instant());
+        events.publishEvent(new SessionsRevokedEvent(user.id()));
         log.info("Password reset for user {}; all sessions revoked", user.id());
     }
 

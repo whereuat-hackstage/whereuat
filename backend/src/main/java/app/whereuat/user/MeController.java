@@ -2,9 +2,11 @@ package app.whereuat.user;
 
 import app.whereuat.common.ApiException;
 import app.whereuat.common.BaseResponse;
+import app.whereuat.auth.SessionsRevokedEvent;
 import app.whereuat.group.GroupService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,6 +23,7 @@ import java.time.Instant;
 public class MeController {
     private final UserStore userStore;
     private final GroupService groupService;
+    private final ApplicationEventPublisher events;
 
     public record UserProfile(String id, String username, String email, Instant createdAt, Instant emailVerifiedAt) {
     }
@@ -37,6 +40,7 @@ public class MeController {
         var user = currentUser(jwt);
         groupService.leaveAll(user.id());
         userStore.delete(user);
+        events.publishEvent(new SessionsRevokedEvent(user.id()));
         log.info("Deleted user {}", user.id());
         return BaseResponse.ok();
     }
