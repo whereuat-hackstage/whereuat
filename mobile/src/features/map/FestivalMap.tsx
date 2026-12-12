@@ -53,13 +53,17 @@ export function FestivalMap({ members, focus, children }: FestivalMapProps) {
     webView.current?.injectJavaScript(toPageScript(message));
   }
 
-  // The page can only draw once it is ready; then every change of the members is sent again.
+  // The page can only draw once it is ready. After that, members are sent again only when
+  // their content changes: the parent builds a new array on every render.
   const ready = status.kind === 'ready';
+  const membersJson = members ? JSON.stringify(members) : null;
   useEffect(() => {
-    if (ready && members) {
-      webView.current?.injectJavaScript(toPageScript({ type: 'setMembers', members }));
+    if (ready && membersJson !== null) {
+      webView.current?.injectJavaScript(
+        toPageScript({ type: 'setMembers', members: JSON.parse(membersJson) as MemberPin[] }),
+      );
     }
-  }, [ready, members]);
+  }, [ready, membersJson]);
 
   useEffect(() => {
     if (ready && focus) {

@@ -139,7 +139,7 @@ export default function GroupScreen() {
           }
         />
       )}
-            <Button
+      <Button
         title="Open map"
         onPress={() => router.push({ pathname: '/map', params: { group: group.id } })}
       />

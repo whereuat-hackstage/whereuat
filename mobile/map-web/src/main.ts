@@ -47,7 +47,7 @@ map.once('load', () => {
       case 'setMembers':
         setMembers(map, message.members);
         break;
-              case 'focus':
+      case 'focus':
         focusOn(map, message.lat, message.lng);
         break;
     }
