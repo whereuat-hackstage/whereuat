@@ -735,7 +735,12 @@ ratelimit:{scope}:{id}    STRING  counter                                   PX w
 - **Auth:** see §11. JWT ES256, Argon2id password hashes, rotating refresh tokens, email
   verification required.
 - **Redis:** Entra ID authentication via managed identity (no access keys), TLS only.
-  Public endpoint (private endpoints dropped for cost, §16).
+  Public endpoint (private endpoints dropped for cost, §16). The backend uses Lettuce's
+  `TokenBasedRedisCredentialsProvider` (`redis-authx-entraid`): it gets a token for the
+  user-assigned identity, renews it before expiry and re-authenticates open connections,
+  including pub/sub, with `AUTH` (`REDIS_AUTH=entra`). With the OSS cluster policy the
+  client is cluster-aware (`SPRING_DATA_REDIS_CLUSTER_NODES`), and a test runs the main
+  flows against Redis in cluster mode so cross-slot commands fail in CI, not in Azure.
 - **Network:** no VNet or private endpoints, for cost. Everything is protected by Entra
   ID / managed identity and TLS. Acceptable for a 3–4 day deployment.
 - **Abuse:** the backend enforces **per-account** limits only (login attempts per
