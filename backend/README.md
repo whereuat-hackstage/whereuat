@@ -1,0 +1,70 @@
+# whereuat backend
+
+Spring Boot 4.2 / Java 25 service. This first slice contains **authentication and email only**
+(design doc [§11](../design/architecture.md#11-user-authentication-and-security)): sign-up with username,
+email and password, 6-digit email verification, login, rotating refresh tokens, password reset, and the
+email outbox. All state lives in Redis; there is no relational database.
+
+## Run locally
+
+Prerequisites: JDK 25 and Docker.
+
+| Command | What runs |
+|---|---|
+| `docker compose --profile app up --build` | Redis + Mailpit + backend container on `http://localhost:8080` |
+| `./mvnw spring-boot:run` | Starts Redis + Mailpit from `compose.yaml`, backend runs on the host (profile `local`) |
+| `./mvnw test` | Integration tests against a throw-away Redis (Testcontainers) |
+
+Verification and reset emails are delivered to **Mailpit**: <http://localhost:8025>.
+
+Stop everything with `docker compose --profile app down` (add `-v` to also delete Redis data).
+
+## Endpoints
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/auth/register` | `{username, email, password}` → `202`; sends a code. Language from `Accept-Language` (`en`, `ro`) |
+| POST | `/auth/verify-email` | `{email, code}` → tokens |
+| POST | `/auth/resend-verification` | `{email}` → always `202` |
+| POST | `/auth/login` | `{identifier, password}` (username or email) → tokens; `403 EMAIL_NOT_VERIFIED` if pending |
+| POST | `/auth/refresh` | `{refreshToken}` → new tokens; reusing an old token revokes the whole family |
+| POST | `/auth/logout` | `{refreshToken}` |
+| POST | `/auth/forgot-password` | `{email}` → always `202`; sends a reset code |
+| POST | `/auth/reset-password` | `{email, code, newPassword}`; revokes all sessions |
+| GET / DELETE | `/me` | Bearer token required |
+| GET | `/.well-known/jwks.json` | Public ES256 key (for the QR Function) |
+| GET | `/actuator/health/{liveness,readiness}` | Probes |
+
+Responses use `{ "success": bool, "error": "CODE" | null, "data": ... }`.
+
+## Configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_SSL` | `localhost`, `6379`, –, `false` | Redis connection |
+| `WHEREUAT_CODE_SECRET` | **required** (set in `local` profile and compose) | HMAC key for stored verification codes |
+| `WHEREUAT_JWT_PRIVATE_KEY`, `WHEREUAT_JWT_PUBLIC_KEY` | – | EC P-256 key pair (PKCS#8 / X.509 PEM). Required outside local runs |
+| `WHEREUAT_JWT_ALLOW_EPHEMERAL_KEY` | `false` | Generate a throw-away key when none is set (local only) |
+| `EMAIL_MODE` | `log` | `log` (codes in the log), `smtp` (Mailpit), `acs` (Azure Communication Services). Any other value registers no sender (tests plug in their own) |
+| `EMAIL_FROM` | `no-reply@whereuat.local` | Sender address |
+| `EMAIL_MAX_PER_MINUTE` | `5` | Mailer send rate (ACS Azure-managed domain limit) |
+| `SMTP_HOST`, `SMTP_PORT` | `localhost`, `1025` | Used when `EMAIL_MODE=smtp` |
+| `ACS_ENDPOINT` / `ACS_CONNECTION_STRING` | – | Used when `EMAIL_MODE=acs` (endpoint uses the managed identity) |
+
+Generate a key pair for a shared environment:
+
+```sh
+openssl ecparam -name prime256v1 -genkey -noout | openssl pkcs8 -topk8 -nocrypt -out jwt-private.pem
+openssl ec -in jwt-private.pem -pubout -out jwt-public.pem
+```
+
+## Code layout
+
+```
+src/main/java/app/whereuat/
+├── auth/       controllers, AuthService, JWT keys/tokens, refresh tokens, codes, Argon2id, security config
+├── email/      Redis-stream outbox, single-leader MailerWorker, Thymeleaf renderer, log/smtp/acs senders
+├── user/       User model, RedisUserStore, /me
+├── ratelimit/  Redis fixed-window rate limiter
+└── common/     response envelope, errors, clock
+```

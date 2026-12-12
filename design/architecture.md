@@ -604,7 +604,8 @@ Rules:
 - **No account enumeration:** resend and forgot-password always return `202`. Login
   returns a generic `401` for unknown user or wrong password.
 - **Password reset** reuses the same code mechanism (`reset:{userId}`, 10 min,
-  5 attempts). A successful reset revokes all refresh tokens.
+  5 attempts). A successful reset revokes all refresh tokens by setting
+  `sessionsRevokedAt` on the user; refresh tokens issued before it are rejected.
 
 ### 11.2 Passwords and tokens
 
@@ -641,7 +642,8 @@ Rules:
   whereuat is a **demonstrator**: real accounts will be few (team and demo audience).
   Volume comes from **synthetic users**, which are created pre-verified and never
   trigger emails (§17). If more real sign-ups are expected, add a custom domain.
-- **Dev and tests:** `EMAIL_MODE=log` writes codes to the log instead of sending them.
+- **Dev and tests:** `EMAIL_MODE=log` writes codes to the log instead of sending them;
+  `EMAIL_MODE=smtp` delivers to the local Mailpit inbox (§13).
   **Load tests never send real email** (cost and sender reputation).
 - **Templates:** plain text + minimal HTML, < 10 KB, containing only the code and app
   name.
@@ -649,8 +651,8 @@ Rules:
 ### 11.4 Auth data in Redis
 
 ```
-user:{userId}             HASH    username, email, passwordHash, status (PENDING|ACTIVE),
-                                  emailVerifiedAt, createdAt, ...      (EX 24 h while PENDING)
+user:{userId}             HASH    username, email, passwordHash, status (PENDING|ACTIVE), locale,
+                                  emailVerifiedAt, createdAt, sessionsRevokedAt  (EX 24 h while PENDING)
 username:{username}       STRING  userId                               (EX 24 h while PENDING)
 email:{email}             STRING  userId                               (EX 24 h while PENDING)
 verify:{userId}           HASH    codeHash, attempts, sentAt           EX 600
@@ -701,8 +703,10 @@ functions/qr/
 
 ## 13. Local development
 
-- `backend/compose.yaml` runs `redis:8` (or `valkey/valkey`) with `--appendonly yes`;
-  `./mvnw spring-boot:run` starts it via `spring-boot-docker-compose`.
+- `backend/compose.yaml` runs `redis:8` with `--appendonly yes` and **Mailpit** (local
+  SMTP inbox, UI on `http://localhost:8025`). `./mvnw spring-boot:run` starts both via
+  `spring-boot-docker-compose`; `docker compose --profile app up --build` also runs the
+  backend container from `backend/Dockerfile`.
 - Multi-replica testing locally: run two backend instances on different ports against the
   same Redis and connect clients to each.
 - Functions run locally with Azure Functions Core Tools (`func start`).
