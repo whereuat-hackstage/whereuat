@@ -22,6 +22,11 @@
 			<groupId>io.lettuce</groupId>
 			<artifactId>lettuce-core</artifactId>
 		</dependency>
+		<!-- Simulator: reads the backend's JSON responses and location frames. -->
+		<dependency>
+			<groupId>tools.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+		</dependency>
 		<!-- Shows Lettuce's warnings and errors on the console. -->
 		<dependency>
 			<groupId>org.slf4j</groupId>
