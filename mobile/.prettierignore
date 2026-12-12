@@ -5,3 +5,4 @@ android
 ios
 package-lock.json
 *.generated.ts
+map-web/data

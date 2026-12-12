@@ -1,3657 +1,6645 @@
 {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "id": "Stage_A",
-      "properties": {
-        "id": "Stage_A",
-        "name": "Beach, Please! Stage",
-        "category": "stage",
-        "center": [28.6410413, 43.9636321]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6406056, 43.9636232],
-            [28.6413461, 43.9634074],
-            [28.641477, 43.963641],
-            [28.6407365, 43.9638568],
-            [28.6406056, 43.9636232]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Stage_B",
-      "properties": {
-        "id": "Stage_B",
-        "name": "Essence Stage",
-        "category": "stage",
-        "center": [28.6462696, 43.9648469]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.646627, 43.9647013],
-            [28.6461195, 43.9651223],
-            [28.6459123, 43.9649925],
-            [28.6464198, 43.9645714],
-            [28.646627, 43.9647013]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Stage_C",
-      "properties": {
-        "id": "Stage_C",
-        "name": "Nibiru Arena",
-        "category": "stage",
-        "center": [28.6429879, 43.9630292]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6425862, 43.9630203],
-            [28.6432474, 43.962808],
-            [28.6433895, 43.9630382],
-            [28.6427284, 43.9632504],
-            [28.6425862, 43.9630203]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Stage_D",
-      "properties": {
-        "id": "Stage_D",
-        "name": "The Fool Stand-Up Comedy",
-        "category": "stage",
-        "center": [28.6443355, 43.9636231]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6441983, 43.9635331],
-            [28.6444728, 43.9635331],
-            [28.6444728, 43.9637131],
-            [28.6441983, 43.9637131],
-            [28.6441983, 43.9635331]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Music_Q_Eclipse",
-      "properties": {
-        "id": "Music_Q_Eclipse",
-        "name": "Eclipse Music Spot",
-        "category": "music",
-        "center": [28.6413283, 43.9654947]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6412799, 43.9655777],
-            [28.6412314, 43.965438],
-            [28.6413767, 43.9654118],
-            [28.6414251, 43.9655515],
-            [28.6412799, 43.9655777]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Music_R_DomeniileMitroi",
-      "properties": {
-        "id": "Music_R_DomeniileMitroi",
-        "name": "Domeniile Mitroi",
-        "category": "music",
-        "center": [28.6458454, 43.963965]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6458804, 43.963889],
-            [28.6459395, 43.9640075],
-            [28.6458104, 43.9640411],
-            [28.6457512, 43.9639225],
-            [28.6458804, 43.963889]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Music_S_TheBus",
-      "properties": {
-        "id": "Music_S_TheBus",
-        "name": "The Bus",
-        "category": "music",
-        "center": [28.6423265, 43.9651078]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6424009, 43.9651478],
-            [28.6422339, 43.9651108],
-            [28.6422522, 43.9650678],
-            [28.6424192, 43.9651048],
-            [28.6424009, 43.9651478]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Exp_AmusementPark",
-      "properties": {
-        "id": "Exp_AmusementPark",
-        "name": "Amusement Park",
-        "category": "experience",
-        "center": [28.6426834, 43.9662668]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6421844, 43.9661765],
-            [28.6429082, 43.9659331],
-            [28.6431824, 43.9663571],
-            [28.6424586, 43.9666005],
-            [28.6421844, 43.9661765]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Ferris_Wheel",
-      "properties": {
-        "id": "Ferris_Wheel",
-        "name": "Ferris Wheel",
-        "category": "experience",
-        "center": [28.6425961, 43.9662938]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6423661, 43.9663215],
-            [28.6427733, 43.9661846],
-            [28.642826, 43.9662661],
-            [28.6424189, 43.966403],
-            [28.6423661, 43.9663215]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Exp_HypePlay",
-      "properties": {
-        "id": "Exp_HypePlay",
-        "name": "Hype Play",
-        "category": "experience",
-        "center": [28.6443854, 43.9630022]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.64376, 43.962699],
-            [28.6446069, 43.9624827],
-            [28.6450109, 43.9633055],
-            [28.644164, 43.9635217],
-            [28.64376, 43.962699]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Exp_NibiruSpaceTheatre",
-      "properties": {
-        "id": "Exp_NibiruSpaceTheatre",
-        "name": "Nibiru Space Theatre",
-        "category": "experience",
-        "center": [28.6441983, 43.964154]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6440485, 43.964262],
-            [28.6440485, 43.964046],
-            [28.644348, 43.964046],
-            [28.644348, 43.964262],
-            [28.6440485, 43.964262]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Exp_DinnerInTheSky",
-      "properties": {
-        "id": "Exp_DinnerInTheSky",
-        "name": "Dinner in the Sky",
-        "category": "experience",
-        "center": [28.6436118, 43.9634071]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6435015, 43.9633834],
-            [28.6436611, 43.9633322],
-            [28.643722, 43.9634308],
-            [28.6435625, 43.9634821],
-            [28.6435015, 43.9633834]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Lidl_Tower",
-      "properties": {
-        "id": "Lidl_Tower",
-        "name": "Lidl Tower",
-        "category": "experience",
-        "center": [28.6461573, 43.964235]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.646078, 43.9642071],
-            [28.646196, 43.9641778],
-            [28.6462366, 43.9642629],
-            [28.6461187, 43.9642922],
-            [28.646078, 43.9642071]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Exp_InternetCafe_Aryo",
-      "properties": {
-        "id": "Exp_InternetCafe_Aryo",
-        "name": "Internet Cafe: Aryo Gaming",
-        "category": "experience",
-        "center": [28.6451306, 43.963066]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6451805, 43.963012],
-            [28.6451805, 43.96312],
-            [28.6450807, 43.96312],
-            [28.6450807, 43.963012],
-            [28.6451805, 43.963012]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Exp_SoundwavesTattoo",
-      "properties": {
-        "id": "Exp_SoundwavesTattoo",
-        "name": "Soundwaves Tattoo",
-        "category": "experience",
-        "center": [28.6414655, 43.9658907]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6414965, 43.965933],
-            [28.6414033, 43.9659071],
-            [28.6414346, 43.9658484],
-            [28.6415278, 43.9658742],
-            [28.6414965, 43.965933]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Exp_AfroBraids_Nazira",
-      "properties": {
-        "id": "Exp_AfroBraids_Nazira",
-        "name": "Afro Braids by Nazira",
-        "category": "experience",
-        "center": [28.6416028, 43.9658547]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6416337, 43.965897],
-            [28.6415405, 43.9658711],
-            [28.6415719, 43.9658124],
-            [28.6416651, 43.9658382],
-            [28.6416337, 43.965897]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Sport_Basket_BT",
-      "properties": {
-        "id": "Sport_Basket_BT",
-        "name": "Basket Court by BT",
-        "category": "sport",
-        "center": [28.6430378, 43.9653328]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6428573, 43.9653091],
-            [28.6431287, 43.9652178],
-            [28.6432183, 43.9653565],
-            [28.6429469, 43.9654477],
-            [28.6428573, 43.9653091]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Sport_Padel_Lidl",
-      "properties": {
-        "id": "Sport_Padel_Lidl",
-        "name": "Padel Courts by Lidl",
-        "category": "sport",
-        "center": [28.6433248, 43.9652248]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6430979, 43.965172],
-            [28.6434146, 43.9650655],
-            [28.6435517, 43.9652776],
-            [28.643235, 43.9653841],
-            [28.6430979, 43.965172]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Sport_RollerRink_EnergyGames",
-      "properties": {
-        "id": "Sport_RollerRink_EnergyGames",
-        "name": "Roller Rink by Energy Games",
-        "category": "sport",
-        "center": [28.6410288, 43.9654767]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6408369, 43.9654122],
-            [28.6411183, 43.9653383],
-            [28.6412207, 43.9655413],
-            [28.6409393, 43.9656151],
-            [28.6408369, 43.9654122]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "VIP_Zone",
-      "properties": {
-        "id": "VIP_Zone",
-        "name": "VIP Zone",
-        "category": "vip",
-        "center": [28.6405047, 43.9648919]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.640362, 43.965409],
-            [28.6400421, 43.9644835],
-            [28.6406474, 43.9643747],
-            [28.6409674, 43.9653002],
-            [28.640362, 43.965409]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Entrance_North",
-      "properties": {
-        "id": "Entrance_North",
-        "name": "Entrance (north)",
-        "category": "entrance",
-        "center": [28.6411661, 43.9667095]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.641272, 43.9667642],
-            [28.6410359, 43.9667059],
-            [28.6410601, 43.9666548],
-            [28.6412963, 43.9667131],
-            [28.641272, 43.9667642]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Entrance_East",
-      "properties": {
-        "id": "Entrance_East",
-        "name": "Entrance (south-east)",
-        "category": "entrance",
-        "center": [28.6449969, 43.9622194]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6448883, 43.9621854],
-            [28.645112, 43.9621995],
-            [28.6451055, 43.9622533],
-            [28.6448817, 43.9622392],
-            [28.6448883, 43.9621854]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Tickets_Main",
-      "properties": {
-        "id": "Tickets_Main",
-        "name": "Tickets",
-        "category": "facility",
-        "center": [28.6413283, 43.9664846]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6412858, 43.9664326],
-            [28.6414115, 43.9664912],
-            [28.6413708, 43.9665366],
-            [28.6412451, 43.9664779],
-            [28.6412858, 43.9664326]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "CheckIn_North",
-      "properties": {
-        "id": "CheckIn_North",
-        "name": "Check-in (north)",
-        "category": "facility",
-        "center": [28.6413641, 43.9665725]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6414841, 43.9666128],
-            [28.6413082, 43.966659],
-            [28.6412442, 43.9665321],
-            [28.64142, 43.966486],
-            [28.6414841, 43.9666128]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "CheckIn_East",
-      "properties": {
-        "id": "CheckIn_East",
-        "name": "Check-in (south-east)",
-        "category": "facility",
-        "center": [28.6449541, 43.9626466]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.645074, 43.9626869],
-            [28.6448981, 43.9627331],
-            [28.6448341, 43.9626063],
-            [28.64501, 43.9625601],
-            [28.645074, 43.9626869]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Hospital",
-      "properties": {
-        "id": "Hospital",
-        "name": "Hospital",
-        "category": "facility",
-        "center": [28.6406669, 43.9656297]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6403705, 43.965516],
-            [28.6407927, 43.9654052],
-            [28.6409634, 43.9657434],
-            [28.6405412, 43.9658542],
-            [28.6403705, 43.965516]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Doctors_Caravan",
-      "properties": {
-        "id": "Doctors_Caravan",
-        "name": "Doctors Caravan",
-        "category": "facility",
-        "center": [28.6454047, 43.9632225]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6454359, 43.9631775],
-            [28.6454359, 43.9632675],
-            [28.6453735, 43.9632675],
-            [28.6453735, 43.9631775],
-            [28.6454359, 43.9631775]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Info_Point",
-      "properties": {
-        "id": "Info_Point",
-        "name": "Info",
-        "category": "facility",
-        "center": [28.6416652, 43.9664036]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6417132, 43.9664197],
-            [28.6416428, 43.9664382],
-            [28.6416172, 43.9663874],
-            [28.6416876, 43.966369],
-            [28.6417132, 43.9664197]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "TopUp_1",
-      "properties": {
-        "id": "TopUp_1",
-        "name": "Top-up",
-        "category": "facility",
-        "center": [28.64179, 43.9663586]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6418358, 43.9663705],
-            [28.6417655, 43.966389],
-            [28.6417441, 43.9663467],
-            [28.6418145, 43.9663282],
-            [28.6418358, 43.9663705]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "TopUp_2",
-      "properties": {
-        "id": "TopUp_2",
-        "name": "Top-up",
-        "category": "facility",
-        "center": [28.645209, 43.9627773]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6452402, 43.9627503],
-            [28.6452402, 43.9628042],
-            [28.6451778, 43.9628042],
-            [28.6451778, 43.9627503],
-            [28.6452402, 43.9627503]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "ATM_1",
-      "properties": {
-        "id": "ATM_1",
-        "name": "ATM",
-        "category": "facility",
-        "center": [28.6418898, 43.9663226]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6419207, 43.9663312],
-            [28.6418738, 43.9663435],
-            [28.6418589, 43.9663139],
-            [28.6419058, 43.9663016],
-            [28.6419207, 43.9663312]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "ATM_2",
-      "properties": {
-        "id": "ATM_2",
-        "name": "ATM",
-        "category": "facility",
-        "center": [28.6452464, 43.9628852]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6452683, 43.9628672],
-            [28.6452683, 43.9629032],
-            [28.6452246, 43.9629032],
-            [28.6452246, 43.9628672],
-            [28.6452683, 43.9628672]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "MAI_Police",
-      "properties": {
-        "id": "MAI_Police",
-        "name": "MAI",
-        "category": "facility",
-        "center": [28.6413283, 43.9662866]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.641259, 43.9662808],
-            [28.6413762, 43.9662501],
-            [28.6413976, 43.9662923],
-            [28.6412803, 43.9663231],
-            [28.641259, 43.9662808]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Deposit_Return",
-      "properties": {
-        "id": "Deposit_Return",
-        "name": "Deposit-return system",
-        "category": "facility",
-        "center": [28.6425755, 43.9636266]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6425147, 43.9636166],
-            [28.6426059, 43.9635873],
-            [28.6426363, 43.9636366],
-            [28.6425451, 43.9636659],
-            [28.6425147, 43.9636166]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "SexShop_LoveBeach",
-      "properties": {
-        "id": "SexShop_LoveBeach",
-        "name": "Sex shop by Love Beach",
-        "category": "facility",
-        "center": [28.6451117, 43.9633303]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6451553, 43.9632943],
-            [28.6451553, 43.9633663],
-            [28.645068, 43.9633663],
-            [28.645068, 43.9632943],
-            [28.6451553, 43.9632943]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Toilets_1",
-      "properties": {
-        "id": "Toilets_1",
-        "name": "Toilets 1",
-        "category": "facility",
-        "center": [28.6407418, 43.9662146]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6407447, 43.9662809],
-            [28.640685, 43.9661625],
-            [28.6407389, 43.9661483],
-            [28.6407987, 43.9662667],
-            [28.6407447, 43.9662809]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Toilets_2",
-      "properties": {
-        "id": "Toilets_2",
-        "name": "Toilets 2",
-        "category": "facility",
-        "center": [28.6429879, 43.9655037]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6430798, 43.9655016],
-            [28.6429156, 43.9655447],
-            [28.642896, 43.9655058],
-            [28.6430601, 43.9654627],
-            [28.6430798, 43.9655016]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Toilets_3",
-      "properties": {
-        "id": "Toilets_3",
-        "name": "Toilets 3",
-        "category": "facility",
-        "center": [28.6451736, 43.9653489]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6452655, 43.9653468],
-            [28.6451013, 43.9653899],
-            [28.6450817, 43.965351],
-            [28.6452458, 43.9653079],
-            [28.6452655, 43.9653468]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Toilets_4",
-      "properties": {
-        "id": "Toilets_4",
-        "name": "Toilets 4",
-        "category": "facility",
-        "center": [28.6452464, 43.9648829]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6452751, 43.9648199],
-            [28.6452751, 43.9649458],
-            [28.6452177, 43.9649458],
-            [28.6452177, 43.9648199],
-            [28.6452751, 43.9648199]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Toilets_5",
-      "properties": {
-        "id": "Toilets_5",
-        "name": "Toilets 5",
-        "category": "facility",
-        "center": [28.6424014, 43.9636411]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6423099, 43.9636478],
-            [28.6424695, 43.9635966],
-            [28.6424929, 43.9636344],
-            [28.6423333, 43.9636856],
-            [28.6423099, 43.9636478]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Toilets_6",
-      "properties": {
-        "id": "Toilets_6",
-        "name": "Toilets 6",
-        "category": "facility",
-        "center": [28.6438863, 43.9633891]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6438576, 43.9634521],
-            [28.6438576, 43.9633262],
-            [28.643915, 43.9633262],
-            [28.643915, 43.9634521],
-            [28.6438576, 43.9634521]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Toilets_7",
-      "properties": {
-        "id": "Toilets_7",
-        "name": "Toilets 7",
-        "category": "facility",
-        "center": [28.642077, 43.9652698]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6419851, 43.9652719],
-            [28.6421492, 43.9652288],
-            [28.6421689, 43.9652677],
-            [28.6420047, 43.9653108],
-            [28.6419851, 43.9652719]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Toilets_8",
-      "properties": {
-        "id": "Toilets_8",
-        "name": "Toilets 8",
-        "category": "facility",
-        "center": [28.6453355, 43.9630019]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6453642, 43.9629389],
-            [28.6453642, 43.9630648],
-            [28.6453068, 43.9630648],
-            [28.6453068, 43.9629389],
-            [28.6453642, 43.9629389]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_1",
-      "properties": {
-        "id": "Bar_1",
-        "name": "Bar 1",
-        "category": "bar",
-        "center": [28.6427383, 43.9661246]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6426884, 43.9660886],
-            [28.6427882, 43.9660886],
-            [28.6427882, 43.9661606],
-            [28.6426884, 43.9661606],
-            [28.6426884, 43.9660886]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_2",
-      "properties": {
-        "id": "Bar_2",
-        "name": "Bar 2",
-        "category": "bar",
-        "center": [28.6429505, 43.9659537]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6429005, 43.9659177],
-            [28.6430004, 43.9659177],
-            [28.6430004, 43.9659896],
-            [28.6429005, 43.9659896],
-            [28.6429005, 43.9659177]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_3",
-      "properties": {
-        "id": "Bar_3",
-        "name": "Bar 3",
-        "category": "bar",
-        "center": [28.6431626, 43.9658187]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6431127, 43.9657827],
-            [28.6432125, 43.9657827],
-            [28.6432125, 43.9658547],
-            [28.6431127, 43.9658547],
-            [28.6431127, 43.9657827]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_4",
-      "properties": {
-        "id": "Bar_4",
-        "name": "Bar 4",
-        "category": "bar",
-        "center": [28.6408292, 43.9649009]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6407793, 43.9648649],
-            [28.6408791, 43.9648649],
-            [28.6408791, 43.9649368],
-            [28.6407793, 43.9649368],
-            [28.6407793, 43.9648649]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_5",
-      "properties": {
-        "id": "Bar_5",
-        "name": "Bar 5",
-        "category": "bar",
-        "center": [28.6408167, 43.9647569]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6407668, 43.9647209],
-            [28.6408666, 43.9647209],
-            [28.6408666, 43.9647929],
-            [28.6407668, 43.9647929],
-            [28.6407668, 43.9647209]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_6",
-      "properties": {
-        "id": "Bar_6",
-        "name": "Bar 6",
-        "category": "bar",
-        "center": [28.6427134, 43.9649818]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6426635, 43.9649458],
-            [28.6427633, 43.9649458],
-            [28.6427633, 43.9650178],
-            [28.6426635, 43.9650178],
-            [28.6426635, 43.9649458]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_7",
-      "properties": {
-        "id": "Bar_7",
-        "name": "Bar 7",
-        "category": "bar",
-        "center": [28.6430503, 43.9646939]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6430004, 43.9646579],
-            [28.6431002, 43.9646579],
-            [28.6431002, 43.9647299],
-            [28.6430004, 43.9647299],
-            [28.6430004, 43.9646579]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_8",
-      "properties": {
-        "id": "Bar_8",
-        "name": "Bar 8",
-        "category": "bar",
-        "center": [28.6427804, 43.9641728]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6427305, 43.9641368],
-            [28.6428303, 43.9641368],
-            [28.6428303, 43.9642088],
-            [28.6427305, 43.9642088],
-            [28.6427305, 43.9641368]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_9",
-      "properties": {
-        "id": "Bar_9",
-        "name": "Bar 9",
-        "category": "bar",
-        "center": [28.6427633, 43.9638211]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6427134, 43.9637851],
-            [28.6428132, 43.9637851],
-            [28.6428132, 43.9638571],
-            [28.6427134, 43.9638571],
-            [28.6427134, 43.9637851]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_10",
-      "properties": {
-        "id": "Bar_10",
-        "name": "Bar 10",
-        "category": "bar",
-        "center": [28.644323, 43.9638391]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6442731, 43.9638031],
-            [28.644373, 43.9638031],
-            [28.644373, 43.963875],
-            [28.6442731, 43.963875],
-            [28.6442731, 43.9638031]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_11",
-      "properties": {
-        "id": "Bar_11",
-        "name": "Bar 11",
-        "category": "bar",
-        "center": [28.6449969, 43.9644149]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.644947, 43.964379],
-            [28.6450468, 43.964379],
-            [28.6450468, 43.9644509],
-            [28.644947, 43.9644509],
-            [28.644947, 43.964379]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_12",
-      "properties": {
-        "id": "Bar_12",
-        "name": "Bar 12",
-        "category": "bar",
-        "center": [28.645209, 43.9638481]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6451591, 43.9638121],
-            [28.6452589, 43.9638121],
-            [28.6452589, 43.963884],
-            [28.6451591, 43.963884],
-            [28.6451591, 43.9638121]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_13",
-      "properties": {
-        "id": "Bar_13",
-        "name": "Bar 13",
-        "category": "bar",
-        "center": [28.6449594, 43.9636951]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6449095, 43.9636591],
-            [28.6450093, 43.9636591],
-            [28.6450093, 43.9637311],
-            [28.6449095, 43.9637311],
-            [28.6449095, 43.9636591]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_14",
-      "properties": {
-        "id": "Bar_14",
-        "name": "Bar 14",
-        "category": "bar",
-        "center": [28.6453932, 43.9649404]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6453433, 43.9649044],
-            [28.6454431, 43.9649044],
-            [28.6454431, 43.9649764],
-            [28.6453433, 43.9649764],
-            [28.6453433, 43.9649044]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_15",
-      "properties": {
-        "id": "Bar_15",
-        "name": "Bar 15",
-        "category": "bar",
-        "center": [28.6458444, 43.9643695]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6457945, 43.9643335],
-            [28.6458943, 43.9643335],
-            [28.6458943, 43.9644055],
-            [28.6457945, 43.9644055],
-            [28.6457945, 43.9643335]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_16",
-      "properties": {
-        "id": "Bar_16",
-        "name": "Bar 16",
-        "category": "bar",
-        "center": [28.6425636, 43.9634251]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6425137, 43.9633891],
-            [28.6426135, 43.9633891],
-            [28.6426135, 43.9634611],
-            [28.6425137, 43.9634611],
-            [28.6425137, 43.9633891]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_17",
-      "properties": {
-        "id": "Bar_17",
-        "name": "Bar 17",
-        "category": "bar",
-        "center": [28.6436368, 43.9631462]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6435868, 43.9631102],
-            [28.6436867, 43.9631102],
-            [28.6436867, 43.9631822],
-            [28.6435868, 43.9631822],
-            [28.6435868, 43.9631102]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Bar_18",
-      "properties": {
-        "id": "Bar_18",
-        "name": "Bar 18",
-        "category": "bar",
-        "center": [28.644348, 43.9645949]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6442981, 43.9645589],
-            [28.6443979, 43.9645589],
-            [28.6443979, 43.9646309],
-            [28.6442981, 43.9646309],
-            [28.6442981, 43.9645589]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Cafe_1",
-      "properties": {
-        "id": "Cafe_1",
-        "name": "3 To Go",
-        "category": "cafe",
-        "center": [28.6412035, 43.9647209]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6412112, 43.9647588],
-            [28.6411504, 43.9647201],
-            [28.6411958, 43.964683],
-            [28.6412566, 43.9647217],
-            [28.6412112, 43.9647588]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Cafe_2",
-      "properties": {
-        "id": "Cafe_2",
-        "name": "Pick Up Coffee",
-        "category": "cafe",
-        "center": [28.6411661, 43.9644149]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6411133, 43.9644192],
-            [28.641169, 43.9643767],
-            [28.6412189, 43.9644107],
-            [28.6411632, 43.9644532],
-            [28.6411133, 43.9644192]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Cafe_3",
-      "properties": {
-        "id": "Cafe_3",
-        "name": "Tanz",
-        "category": "cafe",
-        "center": [28.6415093, 43.9647571]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6415601, 43.9647683],
-            [28.6414856, 43.9647913],
-            [28.6414586, 43.9647458],
-            [28.6415331, 43.9647228],
-            [28.6415601, 43.9647683]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Cafe_4",
-      "properties": {
-        "id": "Cafe_4",
-        "name": "KAF",
-        "category": "cafe",
-        "center": [28.641486, 43.964374]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.641467, 43.9643382],
-            [28.6415381, 43.9643664],
-            [28.641505, 43.9644098],
-            [28.6414339, 43.9643816],
-            [28.641467, 43.9643382]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Cafe_5",
-      "properties": {
-        "id": "Cafe_5",
-        "name": "Dahna Dines Store",
-        "category": "cafe",
-        "center": [28.6429627, 43.963563]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.642998, 43.9635916],
-            [28.6429177, 43.9635833],
-            [28.6429274, 43.9635344],
-            [28.6430077, 43.9635426],
-            [28.642998, 43.9635916]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Cafe_6",
-      "properties": {
-        "id": "Cafe_6",
-        "name": "Book Zone + Coffee",
-        "category": "cafe",
-        "center": [28.6431501, 43.9635691]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6432013, 43.9635792],
-            [28.6431278, 43.9636039],
-            [28.6430989, 43.963559],
-            [28.6431724, 43.9635343],
-            [28.6432013, 43.9635792]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Cafe_7",
-      "properties": {
-        "id": "Cafe_7",
-        "name": "Domenii Ostrov",
-        "category": "cafe",
-        "center": [28.6433498, 43.9635151]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6434016, 43.9635068],
-            [28.6433526, 43.9635534],
-            [28.6432979, 43.9635235],
-            [28.6433469, 43.9634769],
-            [28.6434016, 43.9635068]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Cafe_8",
-      "properties": {
-        "id": "Cafe_8",
-        "name": "Altos Bar",
-        "category": "cafe",
-        "center": [28.642339, 43.9635691]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.642328, 43.9636066],
-            [28.6422896, 43.9635551],
-            [28.64235, 43.9635316],
-            [28.6423885, 43.9635831],
-            [28.642328, 43.9636066]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_1",
-      "properties": {
-        "id": "Food_1",
-        "name": "American Ice Cream",
-        "category": "food",
-        "center": [28.6435746, 43.9648156]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6435196, 43.9647985],
-            [28.6436099, 43.9647807],
-            [28.6436296, 43.9648328],
-            [28.6435393, 43.9648506],
-            [28.6435196, 43.9647985]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_2",
-      "properties": {
-        "id": "Food_2",
-        "name": "Eat Here Donuts",
-        "category": "food",
-        "center": [28.6436617, 43.9647994]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6436067, 43.9647823],
-            [28.643697, 43.9647645],
-            [28.6437167, 43.9648166],
-            [28.6436264, 43.9648344],
-            [28.6436067, 43.9647823]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_3",
-      "properties": {
-        "id": "Food_3",
-        "name": "Famous Waffles",
-        "category": "food",
-        "center": [28.6437615, 43.9647798]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6437065, 43.9647627],
-            [28.6437968, 43.9647449],
-            [28.6438165, 43.964797],
-            [28.6437262, 43.9648148],
-            [28.6437065, 43.9647627]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_4",
-      "properties": {
-        "id": "Food_4",
-        "name": "Pizza Vibe",
-        "category": "food",
-        "center": [28.6438614, 43.9647601]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6438064, 43.964743],
-            [28.6438966, 43.9647252],
-            [28.6439164, 43.9647773],
-            [28.6438261, 43.964795],
-            [28.6438064, 43.964743]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_5",
-      "properties": {
-        "id": "Food_5",
-        "name": "Nikos Greek Taverna",
-        "category": "food",
-        "center": [28.6439612, 43.9647405]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6439062, 43.9647233],
-            [28.6439965, 43.9647056],
-            [28.6440162, 43.9647577],
-            [28.6439259, 43.9647754],
-            [28.6439062, 43.9647233]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_6",
-      "properties": {
-        "id": "Food_6",
-        "name": "Burger Factory",
-        "category": "food",
-        "center": [28.644061, 43.9647209]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.644006, 43.9647037],
-            [28.6440963, 43.964686],
-            [28.644116, 43.9647381],
-            [28.6440257, 43.9647558],
-            [28.644006, 43.9647037]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_7",
-      "properties": {
-        "id": "Food_7",
-        "name": "August Rumeni",
-        "category": "food",
-        "center": [28.6441608, 43.9647013]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6441058, 43.9646841],
-            [28.6441961, 43.9646663],
-            [28.6442158, 43.9647184],
-            [28.6441255, 43.9647362],
-            [28.6441058, 43.9646841]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_8",
-      "properties": {
-        "id": "Food_8",
-        "name": "Splendid Chicken",
-        "category": "food",
-        "center": [28.6442607, 43.9646817]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6442057, 43.9646645],
-            [28.6442959, 43.9646467],
-            [28.6443157, 43.9646988],
-            [28.6442254, 43.9647166],
-            [28.6442057, 43.9646645]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_9",
-      "properties": {
-        "id": "Food_9",
-        "name": "Cartofisserie",
-        "category": "food",
-        "center": [28.6443605, 43.9646619]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6443055, 43.9646448],
-            [28.6443958, 43.964627],
-            [28.6444155, 43.9646791],
-            [28.6443252, 43.9646969],
-            [28.6443055, 43.9646448]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_10",
-      "properties": {
-        "id": "Food_10",
-        "name": "La Mici",
-        "category": "food",
-        "center": [28.6444603, 43.9646423]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6444053, 43.9646252],
-            [28.6444956, 43.9646074],
-            [28.6445153, 43.9646595],
-            [28.644425, 43.9646773],
-            [28.6444053, 43.9646252]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_11",
-      "properties": {
-        "id": "Food_11",
-        "name": "Treevi & Bao House",
-        "category": "food",
-        "center": [28.6445601, 43.9646227]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6445051, 43.9646056],
-            [28.6445954, 43.9645878],
-            [28.6446151, 43.9646399],
-            [28.6445248, 43.9646576],
-            [28.6445051, 43.9646056]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_12",
-      "properties": {
-        "id": "Food_12",
-        "name": "Sea You Noodles",
-        "category": "food",
-        "center": [28.6438526, 43.9646939]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6439083, 43.9647099],
-            [28.6438187, 43.9647295],
-            [28.643797, 43.9646778],
-            [28.6438865, 43.9646583],
-            [28.6439083, 43.9647099]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_13",
-      "properties": {
-        "id": "Food_13",
-        "name": "Dominos",
-        "category": "food",
-        "center": [28.643935, 43.9646759]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6439906, 43.9646919],
-            [28.6439011, 43.9647115],
-            [28.6438793, 43.9646598],
-            [28.6439689, 43.9646403],
-            [28.6439906, 43.9646919]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_14",
-      "properties": {
-        "id": "Food_14",
-        "name": "Trenta Pizza",
-        "category": "food",
-        "center": [28.6440173, 43.9646579]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.644073, 43.9646739],
-            [28.6439834, 43.9646935],
-            [28.6439617, 43.9646419],
-            [28.6440513, 43.9646223],
-            [28.644073, 43.9646739]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_15",
-      "properties": {
-        "id": "Food_15",
-        "name": "Shaorineria Baneasa",
-        "category": "food",
-        "center": [28.6440997, 43.9646399]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6441553, 43.964656],
-            [28.6440658, 43.9646755],
-            [28.6440441, 43.9646239],
-            [28.6441336, 43.9646043],
-            [28.6441553, 43.964656]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_16",
-      "properties": {
-        "id": "Food_16",
-        "name": "Pizza Mafia",
-        "category": "food",
-        "center": [28.644182, 43.9646219]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6442377, 43.964638],
-            [28.6441481, 43.9646575],
-            [28.6441264, 43.9646059],
-            [28.644216, 43.9645863],
-            [28.6442377, 43.964638]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_17",
-      "properties": {
-        "id": "Food_17",
-        "name": "Burgerin",
-        "category": "food",
-        "center": [28.6442644, 43.9646039]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.64432, 43.96462],
-            [28.6442305, 43.9646395],
-            [28.6442088, 43.9645879],
-            [28.6442983, 43.9645683],
-            [28.64432, 43.96462]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_18",
-      "properties": {
-        "id": "Food_18",
-        "name": "Gado",
-        "category": "food",
-        "center": [28.6443468, 43.9645859]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6444024, 43.964602],
-            [28.6443128, 43.9646215],
-            [28.6442911, 43.9645699],
-            [28.6443807, 43.9645503],
-            [28.6444024, 43.964602]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_19",
-      "properties": {
-        "id": "Food_19",
-        "name": "KFC",
-        "category": "food",
-        "center": [28.6444291, 43.9645679]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6444848, 43.964584],
-            [28.6443952, 43.9646035],
-            [28.6443735, 43.9645519],
-            [28.644463, 43.9645323],
-            [28.6444848, 43.964584]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_20",
-      "properties": {
-        "id": "Food_20",
-        "name": "Taco Bell",
-        "category": "food",
-        "center": [28.6445115, 43.9645499]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6445671, 43.964566],
-            [28.6444775, 43.9645855],
-            [28.6444558, 43.9645339],
-            [28.6445454, 43.9645143],
-            [28.6445671, 43.964566]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_21",
-      "properties": {
-        "id": "Food_21",
-        "name": "Carnicitra",
-        "category": "food",
-        "center": [28.6445938, 43.9645319]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6446495, 43.964548],
-            [28.6445599, 43.9645675],
-            [28.6445382, 43.9645159],
-            [28.6446277, 43.9644963],
-            [28.6446495, 43.964548]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_22",
-      "properties": {
-        "id": "Food_22",
-        "name": "Macaroni",
-        "category": "food",
-        "center": [28.6439275, 43.9649827]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6439825, 43.9649999],
-            [28.6438922, 43.9650177],
-            [28.6438725, 43.9649656],
-            [28.6439628, 43.9649478],
-            [28.6439825, 43.9649999]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_23",
-      "properties": {
-        "id": "Food_23",
-        "name": "Reina",
-        "category": "food",
-        "center": [28.6440098, 43.9649665]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6440648, 43.9649837],
-            [28.6439746, 43.9650015],
-            [28.6439549, 43.9649494],
-            [28.6440451, 43.9649316],
-            [28.6440648, 43.9649837]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_24",
-      "properties": {
-        "id": "Food_24",
-        "name": "Bulevard Doner",
-        "category": "food",
-        "center": [28.6440922, 43.9649503]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6441472, 43.9649675],
-            [28.6440569, 43.9649853],
-            [28.6440372, 43.9649332],
-            [28.6441275, 43.9649154],
-            [28.6441472, 43.9649675]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_25",
-      "properties": {
-        "id": "Food_25",
-        "name": "Texas BBQ",
-        "category": "food",
-        "center": [28.6441746, 43.9649341]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6442296, 43.9649513],
-            [28.6441393, 43.9649691],
-            [28.6441196, 43.964917],
-            [28.6442098, 43.9648992],
-            [28.6442296, 43.9649513]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_26",
-      "properties": {
-        "id": "Food_26",
-        "name": "Meat Inc",
-        "category": "food",
-        "center": [28.6442569, 43.964918]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6443119, 43.9649351],
-            [28.6442216, 43.9649529],
-            [28.6442019, 43.9649008],
-            [28.6442922, 43.964883],
-            [28.6443119, 43.9649351]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_27",
-      "properties": {
-        "id": "Food_27",
-        "name": "Panadrino",
-        "category": "food",
-        "center": [28.6443393, 43.9649018]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6443943, 43.9649189],
-            [28.644304, 43.9649367],
-            [28.6442843, 43.9648846],
-            [28.6443746, 43.9648668],
-            [28.6443943, 43.9649189]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_28",
-      "properties": {
-        "id": "Food_28",
-        "name": "Vafe Obraznice",
-        "category": "food",
-        "center": [28.6444216, 43.9648856]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6444766, 43.9649027],
-            [28.6443863, 43.9649205],
-            [28.6443666, 43.9648684],
-            [28.6444569, 43.9648506],
-            [28.6444766, 43.9649027]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_29",
-      "properties": {
-        "id": "Food_29",
-        "name": "Pure Vibe",
-        "category": "food",
-        "center": [28.644504, 43.9648694]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.644559, 43.9648865],
-            [28.6444687, 43.9649043],
-            [28.644449, 43.9648522],
-            [28.6445393, 43.9648344],
-            [28.644559, 43.9648865]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_30",
-      "properties": {
-        "id": "Food_30",
-        "name": "Pokka Churros",
-        "category": "food",
-        "center": [28.6445863, 43.9648532]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6446413, 43.9648703],
-            [28.644551, 43.9648881],
-            [28.6445313, 43.964836],
-            [28.6446216, 43.9648182],
-            [28.6446413, 43.9648703]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_31",
-      "properties": {
-        "id": "Food_31",
-        "name": "Buzz Over",
-        "category": "food",
-        "center": [28.6446687, 43.964837]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6447237, 43.9648541],
-            [28.6446334, 43.9648719],
-            [28.6446137, 43.9648198],
-            [28.644704, 43.964802],
-            [28.6447237, 43.9648541]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_32",
-      "properties": {
-        "id": "Food_32",
-        "name": "Ruby",
-        "category": "food",
-        "center": [28.644061, 43.964513]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6441161, 43.9645301],
-            [28.6440258, 43.964548],
-            [28.644006, 43.9644959],
-            [28.6440962, 43.964478],
-            [28.6441161, 43.9645301]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_33",
-      "properties": {
-        "id": "Food_33",
-        "name": "Kranz",
-        "category": "food",
-        "center": [28.6441608, 43.9644932]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6442159, 43.9645103],
-            [28.6441256, 43.9645282],
-            [28.6441058, 43.9644762],
-            [28.644196, 43.9644583],
-            [28.6442159, 43.9645103]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_34",
-      "properties": {
-        "id": "Food_34",
-        "name": "Dooz",
-        "category": "food",
-        "center": [28.6442607, 43.9644734]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6443157, 43.9644905],
-            [28.6442255, 43.9645084],
-            [28.6442056, 43.9644564],
-            [28.6442958, 43.9644385],
-            [28.6443157, 43.9644905]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_35",
-      "properties": {
-        "id": "Food_35",
-        "name": "Vitium Burgers",
-        "category": "food",
-        "center": [28.6443605, 43.9644536]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6444155, 43.9644707],
-            [28.6443253, 43.9644886],
-            [28.6443054, 43.9644366],
-            [28.6443957, 43.9644187],
-            [28.6444155, 43.9644707]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_36",
-      "properties": {
-        "id": "Food_36",
-        "name": "Boutique Sweet",
-        "category": "food",
-        "center": [28.6444603, 43.9644338]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6445154, 43.9644509],
-            [28.6444251, 43.9644688],
-            [28.6444053, 43.9644168],
-            [28.6444955, 43.9643989],
-            [28.6445154, 43.9644509]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_37",
-      "properties": {
-        "id": "Food_37",
-        "name": "Japanos",
-        "category": "food",
-        "center": [28.6449566, 43.9647122]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6450156, 43.9647198],
-            [28.6449334, 43.9647521],
-            [28.6448976, 43.9647047],
-            [28.6449797, 43.9646724],
-            [28.6450156, 43.9647198]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_38",
-      "properties": {
-        "id": "Food_38",
-        "name": "Le Jambon",
-        "category": "food",
-        "center": [28.6450009, 43.9646229]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6450607, 43.964625],
-            [28.6449849, 43.9646646],
-            [28.644941, 43.9646208],
-            [28.6450168, 43.9645812],
-            [28.6450607, 43.964625]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_39",
-      "properties": {
-        "id": "Food_39",
-        "name": "La Balci",
-        "category": "food",
-        "center": [28.645045, 43.9645336]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6451046, 43.964529],
-            [28.6450382, 43.9645766],
-            [28.6449855, 43.9645382],
-            [28.6450519, 43.9644907],
-            [28.6451046, 43.964529]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_40",
-      "properties": {
-        "id": "Food_40",
-        "name": "Galactic Popcorn",
-        "category": "food",
-        "center": [28.6450913, 43.9644449]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6451488, 43.9644326],
-            [28.6450953, 43.964488],
-            [28.6450339, 43.9644572],
-            [28.6450873, 43.9644018],
-            [28.6451488, 43.9644326]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_41",
-      "properties": {
-        "id": "Food_41",
-        "name": "Lotto",
-        "category": "food",
-        "center": [28.6451385, 43.9643564]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6451914, 43.9643361],
-            [28.6451543, 43.9643981],
-            [28.6450856, 43.9643766],
-            [28.6451227, 43.9643147],
-            [28.6451914, 43.9643361]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_42",
-      "properties": {
-        "id": "Food_42",
-        "name": "Gold Baklava",
-        "category": "food",
-        "center": [28.6451843, 43.9642676]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6452305, 43.9642401],
-            [28.6452114, 43.9643062],
-            [28.6451381, 43.9642952],
-            [28.6451572, 43.9642291],
-            [28.6452305, 43.9642401]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_43",
-      "properties": {
-        "id": "Food_43",
-        "name": "Sombrero",
-        "category": "food",
-        "center": [28.6451897, 43.9641729]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6452272, 43.9641392],
-            [28.645227, 43.9642067],
-            [28.6451521, 43.9642066],
-            [28.6451523, 43.9641391],
-            [28.6452272, 43.9641392]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_44",
-      "properties": {
-        "id": "Food_44",
-        "name": "Ikaria",
-        "category": "food",
-        "center": [28.6451951, 43.9640781]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6452226, 43.9640397],
-            [28.6452411, 43.9641059],
-            [28.6451677, 43.9641165],
-            [28.6451492, 43.9640504],
-            [28.6452226, 43.9640397]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_45",
-      "properties": {
-        "id": "Food_45",
-        "name": "Transalpina",
-        "category": "food",
-        "center": [28.645159, 43.9639887]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6451756, 43.9639472],
-            [28.6452115, 43.9640095],
-            [28.6451424, 43.9640302],
-            [28.6451064, 43.9639679],
-            [28.6451756, 43.9639472]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Food_46",
-      "properties": {
-        "id": "Food_46",
-        "name": "Krust",
-        "category": "food",
-        "center": [28.6451092, 43.963901]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6451143, 43.9638579],
-            [28.6451663, 43.963914],
-            [28.6451041, 43.963944],
-            [28.645052, 43.9638879],
-            [28.6451143, 43.9638579]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_1",
-      "properties": {
-        "id": "Fashion_1",
-        "name": "Porc",
-        "category": "fashion",
-        "center": [28.6423847, 43.96575]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6424497, 43.9657699],
-            [28.6423571, 43.9657969],
-            [28.6423197, 43.9657301],
-            [28.6424123, 43.9657032],
-            [28.6424497, 43.9657699]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_2",
-      "properties": {
-        "id": "Fashion_2",
-        "name": "Bogas",
-        "category": "fashion",
-        "center": [28.6424563, 43.9657089]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6425213, 43.9657288],
-            [28.6424287, 43.9657558],
-            [28.6423913, 43.965689],
-            [28.6424839, 43.965662],
-            [28.6425213, 43.9657288]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_3",
-      "properties": {
-        "id": "Fashion_3",
-        "name": "Neovista",
-        "category": "fashion",
-        "center": [28.6425511, 43.9656837]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6426161, 43.9657036],
-            [28.6425236, 43.9657306],
-            [28.6424862, 43.9656638],
-            [28.6425787, 43.9656369],
-            [28.6426161, 43.9657036]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_4",
-      "properties": {
-        "id": "Fashion_4",
-        "name": "Made by Society",
-        "category": "fashion",
-        "center": [28.642646, 43.9656585]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.642711, 43.9656784],
-            [28.6426184, 43.9657054],
-            [28.642581, 43.9656386],
-            [28.6426736, 43.9656117],
-            [28.642711, 43.9656784]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_5",
-      "properties": {
-        "id": "Fashion_5",
-        "name": "Noriel",
-        "category": "fashion",
-        "center": [28.6427408, 43.9656333]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6428058, 43.9656532],
-            [28.6427132, 43.9656802],
-            [28.6426758, 43.9656134],
-            [28.6427684, 43.9655865],
-            [28.6428058, 43.9656532]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_6",
-      "properties": {
-        "id": "Fashion_6",
-        "name": "Young Rich White",
-        "category": "fashion",
-        "center": [28.6432312, 43.9658351]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6432962, 43.965855],
-            [28.6432036, 43.965882],
-            [28.6431662, 43.9658153],
-            [28.6432588, 43.9657883],
-            [28.6432962, 43.965855]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_7",
-      "properties": {
-        "id": "Fashion_7",
-        "name": "Ice Concept",
-        "category": "fashion",
-        "center": [28.6433186, 43.9658142]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6433835, 43.9658341],
-            [28.643291, 43.965861],
-            [28.6432536, 43.9657943],
-            [28.6433461, 43.9657673],
-            [28.6433835, 43.9658341]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_8",
-      "properties": {
-        "id": "Fashion_8",
-        "name": "Eau Dubai",
-        "category": "fashion",
-        "center": [28.6434059, 43.9657932]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6434709, 43.9658131],
-            [28.6433783, 43.9658401],
-            [28.6433409, 43.9657733],
-            [28.6434335, 43.9657464],
-            [28.6434709, 43.9658131]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_9",
-      "properties": {
-        "id": "Fashion_9",
-        "name": "Flash Art",
-        "category": "fashion",
-        "center": [28.6434933, 43.9657722]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6435582, 43.965792],
-            [28.6434657, 43.965819],
-            [28.6434283, 43.9657523],
-            [28.6435208, 43.9657253],
-            [28.6435582, 43.965792]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_10",
-      "properties": {
-        "id": "Fashion_10",
-        "name": "Secret Fashion Society",
-        "category": "fashion",
-        "center": [28.6435806, 43.9657512]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6436456, 43.9657711],
-            [28.643553, 43.9657981],
-            [28.6435156, 43.9657313],
-            [28.6436082, 43.9657043],
-            [28.6436456, 43.9657711]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_11",
-      "properties": {
-        "id": "Fashion_11",
-        "name": "Nibiru Merch Store",
-        "category": "fashion",
-        "center": [28.6436679, 43.9657302]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6437329, 43.9657501],
-            [28.6436404, 43.9657771],
-            [28.643603, 43.9657103],
-            [28.6436955, 43.9656834],
-            [28.6437329, 43.9657501]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_12",
-      "properties": {
-        "id": "Fashion_12",
-        "name": "Moosh",
-        "category": "fashion",
-        "center": [28.643983, 43.9656304]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6440489, 43.9656487],
-            [28.6439577, 43.965678],
-            [28.6439171, 43.9656122],
-            [28.6440083, 43.9655829],
-            [28.6440489, 43.9656487]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_13",
-      "properties": {
-        "id": "Fashion_13",
-        "name": "Labes",
-        "category": "fashion",
-        "center": [28.6439909, 43.9656241]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6440568, 43.9656424],
-            [28.6439656, 43.9656717],
-            [28.643925, 43.9656059],
-            [28.6440162, 43.9655766],
-            [28.6440568, 43.9656424]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_14",
-      "properties": {
-        "id": "Fashion_14",
-        "name": "FDA",
-        "category": "fashion",
-        "center": [28.6440606, 43.9656025]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6441265, 43.9656207],
-            [28.6440353, 43.96565],
-            [28.6439947, 43.9655842],
-            [28.6440859, 43.9655549],
-            [28.6441265, 43.9656207]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_15",
-      "properties": {
-        "id": "Fashion_15",
-        "name": "Party Shop",
-        "category": "fashion",
-        "center": [28.6441304, 43.9655808]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6441963, 43.965599],
-            [28.6441051, 43.9656283],
-            [28.6440645, 43.9655625],
-            [28.6441557, 43.9655332],
-            [28.6441963, 43.965599]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_16",
-      "properties": {
-        "id": "Fashion_16",
-        "name": "Urban Brands",
-        "category": "fashion",
-        "center": [28.6442001, 43.9655591]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.644266, 43.9655773],
-            [28.6441748, 43.9656066],
-            [28.6441342, 43.9655408],
-            [28.6442254, 43.9655116],
-            [28.644266, 43.9655773]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_17",
-      "properties": {
-        "id": "Fashion_17",
-        "name": "Mams Shop",
-        "category": "fashion",
-        "center": [28.6442704, 43.9655488]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6443363, 43.9655671],
-            [28.6442451, 43.9655963],
-            [28.6442045, 43.9655306],
-            [28.6442957, 43.9655013],
-            [28.6443363, 43.9655671]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_18",
-      "properties": {
-        "id": "Fashion_18",
-        "name": "Waves",
-        "category": "fashion",
-        "center": [28.6443411, 43.965547]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.644407, 43.9655653],
-            [28.6443158, 43.9655945],
-            [28.6442752, 43.9655288],
-            [28.6443664, 43.9654995],
-            [28.644407, 43.9655653]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_19",
-      "properties": {
-        "id": "Fashion_19",
-        "name": "Girl Code",
-        "category": "fashion",
-        "center": [28.6444594, 43.965523]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6445253, 43.9655412],
-            [28.6444341, 43.9655705],
-            [28.6443935, 43.9655048],
-            [28.6444847, 43.9654755],
-            [28.6445253, 43.9655412]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_20",
-      "properties": {
-        "id": "Fashion_20",
-        "name": "Hamza",
-        "category": "fashion",
-        "center": [28.6444914, 43.9654971]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6445573, 43.9655153],
-            [28.6444661, 43.9655446],
-            [28.6444255, 43.9654788],
-            [28.6445167, 43.9654496],
-            [28.6445573, 43.9655153]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_21",
-      "properties": {
-        "id": "Fashion_21",
-        "name": "Kamaleon",
-        "category": "fashion",
-        "center": [28.6445628, 43.9654785]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6446287, 43.9654968],
-            [28.6445375, 43.9655261],
-            [28.6444969, 43.9654603],
-            [28.6445881, 43.965431],
-            [28.6446287, 43.9654968]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_22",
-      "properties": {
-        "id": "Fashion_22",
-        "name": "Southside",
-        "category": "fashion",
-        "center": [28.6446341, 43.9654601]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6447, 43.9654783],
-            [28.6446088, 43.9655076],
-            [28.6445682, 43.9654419],
-            [28.6446594, 43.9654126],
-            [28.6447, 43.9654783]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_23",
-      "properties": {
-        "id": "Fashion_23",
-        "name": "Dahlia",
-        "category": "fashion",
-        "center": [28.6447054, 43.9654416]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6447713, 43.9654598],
-            [28.6446801, 43.9654891],
-            [28.6446395, 43.9654233],
-            [28.6447307, 43.965394],
-            [28.6447713, 43.9654598]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_24",
-      "properties": {
-        "id": "Fashion_24",
-        "name": "Art Area",
-        "category": "fashion",
-        "center": [28.6447768, 43.9654231]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6448427, 43.9654414],
-            [28.6447515, 43.9654706],
-            [28.6447109, 43.9654049],
-            [28.6448021, 43.9653756],
-            [28.6448427, 43.9654414]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_25",
-      "properties": {
-        "id": "Fashion_25",
-        "name": "Barnes",
-        "category": "fashion",
-        "center": [28.644848, 43.9654046]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6449139, 43.9654228],
-            [28.6448227, 43.9654521],
-            [28.6447821, 43.9653863],
-            [28.6448733, 43.9653571],
-            [28.6449139, 43.9654228]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_26",
-      "properties": {
-        "id": "Fashion_26",
-        "name": "Grim",
-        "category": "fashion",
-        "center": [28.6449194, 43.965386]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6449853, 43.9654043],
-            [28.6448941, 43.9654336],
-            [28.6448535, 43.9653678],
-            [28.6449447, 43.9653385],
-            [28.6449853, 43.9654043]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_27",
-      "properties": {
-        "id": "Fashion_27",
-        "name": "Fashion 27",
-        "category": "fashion",
-        "center": [28.6449908, 43.9653676]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6450567, 43.9653858],
-            [28.6449655, 43.9654151],
-            [28.6449249, 43.9653494],
-            [28.6450161, 43.9653201],
-            [28.6450567, 43.9653858]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Fashion_28",
-      "properties": {
-        "id": "Fashion_28",
-        "name": "Fashion 28",
-        "category": "fashion",
-        "center": [28.645062, 43.9653491]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6451279, 43.9653673],
-            [28.6450367, 43.9653966],
-            [28.6449961, 43.9653308],
-            [28.6450873, 43.9653015],
-            [28.6451279, 43.9653673]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_C_CocaCola",
-      "properties": {
-        "id": "Partner_C_CocaCola",
-        "name": "Coca Cola",
-        "category": "partner",
-        "center": [28.641797, 43.9655109]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6418677, 43.9655291],
-            [28.6417636, 43.9655595],
-            [28.6417262, 43.9654927],
-            [28.6418303, 43.9654624],
-            [28.6418677, 43.9655291]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_D_Bt",
-      "properties": {
-        "id": "Partner_D_Bt",
-        "name": "BT",
-        "category": "partner",
-        "center": [28.6418868, 43.9654869]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6419576, 43.9655051],
-            [28.6418534, 43.9655355],
-            [28.6418161, 43.9654687],
-            [28.6419202, 43.9654384],
-            [28.6419576, 43.9655051]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_E_Emag",
-      "properties": {
-        "id": "Partner_E_Emag",
-        "name": "eMAG",
-        "category": "partner",
-        "center": [28.6420499, 43.9654433]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6421207, 43.9654615],
-            [28.6420165, 43.9654918],
-            [28.6419791, 43.9654251],
-            [28.6420833, 43.9653947],
-            [28.6421207, 43.9654615]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_F_Essence",
-      "properties": {
-        "id": "Partner_F_Essence",
-        "name": "Essence",
-        "category": "partner",
-        "center": [28.642213, 43.9653995]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6422838, 43.9654177],
-            [28.6421796, 43.9654481],
-            [28.6421422, 43.9653813],
-            [28.6422464, 43.965351],
-            [28.6422838, 43.9654177]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_G_GloHiloJoinTheCirc",
-      "properties": {
-        "id": "Partner_G_GloHiloJoinTheCirc",
-        "name": "Glo Hilo Join the Circle",
-        "category": "partner",
-        "center": [28.6423761, 43.9653558]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6424468, 43.965374],
-            [28.6423427, 43.9654044],
-            [28.6423053, 43.9653376],
-            [28.6424094, 43.9653073],
-            [28.6424468, 43.965374]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_H_Sprite",
-      "properties": {
-        "id": "Partner_H_Sprite",
-        "name": "Sprite",
-        "category": "partner",
-        "center": [28.6425392, 43.9653122]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6426099, 43.9653304],
-            [28.6425058, 43.9653607],
-            [28.6424684, 43.965294],
-            [28.6425725, 43.9652636],
-            [28.6426099, 43.9653304]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_I_BumpApp",
-      "properties": {
-        "id": "Partner_I_BumpApp",
-        "name": "Bump App",
-        "category": "partner",
-        "center": [28.6427023, 43.9652684]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.642773, 43.9652866],
-            [28.6426689, 43.965317],
-            [28.6426315, 43.9652502],
-            [28.6427356, 43.9652199],
-            [28.642773, 43.9652866]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_J_Henkel",
-      "properties": {
-        "id": "Partner_J_Henkel",
-        "name": "Henkel",
-        "category": "partner",
-        "center": [28.6420499, 43.9656965]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6419791, 43.9656783],
-            [28.6420833, 43.9656479],
-            [28.6421207, 43.9657147],
-            [28.6420165, 43.965745],
-            [28.6419791, 43.9656783]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_K_Takis",
-      "properties": {
-        "id": "Partner_K_Takis",
-        "name": "Takis",
-        "category": "partner",
-        "center": [28.6421706, 43.96565]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6420998, 43.9656318],
-            [28.6422039, 43.9656014],
-            [28.6422413, 43.9656682],
-            [28.6421372, 43.9656985],
-            [28.6420998, 43.9656318]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_L_AsapRomania",
-      "properties": {
-        "id": "Partner_L_AsapRomania",
-        "name": "ASAP Romania",
-        "category": "partner",
-        "center": [28.6422912, 43.9656034]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6422205, 43.9655852],
-            [28.6423246, 43.9655549],
-            [28.642362, 43.9656216],
-            [28.6422579, 43.965652],
-            [28.6422205, 43.9655852]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_M_Bumbu",
-      "properties": {
-        "id": "Partner_M_Bumbu",
-        "name": "Bumbu",
-        "category": "partner",
-        "center": [28.6424108, 43.9655563]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.64234, 43.9655381],
-            [28.6424441, 43.9655078],
-            [28.6424815, 43.9655745],
-            [28.6423774, 43.9656048],
-            [28.64234, 43.9655381]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_N_Oppo",
-      "properties": {
-        "id": "Partner_N_Oppo",
-        "name": "Oppo",
-        "category": "partner",
-        "center": [28.6425001, 43.9654884]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6424294, 43.9654702],
-            [28.6425335, 43.9654398],
-            [28.6425709, 43.9655066],
-            [28.6424667, 43.9655369],
-            [28.6424294, 43.9654702]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_O_Velo",
-      "properties": {
-        "id": "Partner_O_Velo",
-        "name": "Velo",
-        "category": "partner",
-        "center": [28.6427144, 43.965506]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6426436, 43.9654878],
-            [28.6427477, 43.9654574],
-            [28.6427851, 43.9655242],
-            [28.642681, 43.9655545],
-            [28.6426436, 43.9654878]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_P_HeadShouldersOldSp",
-      "properties": {
-        "id": "Partner_P_HeadShouldersOldSp",
-        "name": "Head & Shoulders + Old Spice",
-        "category": "partner",
-        "center": [28.6430735, 43.9646142]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6431012, 43.9645638],
-            [28.6431396, 43.9646399],
-            [28.6430458, 43.9646645],
-            [28.6430074, 43.9645884],
-            [28.6431012, 43.9645638]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_Q_Jagermeister",
-      "properties": {
-        "id": "Partner_Q_Jagermeister",
-        "name": "Jagermeister",
-        "category": "partner",
-        "center": [28.6430449, 43.9645448]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6430726, 43.9644944],
-            [28.643111, 43.9645705],
-            [28.6430172, 43.9645952],
-            [28.6429788, 43.9645191],
-            [28.6430726, 43.9644944]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_R_Tuborg",
-      "properties": {
-        "id": "Partner_R_Tuborg",
-        "name": "Tuborg",
-        "category": "partner",
-        "center": [28.6430165, 43.9644753]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6430442, 43.964425],
-            [28.6430826, 43.9645011],
-            [28.6429888, 43.9645257],
-            [28.6429504, 43.9644496],
-            [28.6430442, 43.964425]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_S_Hama",
-      "properties": {
-        "id": "Partner_S_Hama",
-        "name": "Hama",
-        "category": "partner",
-        "center": [28.6429879, 43.9644059]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6430156, 43.9643556],
-            [28.643054, 43.9644317],
-            [28.6429602, 43.9644563],
-            [28.6429218, 43.9643802],
-            [28.6430156, 43.9643556]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_T_RedBull",
-      "properties": {
-        "id": "Partner_T_RedBull",
-        "name": "Red Bull",
-        "category": "partner",
-        "center": [28.6429593, 43.9643366]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.642987, 43.9642862],
-            [28.6430254, 43.9643623],
-            [28.6429316, 43.9643869],
-            [28.6428932, 43.9643108],
-            [28.642987, 43.9642862]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_U_Kent",
-      "properties": {
-        "id": "Partner_U_Kent",
-        "name": "Kent",
-        "category": "partner",
-        "center": [28.6429309, 43.9642671]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6429586, 43.9642167],
-            [28.642997, 43.9642928],
-            [28.6429032, 43.9643175],
-            [28.6428648, 43.9642414],
-            [28.6429586, 43.9642167]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_V_Promotors",
-      "properties": {
-        "id": "Partner_V_Promotors",
-        "name": "Promotors",
-        "category": "partner",
-        "center": [28.6429023, 43.9641977]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.64293, 43.9641474],
-            [28.6429684, 43.9642235],
-            [28.6428746, 43.9642481],
-            [28.6428362, 43.964172],
-            [28.64293, 43.9641474]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_A_Lidl",
-      "properties": {
-        "id": "Partner_A_Lidl",
-        "name": "Lidl",
-        "category": "partner",
-        "center": [28.6457204, 43.9651335]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6457902, 43.9651534],
-            [28.6456847, 43.9651811],
-            [28.6456505, 43.9651135],
-            [28.645756, 43.9650858],
-            [28.6457902, 43.9651534]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_W_TacoBell",
-      "properties": {
-        "id": "Partner_W_TacoBell",
-        "name": "Taco Bell",
-        "category": "partner",
-        "center": [28.6451341, 43.9636771]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6451618, 43.9636267],
-            [28.6452002, 43.9637028],
-            [28.6451064, 43.9637274],
-            [28.645068, 43.9636513],
-            [28.6451618, 43.9636267]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "Partner_B_LidlStore",
-      "properties": {
-        "id": "Partner_B_LidlStore",
-        "name": "Lidl Store",
-        "category": "partner",
-        "center": [28.6465067, 43.964271]
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [28.6461879, 43.9641836],
-            [28.6466834, 43.9640606],
-            [28.6468256, 43.9643583],
-            [28.6463301, 43.9644814],
-            [28.6461879, 43.9641836]
-          ]
-        ]
-      }
-    }
-  ]
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "Stage_A",
+   "properties": {
+    "id": "Stage_A",
+    "name": "Beach, Please! Stage",
+    "category": "stage",
+    "center": [
+     28.6410413,
+     43.9636321
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6406056,
+       43.9636232
+      ],
+      [
+       28.6413461,
+       43.9634074
+      ],
+      [
+       28.641477,
+       43.963641
+      ],
+      [
+       28.6407365,
+       43.9638568
+      ],
+      [
+       28.6406056,
+       43.9636232
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Stage_B",
+   "properties": {
+    "id": "Stage_B",
+    "name": "Essence Stage",
+    "category": "stage",
+    "center": [
+     28.6462696,
+     43.9648469
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.646627,
+       43.9647013
+      ],
+      [
+       28.6461195,
+       43.9651223
+      ],
+      [
+       28.6459123,
+       43.9649925
+      ],
+      [
+       28.6464198,
+       43.9645714
+      ],
+      [
+       28.646627,
+       43.9647013
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Stage_C",
+   "properties": {
+    "id": "Stage_C",
+    "name": "Nibiru Arena",
+    "category": "stage",
+    "center": [
+     28.6429879,
+     43.9630292
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6425862,
+       43.9630203
+      ],
+      [
+       28.6432474,
+       43.962808
+      ],
+      [
+       28.6433895,
+       43.9630382
+      ],
+      [
+       28.6427284,
+       43.9632504
+      ],
+      [
+       28.6425862,
+       43.9630203
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Stage_D",
+   "properties": {
+    "id": "Stage_D",
+    "name": "The Fool Stand-Up Comedy",
+    "category": "stage",
+    "center": [
+     28.6443355,
+     43.9636231
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6441983,
+       43.9635331
+      ],
+      [
+       28.6444728,
+       43.9635331
+      ],
+      [
+       28.6444728,
+       43.9637131
+      ],
+      [
+       28.6441983,
+       43.9637131
+      ],
+      [
+       28.6441983,
+       43.9635331
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Music_Q_Eclipse",
+   "properties": {
+    "id": "Music_Q_Eclipse",
+    "name": "Eclipse Music Spot",
+    "category": "music",
+    "center": [
+     28.6413283,
+     43.9654947
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6412799,
+       43.9655777
+      ],
+      [
+       28.6412314,
+       43.965438
+      ],
+      [
+       28.6413767,
+       43.9654118
+      ],
+      [
+       28.6414251,
+       43.9655515
+      ],
+      [
+       28.6412799,
+       43.9655777
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Music_R_DomeniileMitroi",
+   "properties": {
+    "id": "Music_R_DomeniileMitroi",
+    "name": "Domeniile Mitroi",
+    "category": "music",
+    "center": [
+     28.6458454,
+     43.963965
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6458804,
+       43.963889
+      ],
+      [
+       28.6459395,
+       43.9640075
+      ],
+      [
+       28.6458104,
+       43.9640411
+      ],
+      [
+       28.6457512,
+       43.9639225
+      ],
+      [
+       28.6458804,
+       43.963889
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Music_S_TheBus",
+   "properties": {
+    "id": "Music_S_TheBus",
+    "name": "The Bus",
+    "category": "music",
+    "center": [
+     28.6423265,
+     43.9651078
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6424009,
+       43.9651478
+      ],
+      [
+       28.6422339,
+       43.9651108
+      ],
+      [
+       28.6422522,
+       43.9650678
+      ],
+      [
+       28.6424192,
+       43.9651048
+      ],
+      [
+       28.6424009,
+       43.9651478
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Exp_AmusementPark",
+   "properties": {
+    "id": "Exp_AmusementPark",
+    "name": "Amusement Park",
+    "category": "experience",
+    "center": [
+     28.6426834,
+     43.9662668
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6421844,
+       43.9661765
+      ],
+      [
+       28.6429082,
+       43.9659331
+      ],
+      [
+       28.6431824,
+       43.9663571
+      ],
+      [
+       28.6424586,
+       43.9666005
+      ],
+      [
+       28.6421844,
+       43.9661765
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Ferris_Wheel",
+   "properties": {
+    "id": "Ferris_Wheel",
+    "name": "Ferris Wheel",
+    "category": "experience",
+    "center": [
+     28.6425961,
+     43.9662938
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6423661,
+       43.9663215
+      ],
+      [
+       28.6427733,
+       43.9661846
+      ],
+      [
+       28.642826,
+       43.9662661
+      ],
+      [
+       28.6424189,
+       43.966403
+      ],
+      [
+       28.6423661,
+       43.9663215
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Exp_HypePlay",
+   "properties": {
+    "id": "Exp_HypePlay",
+    "name": "Hype Play",
+    "category": "experience",
+    "center": [
+     28.6443854,
+     43.9630022
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.64376,
+       43.962699
+      ],
+      [
+       28.6446069,
+       43.9624827
+      ],
+      [
+       28.6450109,
+       43.9633055
+      ],
+      [
+       28.644164,
+       43.9635217
+      ],
+      [
+       28.64376,
+       43.962699
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Exp_NibiruSpaceTheatre",
+   "properties": {
+    "id": "Exp_NibiruSpaceTheatre",
+    "name": "Nibiru Space Theatre",
+    "category": "experience",
+    "center": [
+     28.6441983,
+     43.964154
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6440485,
+       43.964262
+      ],
+      [
+       28.6440485,
+       43.964046
+      ],
+      [
+       28.644348,
+       43.964046
+      ],
+      [
+       28.644348,
+       43.964262
+      ],
+      [
+       28.6440485,
+       43.964262
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Exp_DinnerInTheSky",
+   "properties": {
+    "id": "Exp_DinnerInTheSky",
+    "name": "Dinner in the Sky",
+    "category": "experience",
+    "center": [
+     28.6436118,
+     43.9634071
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6435015,
+       43.9633834
+      ],
+      [
+       28.6436611,
+       43.9633322
+      ],
+      [
+       28.643722,
+       43.9634308
+      ],
+      [
+       28.6435625,
+       43.9634821
+      ],
+      [
+       28.6435015,
+       43.9633834
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Lidl_Tower",
+   "properties": {
+    "id": "Lidl_Tower",
+    "name": "Lidl Tower",
+    "category": "experience",
+    "center": [
+     28.6461573,
+     43.964235
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.646078,
+       43.9642071
+      ],
+      [
+       28.646196,
+       43.9641778
+      ],
+      [
+       28.6462366,
+       43.9642629
+      ],
+      [
+       28.6461187,
+       43.9642922
+      ],
+      [
+       28.646078,
+       43.9642071
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Exp_InternetCafe_Aryo",
+   "properties": {
+    "id": "Exp_InternetCafe_Aryo",
+    "name": "Internet Cafe: Aryo Gaming",
+    "category": "experience",
+    "center": [
+     28.6451306,
+     43.963066
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6451805,
+       43.963012
+      ],
+      [
+       28.6451805,
+       43.96312
+      ],
+      [
+       28.6450807,
+       43.96312
+      ],
+      [
+       28.6450807,
+       43.963012
+      ],
+      [
+       28.6451805,
+       43.963012
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Exp_SoundwavesTattoo",
+   "properties": {
+    "id": "Exp_SoundwavesTattoo",
+    "name": "Soundwaves Tattoo",
+    "category": "experience",
+    "center": [
+     28.6414655,
+     43.9658907
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6414965,
+       43.965933
+      ],
+      [
+       28.6414033,
+       43.9659071
+      ],
+      [
+       28.6414346,
+       43.9658484
+      ],
+      [
+       28.6415278,
+       43.9658742
+      ],
+      [
+       28.6414965,
+       43.965933
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Exp_AfroBraids_Nazira",
+   "properties": {
+    "id": "Exp_AfroBraids_Nazira",
+    "name": "Afro Braids by Nazira",
+    "category": "experience",
+    "center": [
+     28.6416028,
+     43.9658547
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6416337,
+       43.965897
+      ],
+      [
+       28.6415405,
+       43.9658711
+      ],
+      [
+       28.6415719,
+       43.9658124
+      ],
+      [
+       28.6416651,
+       43.9658382
+      ],
+      [
+       28.6416337,
+       43.965897
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Sport_Basket_BT",
+   "properties": {
+    "id": "Sport_Basket_BT",
+    "name": "Basket Court by BT",
+    "category": "sport",
+    "center": [
+     28.6430378,
+     43.9653328
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6428573,
+       43.9653091
+      ],
+      [
+       28.6431287,
+       43.9652178
+      ],
+      [
+       28.6432183,
+       43.9653565
+      ],
+      [
+       28.6429469,
+       43.9654477
+      ],
+      [
+       28.6428573,
+       43.9653091
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Sport_Padel_Lidl",
+   "properties": {
+    "id": "Sport_Padel_Lidl",
+    "name": "Padel Courts by Lidl",
+    "category": "sport",
+    "center": [
+     28.6433248,
+     43.9652248
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6430979,
+       43.965172
+      ],
+      [
+       28.6434146,
+       43.9650655
+      ],
+      [
+       28.6435517,
+       43.9652776
+      ],
+      [
+       28.643235,
+       43.9653841
+      ],
+      [
+       28.6430979,
+       43.965172
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Sport_RollerRink_EnergyGames",
+   "properties": {
+    "id": "Sport_RollerRink_EnergyGames",
+    "name": "Roller Rink by Energy Games",
+    "category": "sport",
+    "center": [
+     28.6410288,
+     43.9654767
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6408369,
+       43.9654122
+      ],
+      [
+       28.6411183,
+       43.9653383
+      ],
+      [
+       28.6412207,
+       43.9655413
+      ],
+      [
+       28.6409393,
+       43.9656151
+      ],
+      [
+       28.6408369,
+       43.9654122
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VIP_Zone",
+   "properties": {
+    "id": "VIP_Zone",
+    "name": "VIP Zone",
+    "category": "vip",
+    "center": [
+     28.6405047,
+     43.9648919
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.640362,
+       43.965409
+      ],
+      [
+       28.6400421,
+       43.9644835
+      ],
+      [
+       28.6406474,
+       43.9643747
+      ],
+      [
+       28.6409674,
+       43.9653002
+      ],
+      [
+       28.640362,
+       43.965409
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Entrance_North",
+   "properties": {
+    "id": "Entrance_North",
+    "name": "Entrance (north)",
+    "category": "entrance",
+    "center": [
+     28.6411661,
+     43.9667095
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.641272,
+       43.9667642
+      ],
+      [
+       28.6410359,
+       43.9667059
+      ],
+      [
+       28.6410601,
+       43.9666548
+      ],
+      [
+       28.6412963,
+       43.9667131
+      ],
+      [
+       28.641272,
+       43.9667642
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Entrance_East",
+   "properties": {
+    "id": "Entrance_East",
+    "name": "Entrance (south-east)",
+    "category": "entrance",
+    "center": [
+     28.6449969,
+     43.9622194
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6448883,
+       43.9621854
+      ],
+      [
+       28.645112,
+       43.9621995
+      ],
+      [
+       28.6451055,
+       43.9622533
+      ],
+      [
+       28.6448817,
+       43.9622392
+      ],
+      [
+       28.6448883,
+       43.9621854
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Tickets_Main",
+   "properties": {
+    "id": "Tickets_Main",
+    "name": "Tickets",
+    "category": "facility",
+    "center": [
+     28.6413194,
+     43.966467
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6412769,
+       43.966415
+      ],
+      [
+       28.6414026,
+       43.9664737
+      ],
+      [
+       28.6413619,
+       43.966519
+      ],
+      [
+       28.6412362,
+       43.9664603
+      ],
+      [
+       28.6412769,
+       43.966415
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "CheckIn_North",
+   "properties": {
+    "id": "CheckIn_North",
+    "name": "Check-in (north)",
+    "category": "facility",
+    "center": [
+     28.6413605,
+     43.9665739
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6414804,
+       43.9666142
+      ],
+      [
+       28.6413045,
+       43.9666604
+      ],
+      [
+       28.6412405,
+       43.9665336
+      ],
+      [
+       28.6414164,
+       43.9664874
+      ],
+      [
+       28.6414804,
+       43.9666142
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "CheckIn_East",
+   "properties": {
+    "id": "CheckIn_East",
+    "name": "Check-in (south-east)",
+    "category": "facility",
+    "center": [
+     28.6449541,
+     43.9626466
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.645074,
+       43.9626869
+      ],
+      [
+       28.6448981,
+       43.9627331
+      ],
+      [
+       28.6448341,
+       43.9626063
+      ],
+      [
+       28.64501,
+       43.9625601
+      ],
+      [
+       28.645074,
+       43.9626869
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Hospital",
+   "properties": {
+    "id": "Hospital",
+    "name": "Hospital",
+    "category": "facility",
+    "center": [
+     28.6406669,
+     43.9656297
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6403705,
+       43.965516
+      ],
+      [
+       28.6407927,
+       43.9654052
+      ],
+      [
+       28.6409634,
+       43.9657434
+      ],
+      [
+       28.6405412,
+       43.9658542
+      ],
+      [
+       28.6403705,
+       43.965516
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Doctors_Caravan",
+   "properties": {
+    "id": "Doctors_Caravan",
+    "name": "Doctors Caravan",
+    "category": "facility",
+    "center": [
+     28.6454047,
+     43.9632225
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6454359,
+       43.9631775
+      ],
+      [
+       28.6454359,
+       43.9632675
+      ],
+      [
+       28.6453735,
+       43.9632675
+      ],
+      [
+       28.6453735,
+       43.9631775
+      ],
+      [
+       28.6454359,
+       43.9631775
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Info_Point",
+   "properties": {
+    "id": "Info_Point",
+    "name": "Info",
+    "category": "facility",
+    "center": [
+     28.6416652,
+     43.9664036
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6417132,
+       43.9664197
+      ],
+      [
+       28.6416428,
+       43.9664382
+      ],
+      [
+       28.6416172,
+       43.9663874
+      ],
+      [
+       28.6416876,
+       43.966369
+      ],
+      [
+       28.6417132,
+       43.9664197
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TopUp_1",
+   "properties": {
+    "id": "TopUp_1",
+    "name": "Top-up",
+    "category": "facility",
+    "center": [
+     28.64179,
+     43.9663586
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6418358,
+       43.9663705
+      ],
+      [
+       28.6417655,
+       43.966389
+      ],
+      [
+       28.6417441,
+       43.9663467
+      ],
+      [
+       28.6418145,
+       43.9663282
+      ],
+      [
+       28.6418358,
+       43.9663705
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TopUp_2",
+   "properties": {
+    "id": "TopUp_2",
+    "name": "Top-up",
+    "category": "facility",
+    "center": [
+     28.645209,
+     43.9627773
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6452402,
+       43.9627503
+      ],
+      [
+       28.6452402,
+       43.9628042
+      ],
+      [
+       28.6451778,
+       43.9628042
+      ],
+      [
+       28.6451778,
+       43.9627503
+      ],
+      [
+       28.6452402,
+       43.9627503
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "ATM_1",
+   "properties": {
+    "id": "ATM_1",
+    "name": "ATM",
+    "category": "facility",
+    "center": [
+     28.6418898,
+     43.9663226
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6419207,
+       43.9663312
+      ],
+      [
+       28.6418738,
+       43.9663435
+      ],
+      [
+       28.6418589,
+       43.9663139
+      ],
+      [
+       28.6419058,
+       43.9663016
+      ],
+      [
+       28.6419207,
+       43.9663312
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "ATM_2",
+   "properties": {
+    "id": "ATM_2",
+    "name": "ATM",
+    "category": "facility",
+    "center": [
+     28.6452464,
+     43.9628852
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6452683,
+       43.9628672
+      ],
+      [
+       28.6452683,
+       43.9629032
+      ],
+      [
+       28.6452246,
+       43.9629032
+      ],
+      [
+       28.6452246,
+       43.9628672
+      ],
+      [
+       28.6452683,
+       43.9628672
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "MAI_Police",
+   "properties": {
+    "id": "MAI_Police",
+    "name": "MAI",
+    "category": "facility",
+    "center": [
+     28.6413283,
+     43.9662866
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.641259,
+       43.9662808
+      ],
+      [
+       28.6413762,
+       43.9662501
+      ],
+      [
+       28.6413976,
+       43.9662923
+      ],
+      [
+       28.6412803,
+       43.9663231
+      ],
+      [
+       28.641259,
+       43.9662808
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Deposit_Return",
+   "properties": {
+    "id": "Deposit_Return",
+    "name": "Deposit-return system",
+    "category": "facility",
+    "center": [
+     28.6425755,
+     43.9636266
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6425147,
+       43.9636166
+      ],
+      [
+       28.6426059,
+       43.9635873
+      ],
+      [
+       28.6426363,
+       43.9636366
+      ],
+      [
+       28.6425451,
+       43.9636659
+      ],
+      [
+       28.6425147,
+       43.9636166
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "SexShop_LoveBeach",
+   "properties": {
+    "id": "SexShop_LoveBeach",
+    "name": "Sex shop by Love Beach",
+    "category": "facility",
+    "center": [
+     28.6451117,
+     43.9633303
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6451553,
+       43.9632943
+      ],
+      [
+       28.6451553,
+       43.9633663
+      ],
+      [
+       28.645068,
+       43.9633663
+      ],
+      [
+       28.645068,
+       43.9632943
+      ],
+      [
+       28.6451553,
+       43.9632943
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Toilets_1",
+   "properties": {
+    "id": "Toilets_1",
+    "name": "Toilets 1",
+    "category": "facility",
+    "center": [
+     28.6408791,
+     43.9661876
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.640866,
+       43.9662532
+      ],
+      [
+       28.6408356,
+       43.9661292
+      ],
+      [
+       28.6408922,
+       43.966122
+      ],
+      [
+       28.6409225,
+       43.966246
+      ],
+      [
+       28.640866,
+       43.9662532
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Toilets_2",
+   "properties": {
+    "id": "Toilets_2",
+    "name": "Toilets 2",
+    "category": "facility",
+    "center": [
+     28.6429879,
+     43.9655037
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6430798,
+       43.9655016
+      ],
+      [
+       28.6429156,
+       43.9655447
+      ],
+      [
+       28.642896,
+       43.9655058
+      ],
+      [
+       28.6430601,
+       43.9654627
+      ],
+      [
+       28.6430798,
+       43.9655016
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Toilets_3",
+   "properties": {
+    "id": "Toilets_3",
+    "name": "Toilets 3",
+    "category": "facility",
+    "center": [
+     28.6451985,
+     43.9653424
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6452904,
+       43.9653403
+      ],
+      [
+       28.6451263,
+       43.9653834
+      ],
+      [
+       28.6451066,
+       43.9653445
+      ],
+      [
+       28.6452708,
+       43.9653014
+      ],
+      [
+       28.6452904,
+       43.9653403
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Toilets_4",
+   "properties": {
+    "id": "Toilets_4",
+    "name": "Toilets 4",
+    "category": "facility",
+    "center": [
+     28.6452464,
+     43.9648829
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6452751,
+       43.9648199
+      ],
+      [
+       28.6452751,
+       43.9649458
+      ],
+      [
+       28.6452177,
+       43.9649458
+      ],
+      [
+       28.6452177,
+       43.9648199
+      ],
+      [
+       28.6452751,
+       43.9648199
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Toilets_5",
+   "properties": {
+    "id": "Toilets_5",
+    "name": "Toilets 5",
+    "category": "facility",
+    "center": [
+     28.6424014,
+     43.9636411
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6423099,
+       43.9636478
+      ],
+      [
+       28.6424695,
+       43.9635966
+      ],
+      [
+       28.6424929,
+       43.9636344
+      ],
+      [
+       28.6423333,
+       43.9636856
+      ],
+      [
+       28.6423099,
+       43.9636478
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Toilets_6",
+   "properties": {
+    "id": "Toilets_6",
+    "name": "Toilets 6",
+    "category": "facility",
+    "center": [
+     28.6438863,
+     43.9633891
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6438576,
+       43.9634521
+      ],
+      [
+       28.6438576,
+       43.9633262
+      ],
+      [
+       28.643915,
+       43.9633262
+      ],
+      [
+       28.643915,
+       43.9634521
+      ],
+      [
+       28.6438576,
+       43.9634521
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Toilets_7",
+   "properties": {
+    "id": "Toilets_7",
+    "name": "Toilets 7",
+    "category": "facility",
+    "center": [
+     28.642077,
+     43.9652698
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6419851,
+       43.9652719
+      ],
+      [
+       28.6421492,
+       43.9652288
+      ],
+      [
+       28.6421689,
+       43.9652677
+      ],
+      [
+       28.6420047,
+       43.9653108
+      ],
+      [
+       28.6419851,
+       43.9652719
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Toilets_8",
+   "properties": {
+    "id": "Toilets_8",
+    "name": "Toilets 8",
+    "category": "facility",
+    "center": [
+     28.6453355,
+     43.9630019
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6453642,
+       43.9629389
+      ],
+      [
+       28.6453642,
+       43.9630648
+      ],
+      [
+       28.6453068,
+       43.9630648
+      ],
+      [
+       28.6453068,
+       43.9629389
+      ],
+      [
+       28.6453642,
+       43.9629389
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_1",
+   "properties": {
+    "id": "Bar_1",
+    "name": "Bar 1",
+    "category": "bar",
+    "center": [
+     28.6425811,
+     43.9661624
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6425148,
+       43.966145
+      ],
+      [
+       28.6426052,
+       43.9661146
+      ],
+      [
+       28.6426474,
+       43.9661798
+      ],
+      [
+       28.642557,
+       43.9662102
+      ],
+      [
+       28.6425148,
+       43.966145
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_2",
+   "properties": {
+    "id": "Bar_2",
+    "name": "Bar 2",
+    "category": "bar",
+    "center": [
+     28.6429673,
+     43.965948
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6429174,
+       43.965912
+      ],
+      [
+       28.6430172,
+       43.965912
+      ],
+      [
+       28.6430172,
+       43.965984
+      ],
+      [
+       28.6429174,
+       43.965984
+      ],
+      [
+       28.6429174,
+       43.965912
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_3",
+   "properties": {
+    "id": "Bar_3",
+    "name": "Bar 3",
+    "category": "bar",
+    "center": [
+     28.6431522,
+     43.9658187
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6431023,
+       43.9657827
+      ],
+      [
+       28.6432021,
+       43.9657827
+      ],
+      [
+       28.6432021,
+       43.9658547
+      ],
+      [
+       28.6431023,
+       43.9658547
+      ],
+      [
+       28.6431023,
+       43.9657827
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_4",
+   "properties": {
+    "id": "Bar_4",
+    "name": "Bar 4",
+    "category": "bar",
+    "center": [
+     28.6408685,
+     43.9648937
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6408186,
+       43.9648578
+      ],
+      [
+       28.6409184,
+       43.9648578
+      ],
+      [
+       28.6409184,
+       43.9649297
+      ],
+      [
+       28.6408186,
+       43.9649297
+      ],
+      [
+       28.6408186,
+       43.9648578
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_5",
+   "properties": {
+    "id": "Bar_5",
+    "name": "Bar 5",
+    "category": "bar",
+    "center": [
+     28.6408209,
+     43.9647562
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.640771,
+       43.9647202
+      ],
+      [
+       28.6408708,
+       43.9647202
+      ],
+      [
+       28.6408708,
+       43.9647922
+      ],
+      [
+       28.640771,
+       43.9647922
+      ],
+      [
+       28.640771,
+       43.9647202
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_6",
+   "properties": {
+    "id": "Bar_6",
+    "name": "Bar 6",
+    "category": "bar",
+    "center": [
+     28.6427134,
+     43.9649818
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6426635,
+       43.9649458
+      ],
+      [
+       28.6427633,
+       43.9649458
+      ],
+      [
+       28.6427633,
+       43.9650178
+      ],
+      [
+       28.6426635,
+       43.9650178
+      ],
+      [
+       28.6426635,
+       43.9649458
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_7",
+   "properties": {
+    "id": "Bar_7",
+    "name": "Bar 7",
+    "category": "bar",
+    "center": [
+     28.6430503,
+     43.9646939
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6430004,
+       43.9646579
+      ],
+      [
+       28.6431002,
+       43.9646579
+      ],
+      [
+       28.6431002,
+       43.9647299
+      ],
+      [
+       28.6430004,
+       43.9647299
+      ],
+      [
+       28.6430004,
+       43.9646579
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_8",
+   "properties": {
+    "id": "Bar_8",
+    "name": "Bar 8",
+    "category": "bar",
+    "center": [
+     28.6427804,
+     43.9641728
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6427305,
+       43.9641368
+      ],
+      [
+       28.6428303,
+       43.9641368
+      ],
+      [
+       28.6428303,
+       43.9642088
+      ],
+      [
+       28.6427305,
+       43.9642088
+      ],
+      [
+       28.6427305,
+       43.9641368
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_9",
+   "properties": {
+    "id": "Bar_9",
+    "name": "Bar 9",
+    "category": "bar",
+    "center": [
+     28.6427633,
+     43.9638211
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6427134,
+       43.9637851
+      ],
+      [
+       28.6428132,
+       43.9637851
+      ],
+      [
+       28.6428132,
+       43.9638571
+      ],
+      [
+       28.6427134,
+       43.9638571
+      ],
+      [
+       28.6427134,
+       43.9637851
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_10",
+   "properties": {
+    "id": "Bar_10",
+    "name": "Bar 10",
+    "category": "bar",
+    "center": [
+     28.644323,
+     43.9638391
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6442731,
+       43.9638031
+      ],
+      [
+       28.644373,
+       43.9638031
+      ],
+      [
+       28.644373,
+       43.963875
+      ],
+      [
+       28.6442731,
+       43.963875
+      ],
+      [
+       28.6442731,
+       43.9638031
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_11",
+   "properties": {
+    "id": "Bar_11",
+    "name": "Bar 11",
+    "category": "bar",
+    "center": [
+     28.6449969,
+     43.9644149
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.644947,
+       43.964379
+      ],
+      [
+       28.6450468,
+       43.964379
+      ],
+      [
+       28.6450468,
+       43.9644509
+      ],
+      [
+       28.644947,
+       43.9644509
+      ],
+      [
+       28.644947,
+       43.964379
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_12",
+   "properties": {
+    "id": "Bar_12",
+    "name": "Bar 12",
+    "category": "bar",
+    "center": [
+     28.645209,
+     43.9638481
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6451591,
+       43.9638121
+      ],
+      [
+       28.6452589,
+       43.9638121
+      ],
+      [
+       28.6452589,
+       43.963884
+      ],
+      [
+       28.6451591,
+       43.963884
+      ],
+      [
+       28.6451591,
+       43.9638121
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_13",
+   "properties": {
+    "id": "Bar_13",
+    "name": "Bar 13",
+    "category": "bar",
+    "center": [
+     28.6449594,
+     43.9636951
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6449095,
+       43.9636591
+      ],
+      [
+       28.6450093,
+       43.9636591
+      ],
+      [
+       28.6450093,
+       43.9637311
+      ],
+      [
+       28.6449095,
+       43.9637311
+      ],
+      [
+       28.6449095,
+       43.9636591
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_14",
+   "properties": {
+    "id": "Bar_14",
+    "name": "Bar 14",
+    "category": "bar",
+    "center": [
+     28.6453932,
+     43.9649404
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6453433,
+       43.9649044
+      ],
+      [
+       28.6454431,
+       43.9649044
+      ],
+      [
+       28.6454431,
+       43.9649764
+      ],
+      [
+       28.6453433,
+       43.9649764
+      ],
+      [
+       28.6453433,
+       43.9649044
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_15",
+   "properties": {
+    "id": "Bar_15",
+    "name": "Bar 15",
+    "category": "bar",
+    "center": [
+     28.6458444,
+     43.9643695
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6457945,
+       43.9643335
+      ],
+      [
+       28.6458943,
+       43.9643335
+      ],
+      [
+       28.6458943,
+       43.9644055
+      ],
+      [
+       28.6457945,
+       43.9644055
+      ],
+      [
+       28.6457945,
+       43.9643335
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_16",
+   "properties": {
+    "id": "Bar_16",
+    "name": "Bar 16",
+    "category": "bar",
+    "center": [
+     28.6425636,
+     43.9634251
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6425137,
+       43.9633891
+      ],
+      [
+       28.6426135,
+       43.9633891
+      ],
+      [
+       28.6426135,
+       43.9634611
+      ],
+      [
+       28.6425137,
+       43.9634611
+      ],
+      [
+       28.6425137,
+       43.9633891
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_17",
+   "properties": {
+    "id": "Bar_17",
+    "name": "Bar 17",
+    "category": "bar",
+    "center": [
+     28.6436368,
+     43.9631462
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6435868,
+       43.9631102
+      ],
+      [
+       28.6436867,
+       43.9631102
+      ],
+      [
+       28.6436867,
+       43.9631822
+      ],
+      [
+       28.6435868,
+       43.9631822
+      ],
+      [
+       28.6435868,
+       43.9631102
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Bar_18",
+   "properties": {
+    "id": "Bar_18",
+    "name": "Bar 18",
+    "category": "bar",
+    "center": [
+     28.644373,
+     43.9645802
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6443107,
+       43.9645561
+      ],
+      [
+       28.6444063,
+       43.9645353
+      ],
+      [
+       28.6444352,
+       43.9646042
+      ],
+      [
+       28.6443397,
+       43.964625
+      ],
+      [
+       28.6443107,
+       43.9645561
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Cafe_1",
+   "properties": {
+    "id": "Cafe_1",
+    "name": "3 To Go",
+    "category": "cafe",
+    "center": [
+     28.6412035,
+     43.9647209
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6412112,
+       43.9647588
+      ],
+      [
+       28.6411504,
+       43.9647201
+      ],
+      [
+       28.6411958,
+       43.964683
+      ],
+      [
+       28.6412566,
+       43.9647217
+      ],
+      [
+       28.6412112,
+       43.9647588
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Cafe_2",
+   "properties": {
+    "id": "Cafe_2",
+    "name": "Pick Up Coffee",
+    "category": "cafe",
+    "center": [
+     28.6411661,
+     43.9644149
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6411133,
+       43.9644192
+      ],
+      [
+       28.641169,
+       43.9643767
+      ],
+      [
+       28.6412189,
+       43.9644107
+      ],
+      [
+       28.6411632,
+       43.9644532
+      ],
+      [
+       28.6411133,
+       43.9644192
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Cafe_3",
+   "properties": {
+    "id": "Cafe_3",
+    "name": "Tanz",
+    "category": "cafe",
+    "center": [
+     28.6415093,
+     43.9647571
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6415601,
+       43.9647683
+      ],
+      [
+       28.6414856,
+       43.9647913
+      ],
+      [
+       28.6414586,
+       43.9647458
+      ],
+      [
+       28.6415331,
+       43.9647228
+      ],
+      [
+       28.6415601,
+       43.9647683
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Cafe_4",
+   "properties": {
+    "id": "Cafe_4",
+    "name": "KAF",
+    "category": "cafe",
+    "center": [
+     28.641486,
+     43.964374
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.641467,
+       43.9643382
+      ],
+      [
+       28.6415381,
+       43.9643664
+      ],
+      [
+       28.641505,
+       43.9644098
+      ],
+      [
+       28.6414339,
+       43.9643816
+      ],
+      [
+       28.641467,
+       43.9643382
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Cafe_5",
+   "properties": {
+    "id": "Cafe_5",
+    "name": "Dahna Dines Store",
+    "category": "cafe",
+    "center": [
+     28.6429627,
+     43.963563
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.642998,
+       43.9635916
+      ],
+      [
+       28.6429177,
+       43.9635833
+      ],
+      [
+       28.6429274,
+       43.9635344
+      ],
+      [
+       28.6430077,
+       43.9635426
+      ],
+      [
+       28.642998,
+       43.9635916
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Cafe_6",
+   "properties": {
+    "id": "Cafe_6",
+    "name": "Book Zone + Coffee",
+    "category": "cafe",
+    "center": [
+     28.6431501,
+     43.9635691
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6432013,
+       43.9635792
+      ],
+      [
+       28.6431278,
+       43.9636039
+      ],
+      [
+       28.6430989,
+       43.963559
+      ],
+      [
+       28.6431724,
+       43.9635343
+      ],
+      [
+       28.6432013,
+       43.9635792
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Cafe_7",
+   "properties": {
+    "id": "Cafe_7",
+    "name": "Domenii Ostrov",
+    "category": "cafe",
+    "center": [
+     28.6433498,
+     43.9635151
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6434016,
+       43.9635068
+      ],
+      [
+       28.6433526,
+       43.9635534
+      ],
+      [
+       28.6432979,
+       43.9635235
+      ],
+      [
+       28.6433469,
+       43.9634769
+      ],
+      [
+       28.6434016,
+       43.9635068
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Cafe_8",
+   "properties": {
+    "id": "Cafe_8",
+    "name": "Altos Bar",
+    "category": "cafe",
+    "center": [
+     28.642339,
+     43.9635691
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.642328,
+       43.9636066
+      ],
+      [
+       28.6422896,
+       43.9635551
+      ],
+      [
+       28.64235,
+       43.9635316
+      ],
+      [
+       28.6423885,
+       43.9635831
+      ],
+      [
+       28.642328,
+       43.9636066
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_1",
+   "properties": {
+    "id": "Food_1",
+    "name": "American Ice Cream",
+    "category": "food",
+    "center": [
+     28.6435746,
+     43.9648156
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6435196,
+       43.9647985
+      ],
+      [
+       28.6436099,
+       43.9647807
+      ],
+      [
+       28.6436296,
+       43.9648328
+      ],
+      [
+       28.6435393,
+       43.9648506
+      ],
+      [
+       28.6435196,
+       43.9647985
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_2",
+   "properties": {
+    "id": "Food_2",
+    "name": "Eat Here Donuts",
+    "category": "food",
+    "center": [
+     28.6436617,
+     43.9647994
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6436067,
+       43.9647823
+      ],
+      [
+       28.643697,
+       43.9647645
+      ],
+      [
+       28.6437167,
+       43.9648166
+      ],
+      [
+       28.6436264,
+       43.9648344
+      ],
+      [
+       28.6436067,
+       43.9647823
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_3",
+   "properties": {
+    "id": "Food_3",
+    "name": "Famous Waffles",
+    "category": "food",
+    "center": [
+     28.6437615,
+     43.9647798
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6437065,
+       43.9647627
+      ],
+      [
+       28.6437968,
+       43.9647449
+      ],
+      [
+       28.6438165,
+       43.964797
+      ],
+      [
+       28.6437262,
+       43.9648148
+      ],
+      [
+       28.6437065,
+       43.9647627
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_4",
+   "properties": {
+    "id": "Food_4",
+    "name": "Pizza Vibe",
+    "category": "food",
+    "center": [
+     28.6438614,
+     43.9647601
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6438064,
+       43.964743
+      ],
+      [
+       28.6438966,
+       43.9647252
+      ],
+      [
+       28.6439164,
+       43.9647773
+      ],
+      [
+       28.6438261,
+       43.964795
+      ],
+      [
+       28.6438064,
+       43.964743
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_5",
+   "properties": {
+    "id": "Food_5",
+    "name": "Nikos Greek Taverna",
+    "category": "food",
+    "center": [
+     28.6439612,
+     43.9647405
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6439062,
+       43.9647233
+      ],
+      [
+       28.6439965,
+       43.9647056
+      ],
+      [
+       28.6440162,
+       43.9647577
+      ],
+      [
+       28.6439259,
+       43.9647754
+      ],
+      [
+       28.6439062,
+       43.9647233
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_6",
+   "properties": {
+    "id": "Food_6",
+    "name": "Burger Factory",
+    "category": "food",
+    "center": [
+     28.644061,
+     43.9647209
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.644006,
+       43.9647037
+      ],
+      [
+       28.6440963,
+       43.964686
+      ],
+      [
+       28.644116,
+       43.9647381
+      ],
+      [
+       28.6440257,
+       43.9647558
+      ],
+      [
+       28.644006,
+       43.9647037
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_7",
+   "properties": {
+    "id": "Food_7",
+    "name": "August Rumeni",
+    "category": "food",
+    "center": [
+     28.6441608,
+     43.9647013
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6441058,
+       43.9646841
+      ],
+      [
+       28.6441961,
+       43.9646663
+      ],
+      [
+       28.6442158,
+       43.9647184
+      ],
+      [
+       28.6441255,
+       43.9647362
+      ],
+      [
+       28.6441058,
+       43.9646841
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_8",
+   "properties": {
+    "id": "Food_8",
+    "name": "Splendid Chicken",
+    "category": "food",
+    "center": [
+     28.6442607,
+     43.9646817
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6442057,
+       43.9646645
+      ],
+      [
+       28.6442959,
+       43.9646467
+      ],
+      [
+       28.6443157,
+       43.9646988
+      ],
+      [
+       28.6442254,
+       43.9647166
+      ],
+      [
+       28.6442057,
+       43.9646645
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_9",
+   "properties": {
+    "id": "Food_9",
+    "name": "Cartofisserie",
+    "category": "food",
+    "center": [
+     28.6443605,
+     43.9646619
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6443055,
+       43.9646448
+      ],
+      [
+       28.6443958,
+       43.964627
+      ],
+      [
+       28.6444155,
+       43.9646791
+      ],
+      [
+       28.6443252,
+       43.9646969
+      ],
+      [
+       28.6443055,
+       43.9646448
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_10",
+   "properties": {
+    "id": "Food_10",
+    "name": "La Mici",
+    "category": "food",
+    "center": [
+     28.6444603,
+     43.9646423
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6444053,
+       43.9646252
+      ],
+      [
+       28.6444956,
+       43.9646074
+      ],
+      [
+       28.6445153,
+       43.9646595
+      ],
+      [
+       28.644425,
+       43.9646773
+      ],
+      [
+       28.6444053,
+       43.9646252
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_11",
+   "properties": {
+    "id": "Food_11",
+    "name": "Treevi & Bao House",
+    "category": "food",
+    "center": [
+     28.6445601,
+     43.9646227
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6445051,
+       43.9646056
+      ],
+      [
+       28.6445954,
+       43.9645878
+      ],
+      [
+       28.6446151,
+       43.9646399
+      ],
+      [
+       28.6445248,
+       43.9646576
+      ],
+      [
+       28.6445051,
+       43.9646056
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_12",
+   "properties": {
+    "id": "Food_12",
+    "name": "Sea You Noodles",
+    "category": "food",
+    "center": [
+     28.6438489,
+     43.9646947
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6439045,
+       43.9647108
+      ],
+      [
+       28.643815,
+       43.9647303
+      ],
+      [
+       28.6437932,
+       43.9646787
+      ],
+      [
+       28.6438828,
+       43.9646591
+      ],
+      [
+       28.6439045,
+       43.9647108
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_13",
+   "properties": {
+    "id": "Food_13",
+    "name": "Dominos",
+    "category": "food",
+    "center": [
+     28.6439237,
+     43.9646783
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6439794,
+       43.9646944
+      ],
+      [
+       28.6438898,
+       43.9647139
+      ],
+      [
+       28.6438681,
+       43.9646623
+      ],
+      [
+       28.6439577,
+       43.9646427
+      ],
+      [
+       28.6439794,
+       43.9646944
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_14",
+   "properties": {
+    "id": "Food_14",
+    "name": "Trenta Pizza",
+    "category": "food",
+    "center": [
+     28.6439986,
+     43.9646619
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6440543,
+       43.964678
+      ],
+      [
+       28.6439647,
+       43.9646976
+      ],
+      [
+       28.643943,
+       43.9646459
+      ],
+      [
+       28.6440325,
+       43.9646263
+      ],
+      [
+       28.6440543,
+       43.964678
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_15",
+   "properties": {
+    "id": "Food_15",
+    "name": "Shaorineria Baneasa",
+    "category": "food",
+    "center": [
+     28.6440735,
+     43.9646457
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6441291,
+       43.9646617
+      ],
+      [
+       28.6440396,
+       43.9646813
+      ],
+      [
+       28.6440178,
+       43.9646296
+      ],
+      [
+       28.6441074,
+       43.96461
+      ],
+      [
+       28.6441291,
+       43.9646617
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_16",
+   "properties": {
+    "id": "Food_16",
+    "name": "Pizza Mafia",
+    "category": "food",
+    "center": [
+     28.6441484,
+     43.9646293
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.644204,
+       43.9646453
+      ],
+      [
+       28.6441144,
+       43.9646649
+      ],
+      [
+       28.6440927,
+       43.9646132
+      ],
+      [
+       28.6441823,
+       43.9645937
+      ],
+      [
+       28.644204,
+       43.9646453
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_17",
+   "properties": {
+    "id": "Food_17",
+    "name": "Burgerin",
+    "category": "food",
+    "center": [
+     28.6442232,
+     43.9646129
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6442789,
+       43.964629
+      ],
+      [
+       28.6441893,
+       43.9646485
+      ],
+      [
+       28.6441676,
+       43.9645969
+      ],
+      [
+       28.6442571,
+       43.9645773
+      ],
+      [
+       28.6442789,
+       43.964629
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_18",
+   "properties": {
+    "id": "Food_18",
+    "name": "Gado",
+    "category": "food",
+    "center": [
+     28.6442971,
+     43.9645968
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6443527,
+       43.9646128
+      ],
+      [
+       28.6442632,
+       43.9646324
+      ],
+      [
+       28.6442415,
+       43.9645808
+      ],
+      [
+       28.644331,
+       43.9645612
+      ],
+      [
+       28.6443527,
+       43.9646128
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_19",
+   "properties": {
+    "id": "Food_19",
+    "name": "KFC",
+    "category": "food",
+    "center": [
+     28.6444488,
+     43.9645636
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6445045,
+       43.9645796
+      ],
+      [
+       28.6444149,
+       43.9645992
+      ],
+      [
+       28.6443932,
+       43.9645476
+      ],
+      [
+       28.6444828,
+       43.964528
+      ],
+      [
+       28.6445045,
+       43.9645796
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_20",
+   "properties": {
+    "id": "Food_20",
+    "name": "Taco Bell",
+    "category": "food",
+    "center": [
+     28.6445227,
+     43.9645475
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6445783,
+       43.9645635
+      ],
+      [
+       28.6444888,
+       43.9645831
+      ],
+      [
+       28.6444671,
+       43.9645314
+      ],
+      [
+       28.6445566,
+       43.9645119
+      ],
+      [
+       28.6445783,
+       43.9645635
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_21",
+   "properties": {
+    "id": "Food_21",
+    "name": "Carnicitra",
+    "category": "food",
+    "center": [
+     28.6445976,
+     43.9645311
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6446532,
+       43.9645472
+      ],
+      [
+       28.6445636,
+       43.9645667
+      ],
+      [
+       28.6445419,
+       43.9645151
+      ],
+      [
+       28.6446315,
+       43.9644955
+      ],
+      [
+       28.6446532,
+       43.9645472
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_22",
+   "properties": {
+    "id": "Food_22",
+    "name": "Macaroni",
+    "category": "food",
+    "center": [
+     28.6439275,
+     43.9649827
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6439825,
+       43.9649999
+      ],
+      [
+       28.6438922,
+       43.9650177
+      ],
+      [
+       28.6438725,
+       43.9649656
+      ],
+      [
+       28.6439628,
+       43.9649478
+      ],
+      [
+       28.6439825,
+       43.9649999
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_23",
+   "properties": {
+    "id": "Food_23",
+    "name": "Reina",
+    "category": "food",
+    "center": [
+     28.6440098,
+     43.9649665
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6440648,
+       43.9649837
+      ],
+      [
+       28.6439746,
+       43.9650015
+      ],
+      [
+       28.6439549,
+       43.9649494
+      ],
+      [
+       28.6440451,
+       43.9649316
+      ],
+      [
+       28.6440648,
+       43.9649837
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_24",
+   "properties": {
+    "id": "Food_24",
+    "name": "Bulevard Doner",
+    "category": "food",
+    "center": [
+     28.6440922,
+     43.9649503
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6441472,
+       43.9649675
+      ],
+      [
+       28.6440569,
+       43.9649853
+      ],
+      [
+       28.6440372,
+       43.9649332
+      ],
+      [
+       28.6441275,
+       43.9649154
+      ],
+      [
+       28.6441472,
+       43.9649675
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_25",
+   "properties": {
+    "id": "Food_25",
+    "name": "Texas BBQ",
+    "category": "food",
+    "center": [
+     28.6441746,
+     43.9649341
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6442296,
+       43.9649513
+      ],
+      [
+       28.6441393,
+       43.9649691
+      ],
+      [
+       28.6441196,
+       43.964917
+      ],
+      [
+       28.6442098,
+       43.9648992
+      ],
+      [
+       28.6442296,
+       43.9649513
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_26",
+   "properties": {
+    "id": "Food_26",
+    "name": "Meat Inc",
+    "category": "food",
+    "center": [
+     28.6442569,
+     43.964918
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6443119,
+       43.9649351
+      ],
+      [
+       28.6442216,
+       43.9649529
+      ],
+      [
+       28.6442019,
+       43.9649008
+      ],
+      [
+       28.6442922,
+       43.964883
+      ],
+      [
+       28.6443119,
+       43.9649351
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_27",
+   "properties": {
+    "id": "Food_27",
+    "name": "Panadrino",
+    "category": "food",
+    "center": [
+     28.6443393,
+     43.9649018
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6443943,
+       43.9649189
+      ],
+      [
+       28.644304,
+       43.9649367
+      ],
+      [
+       28.6442843,
+       43.9648846
+      ],
+      [
+       28.6443746,
+       43.9648668
+      ],
+      [
+       28.6443943,
+       43.9649189
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_28",
+   "properties": {
+    "id": "Food_28",
+    "name": "Vafe Obraznice",
+    "category": "food",
+    "center": [
+     28.6444216,
+     43.9648856
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6444766,
+       43.9649027
+      ],
+      [
+       28.6443863,
+       43.9649205
+      ],
+      [
+       28.6443666,
+       43.9648684
+      ],
+      [
+       28.6444569,
+       43.9648506
+      ],
+      [
+       28.6444766,
+       43.9649027
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_29",
+   "properties": {
+    "id": "Food_29",
+    "name": "Pure Vibe",
+    "category": "food",
+    "center": [
+     28.644504,
+     43.9648694
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.644559,
+       43.9648865
+      ],
+      [
+       28.6444687,
+       43.9649043
+      ],
+      [
+       28.644449,
+       43.9648522
+      ],
+      [
+       28.6445393,
+       43.9648344
+      ],
+      [
+       28.644559,
+       43.9648865
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_30",
+   "properties": {
+    "id": "Food_30",
+    "name": "Pokka Churros",
+    "category": "food",
+    "center": [
+     28.6445863,
+     43.9648532
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6446413,
+       43.9648703
+      ],
+      [
+       28.644551,
+       43.9648881
+      ],
+      [
+       28.6445313,
+       43.964836
+      ],
+      [
+       28.6446216,
+       43.9648182
+      ],
+      [
+       28.6446413,
+       43.9648703
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_31",
+   "properties": {
+    "id": "Food_31",
+    "name": "Buzz Over",
+    "category": "food",
+    "center": [
+     28.6446687,
+     43.964837
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6447237,
+       43.9648541
+      ],
+      [
+       28.6446334,
+       43.9648719
+      ],
+      [
+       28.6446137,
+       43.9648198
+      ],
+      [
+       28.644704,
+       43.964802
+      ],
+      [
+       28.6447237,
+       43.9648541
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_32",
+   "properties": {
+    "id": "Food_32",
+    "name": "Ruby",
+    "category": "food",
+    "center": [
+     28.644061,
+     43.964513
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6441161,
+       43.9645301
+      ],
+      [
+       28.6440258,
+       43.964548
+      ],
+      [
+       28.644006,
+       43.9644959
+      ],
+      [
+       28.6440962,
+       43.964478
+      ],
+      [
+       28.6441161,
+       43.9645301
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_33",
+   "properties": {
+    "id": "Food_33",
+    "name": "Kranz",
+    "category": "food",
+    "center": [
+     28.6441608,
+     43.9644932
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6442159,
+       43.9645103
+      ],
+      [
+       28.6441256,
+       43.9645282
+      ],
+      [
+       28.6441058,
+       43.9644762
+      ],
+      [
+       28.644196,
+       43.9644583
+      ],
+      [
+       28.6442159,
+       43.9645103
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_34",
+   "properties": {
+    "id": "Food_34",
+    "name": "Dooz",
+    "category": "food",
+    "center": [
+     28.6442607,
+     43.9644734
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6443157,
+       43.9644905
+      ],
+      [
+       28.6442255,
+       43.9645084
+      ],
+      [
+       28.6442056,
+       43.9644564
+      ],
+      [
+       28.6442958,
+       43.9644385
+      ],
+      [
+       28.6443157,
+       43.9644905
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_35",
+   "properties": {
+    "id": "Food_35",
+    "name": "Vitium Burgers",
+    "category": "food",
+    "center": [
+     28.6443605,
+     43.9644536
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6444155,
+       43.9644707
+      ],
+      [
+       28.6443253,
+       43.9644886
+      ],
+      [
+       28.6443054,
+       43.9644366
+      ],
+      [
+       28.6443957,
+       43.9644187
+      ],
+      [
+       28.6444155,
+       43.9644707
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_36",
+   "properties": {
+    "id": "Food_36",
+    "name": "Boutique Sweet",
+    "category": "food",
+    "center": [
+     28.6444603,
+     43.9644338
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6445154,
+       43.9644509
+      ],
+      [
+       28.6444251,
+       43.9644688
+      ],
+      [
+       28.6444053,
+       43.9644168
+      ],
+      [
+       28.6444955,
+       43.9643989
+      ],
+      [
+       28.6445154,
+       43.9644509
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_37",
+   "properties": {
+    "id": "Food_37",
+    "name": "Japanos",
+    "category": "food",
+    "center": [
+     28.6449566,
+     43.9647122
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6450156,
+       43.9647198
+      ],
+      [
+       28.6449334,
+       43.9647521
+      ],
+      [
+       28.6448976,
+       43.9647047
+      ],
+      [
+       28.6449797,
+       43.9646724
+      ],
+      [
+       28.6450156,
+       43.9647198
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_38",
+   "properties": {
+    "id": "Food_38",
+    "name": "Le Jambon",
+    "category": "food",
+    "center": [
+     28.6450009,
+     43.9646229
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6450607,
+       43.964625
+      ],
+      [
+       28.6449849,
+       43.9646646
+      ],
+      [
+       28.644941,
+       43.9646208
+      ],
+      [
+       28.6450168,
+       43.9645812
+      ],
+      [
+       28.6450607,
+       43.964625
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_39",
+   "properties": {
+    "id": "Food_39",
+    "name": "La Balci",
+    "category": "food",
+    "center": [
+     28.645045,
+     43.9645336
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6451046,
+       43.964529
+      ],
+      [
+       28.6450382,
+       43.9645766
+      ],
+      [
+       28.6449855,
+       43.9645382
+      ],
+      [
+       28.6450519,
+       43.9644907
+      ],
+      [
+       28.6451046,
+       43.964529
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_40",
+   "properties": {
+    "id": "Food_40",
+    "name": "Galactic Popcorn",
+    "category": "food",
+    "center": [
+     28.6450913,
+     43.9644449
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6451488,
+       43.9644326
+      ],
+      [
+       28.6450953,
+       43.964488
+      ],
+      [
+       28.6450339,
+       43.9644572
+      ],
+      [
+       28.6450873,
+       43.9644018
+      ],
+      [
+       28.6451488,
+       43.9644326
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_41",
+   "properties": {
+    "id": "Food_41",
+    "name": "Lotto",
+    "category": "food",
+    "center": [
+     28.6451385,
+     43.9643564
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6451914,
+       43.9643361
+      ],
+      [
+       28.6451543,
+       43.9643981
+      ],
+      [
+       28.6450856,
+       43.9643766
+      ],
+      [
+       28.6451227,
+       43.9643147
+      ],
+      [
+       28.6451914,
+       43.9643361
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_42",
+   "properties": {
+    "id": "Food_42",
+    "name": "Gold Baklava",
+    "category": "food",
+    "center": [
+     28.6451843,
+     43.9642676
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6452305,
+       43.9642401
+      ],
+      [
+       28.6452114,
+       43.9643062
+      ],
+      [
+       28.6451381,
+       43.9642952
+      ],
+      [
+       28.6451572,
+       43.9642291
+      ],
+      [
+       28.6452305,
+       43.9642401
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_43",
+   "properties": {
+    "id": "Food_43",
+    "name": "Sombrero",
+    "category": "food",
+    "center": [
+     28.6451897,
+     43.9641729
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6452272,
+       43.9641392
+      ],
+      [
+       28.645227,
+       43.9642067
+      ],
+      [
+       28.6451521,
+       43.9642066
+      ],
+      [
+       28.6451523,
+       43.9641391
+      ],
+      [
+       28.6452272,
+       43.9641392
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_44",
+   "properties": {
+    "id": "Food_44",
+    "name": "Ikaria",
+    "category": "food",
+    "center": [
+     28.6451951,
+     43.9640781
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6452226,
+       43.9640397
+      ],
+      [
+       28.6452411,
+       43.9641059
+      ],
+      [
+       28.6451677,
+       43.9641165
+      ],
+      [
+       28.6451492,
+       43.9640504
+      ],
+      [
+       28.6452226,
+       43.9640397
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_45",
+   "properties": {
+    "id": "Food_45",
+    "name": "Transalpina",
+    "category": "food",
+    "center": [
+     28.645159,
+     43.9639887
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6451756,
+       43.9639472
+      ],
+      [
+       28.6452115,
+       43.9640095
+      ],
+      [
+       28.6451424,
+       43.9640302
+      ],
+      [
+       28.6451064,
+       43.9639679
+      ],
+      [
+       28.6451756,
+       43.9639472
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Food_46",
+   "properties": {
+    "id": "Food_46",
+    "name": "Krust",
+    "category": "food",
+    "center": [
+     28.6451092,
+     43.963901
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6451143,
+       43.9638579
+      ],
+      [
+       28.6451663,
+       43.963914
+      ],
+      [
+       28.6451041,
+       43.963944
+      ],
+      [
+       28.645052,
+       43.9638879
+      ],
+      [
+       28.6451143,
+       43.9638579
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_1",
+   "properties": {
+    "id": "Fashion_1",
+    "name": "Porc",
+    "category": "fashion",
+    "center": [
+     28.6423829,
+     43.9657488
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6424435,
+       43.965768
+      ],
+      [
+       28.6423579,
+       43.9657929
+      ],
+      [
+       28.6423224,
+       43.9657295
+      ],
+      [
+       28.642408,
+       43.9657046
+      ],
+      [
+       28.6424435,
+       43.965768
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_2",
+   "properties": {
+    "id": "Fashion_2",
+    "name": "Bogas",
+    "category": "fashion",
+    "center": [
+     28.6424563,
+     43.9657089
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6425169,
+       43.9657281
+      ],
+      [
+       28.6424313,
+       43.9657531
+      ],
+      [
+       28.6423957,
+       43.9656897
+      ],
+      [
+       28.6424814,
+       43.9656647
+      ],
+      [
+       28.6425169,
+       43.9657281
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_3",
+   "properties": {
+    "id": "Fashion_3",
+    "name": "Neovista",
+    "category": "fashion",
+    "center": [
+     28.6425511,
+     43.9656837
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6426117,
+       43.9657029
+      ],
+      [
+       28.6425261,
+       43.9657279
+      ],
+      [
+       28.6424906,
+       43.9656645
+      ],
+      [
+       28.6425762,
+       43.9656395
+      ],
+      [
+       28.6426117,
+       43.9657029
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_4",
+   "properties": {
+    "id": "Fashion_4",
+    "name": "Made by Society",
+    "category": "fashion",
+    "center": [
+     28.642646,
+     43.9656585
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6427066,
+       43.9656777
+      ],
+      [
+       28.6426209,
+       43.9657027
+      ],
+      [
+       28.6425854,
+       43.9656393
+      ],
+      [
+       28.642671,
+       43.9656143
+      ],
+      [
+       28.6427066,
+       43.9656777
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_5",
+   "properties": {
+    "id": "Fashion_5",
+    "name": "Noriel",
+    "category": "fashion",
+    "center": [
+     28.6427408,
+     43.9656333
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6428014,
+       43.9656525
+      ],
+      [
+       28.6427158,
+       43.9656775
+      ],
+      [
+       28.6426802,
+       43.9656141
+      ],
+      [
+       28.6427659,
+       43.9655891
+      ],
+      [
+       28.6428014,
+       43.9656525
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_6",
+   "properties": {
+    "id": "Fashion_6",
+    "name": "Young Rich White",
+    "category": "fashion",
+    "center": [
+     28.6432416,
+     43.9658351
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6433021,
+       43.9658544
+      ],
+      [
+       28.6432165,
+       43.9658793
+      ],
+      [
+       28.643181,
+       43.9658159
+      ],
+      [
+       28.6432666,
+       43.965791
+      ],
+      [
+       28.6433021,
+       43.9658544
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_7",
+   "properties": {
+    "id": "Fashion_7",
+    "name": "Ice Concept",
+    "category": "fashion",
+    "center": [
+     28.6433186,
+     43.9658142
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6433791,
+       43.9658334
+      ],
+      [
+       28.6432935,
+       43.9658584
+      ],
+      [
+       28.643258,
+       43.965795
+      ],
+      [
+       28.6433436,
+       43.96577
+      ],
+      [
+       28.6433791,
+       43.9658334
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_8",
+   "properties": {
+    "id": "Fashion_8",
+    "name": "Eau Dubai",
+    "category": "fashion",
+    "center": [
+     28.6434059,
+     43.9657932
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6434665,
+       43.9658124
+      ],
+      [
+       28.6433809,
+       43.9658374
+      ],
+      [
+       28.6433453,
+       43.965774
+      ],
+      [
+       28.6434309,
+       43.965749
+      ],
+      [
+       28.6434665,
+       43.9658124
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_9",
+   "properties": {
+    "id": "Fashion_9",
+    "name": "Flash Art",
+    "category": "fashion",
+    "center": [
+     28.6434933,
+     43.9657722
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6435538,
+       43.9657914
+      ],
+      [
+       28.6434682,
+       43.9658163
+      ],
+      [
+       28.6434327,
+       43.9657529
+      ],
+      [
+       28.6435183,
+       43.965728
+      ],
+      [
+       28.6435538,
+       43.9657914
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_10",
+   "properties": {
+    "id": "Fashion_10",
+    "name": "Secret Fashion Society",
+    "category": "fashion",
+    "center": [
+     28.6435806,
+     43.9657512
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6436412,
+       43.9657704
+      ],
+      [
+       28.6435556,
+       43.9657954
+      ],
+      [
+       28.64352,
+       43.965732
+      ],
+      [
+       28.6436056,
+       43.965707
+      ],
+      [
+       28.6436412,
+       43.9657704
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_11",
+   "properties": {
+    "id": "Fashion_11",
+    "name": "Nibiru Merch Store",
+    "category": "fashion",
+    "center": [
+     28.6436679,
+     43.9657302
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6437285,
+       43.9657495
+      ],
+      [
+       28.6436429,
+       43.9657744
+      ],
+      [
+       28.6436074,
+       43.965711
+      ],
+      [
+       28.643693,
+       43.9656861
+      ],
+      [
+       28.6437285,
+       43.9657495
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_12",
+   "properties": {
+    "id": "Fashion_12",
+    "name": "Moosh",
+    "category": "fashion",
+    "center": [
+     28.6439831,
+     43.9656363
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6440446,
+       43.965654
+      ],
+      [
+       28.6439603,
+       43.9656811
+      ],
+      [
+       28.6439217,
+       43.9656186
+      ],
+      [
+       28.644006,
+       43.9655915
+      ],
+      [
+       28.6440446,
+       43.965654
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_13",
+   "properties": {
+    "id": "Fashion_13",
+    "name": "Labes",
+    "category": "fashion",
+    "center": [
+     28.6440408,
+     43.9656085
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6441023,
+       43.9656262
+      ],
+      [
+       28.6440179,
+       43.9656533
+      ],
+      [
+       28.6439793,
+       43.9655908
+      ],
+      [
+       28.6440637,
+       43.9655637
+      ],
+      [
+       28.6441023,
+       43.9656262
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_14",
+   "properties": {
+    "id": "Fashion_14",
+    "name": "FDA",
+    "category": "fashion",
+    "center": [
+     28.6441067,
+     43.9655881
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6441681,
+       43.9656058
+      ],
+      [
+       28.6440838,
+       43.9656328
+      ],
+      [
+       28.6440452,
+       43.9655704
+      ],
+      [
+       28.6441296,
+       43.9655433
+      ],
+      [
+       28.6441681,
+       43.9656058
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_15",
+   "properties": {
+    "id": "Fashion_15",
+    "name": "Party Shop",
+    "category": "fashion",
+    "center": [
+     28.6441726,
+     43.9655675
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.644234,
+       43.9655852
+      ],
+      [
+       28.6441497,
+       43.9656123
+      ],
+      [
+       28.6441111,
+       43.9655498
+      ],
+      [
+       28.6441955,
+       43.9655228
+      ],
+      [
+       28.644234,
+       43.9655852
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_16",
+   "properties": {
+    "id": "Fashion_16",
+    "name": "Urban Brands",
+    "category": "fashion",
+    "center": [
+     28.6442389,
+     43.9655478
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6443004,
+       43.9655655
+      ],
+      [
+       28.6442161,
+       43.9655926
+      ],
+      [
+       28.6441775,
+       43.9655301
+      ],
+      [
+       28.6442618,
+       43.9655031
+      ],
+      [
+       28.6443004,
+       43.9655655
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_17",
+   "properties": {
+    "id": "Fashion_17",
+    "name": "Mams Shop",
+    "category": "fashion",
+    "center": [
+     28.6443166,
+     43.9655459
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.644378,
+       43.9655635
+      ],
+      [
+       28.6442937,
+       43.9655906
+      ],
+      [
+       28.6442551,
+       43.9655282
+      ],
+      [
+       28.6443395,
+       43.9655011
+      ],
+      [
+       28.644378,
+       43.9655635
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_18",
+   "properties": {
+    "id": "Fashion_18",
+    "name": "Waves",
+    "category": "fashion",
+    "center": [
+     28.6443943,
+     43.9655439
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6444558,
+       43.9655616
+      ],
+      [
+       28.6443714,
+       43.9655887
+      ],
+      [
+       28.6443328,
+       43.9655262
+      ],
+      [
+       28.6444172,
+       43.9654991
+      ],
+      [
+       28.6444558,
+       43.9655616
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_19",
+   "properties": {
+    "id": "Fashion_19",
+    "name": "Girl Code",
+    "category": "fashion",
+    "center": [
+     28.6444596,
+     43.9655213
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.644521,
+       43.965539
+      ],
+      [
+       28.6444367,
+       43.9655661
+      ],
+      [
+       28.6443981,
+       43.9655036
+      ],
+      [
+       28.6444825,
+       43.9654765
+      ],
+      [
+       28.644521,
+       43.965539
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_20",
+   "properties": {
+    "id": "Fashion_20",
+    "name": "Hamza",
+    "category": "fashion",
+    "center": [
+     28.6445185,
+     43.9654883
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6445799,
+       43.965506
+      ],
+      [
+       28.6444956,
+       43.965533
+      ],
+      [
+       28.644457,
+       43.9654706
+      ],
+      [
+       28.6445413,
+       43.9654435
+      ],
+      [
+       28.6445799,
+       43.965506
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_21",
+   "properties": {
+    "id": "Fashion_21",
+    "name": "Kamaleon",
+    "category": "fashion",
+    "center": [
+     28.644587,
+     43.9654704
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6446484,
+       43.9654881
+      ],
+      [
+       28.6445641,
+       43.9655151
+      ],
+      [
+       28.6445255,
+       43.9654527
+      ],
+      [
+       28.6446099,
+       43.9654256
+      ],
+      [
+       28.6446484,
+       43.9654881
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_22",
+   "properties": {
+    "id": "Fashion_22",
+    "name": "Southside",
+    "category": "fashion",
+    "center": [
+     28.6446557,
+     43.9654525
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6447172,
+       43.9654702
+      ],
+      [
+       28.6446328,
+       43.9654973
+      ],
+      [
+       28.6445943,
+       43.9654348
+      ],
+      [
+       28.6446786,
+       43.9654078
+      ],
+      [
+       28.6447172,
+       43.9654702
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_23",
+   "properties": {
+    "id": "Fashion_23",
+    "name": "Dahlia",
+    "category": "fashion",
+    "center": [
+     28.6447247,
+     43.9654346
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6447862,
+       43.9654523
+      ],
+      [
+       28.6447018,
+       43.9654794
+      ],
+      [
+       28.6446633,
+       43.9654169
+      ],
+      [
+       28.6447476,
+       43.9653899
+      ],
+      [
+       28.6447862,
+       43.9654523
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_24",
+   "properties": {
+    "id": "Fashion_24",
+    "name": "Art Area",
+    "category": "fashion",
+    "center": [
+     28.644794,
+     43.9654167
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6448554,
+       43.9654344
+      ],
+      [
+       28.6447711,
+       43.9654615
+      ],
+      [
+       28.6447325,
+       43.965399
+      ],
+      [
+       28.6448169,
+       43.9653719
+      ],
+      [
+       28.6448554,
+       43.9654344
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_25",
+   "properties": {
+    "id": "Fashion_25",
+    "name": "Barnes",
+    "category": "fashion",
+    "center": [
+     28.6448635,
+     43.9653986
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6449249,
+       43.9654163
+      ],
+      [
+       28.6448406,
+       43.9654434
+      ],
+      [
+       28.644802,
+       43.9653809
+      ],
+      [
+       28.6448864,
+       43.9653539
+      ],
+      [
+       28.6449249,
+       43.9654163
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_26",
+   "properties": {
+    "id": "Fashion_26",
+    "name": "Grim",
+    "category": "fashion",
+    "center": [
+     28.6449332,
+     43.9653806
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6449947,
+       43.9653982
+      ],
+      [
+       28.6449103,
+       43.9654253
+      ],
+      [
+       28.6448718,
+       43.9653629
+      ],
+      [
+       28.6449561,
+       43.9653358
+      ],
+      [
+       28.6449947,
+       43.9653982
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_27",
+   "properties": {
+    "id": "Fashion_27",
+    "name": "Fashion 27",
+    "category": "fashion",
+    "center": [
+     28.6450034,
+     43.9653624
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6450648,
+       43.9653801
+      ],
+      [
+       28.6449805,
+       43.9654072
+      ],
+      [
+       28.6449419,
+       43.9653447
+      ],
+      [
+       28.6450263,
+       43.9653176
+      ],
+      [
+       28.6450648,
+       43.9653801
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Fashion_28",
+   "properties": {
+    "id": "Fashion_28",
+    "name": "Fashion 28",
+    "category": "fashion",
+    "center": [
+     28.645074,
+     43.9653441
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6451354,
+       43.9653618
+      ],
+      [
+       28.6450511,
+       43.9653889
+      ],
+      [
+       28.6450125,
+       43.9653264
+      ],
+      [
+       28.6450969,
+       43.9652993
+      ],
+      [
+       28.6451354,
+       43.9653618
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_C_CocaCola",
+   "properties": {
+    "id": "Partner_C_CocaCola",
+    "name": "Coca Cola",
+    "category": "partner",
+    "center": [
+     28.6417971,
+     43.9655108
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6418679,
+       43.9655291
+      ],
+      [
+       28.6417637,
+       43.9655594
+      ],
+      [
+       28.6417263,
+       43.9654926
+      ],
+      [
+       28.6418305,
+       43.9654623
+      ],
+      [
+       28.6418679,
+       43.9655291
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_D_Bt",
+   "properties": {
+    "id": "Partner_D_Bt",
+    "name": "BT",
+    "category": "partner",
+    "center": [
+     28.6418868,
+     43.9654869
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6419576,
+       43.9655051
+      ],
+      [
+       28.6418534,
+       43.9655355
+      ],
+      [
+       28.6418161,
+       43.9654687
+      ],
+      [
+       28.6419202,
+       43.9654384
+      ],
+      [
+       28.6419576,
+       43.9655051
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_E_Emag",
+   "properties": {
+    "id": "Partner_E_Emag",
+    "name": "eMAG",
+    "category": "partner",
+    "center": [
+     28.6420499,
+     43.9654433
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6421207,
+       43.9654615
+      ],
+      [
+       28.6420165,
+       43.9654918
+      ],
+      [
+       28.6419791,
+       43.9654251
+      ],
+      [
+       28.6420833,
+       43.9653947
+      ],
+      [
+       28.6421207,
+       43.9654615
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_F_Essence",
+   "properties": {
+    "id": "Partner_F_Essence",
+    "name": "Essence",
+    "category": "partner",
+    "center": [
+     28.642213,
+     43.9653995
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6422838,
+       43.9654177
+      ],
+      [
+       28.6421796,
+       43.9654481
+      ],
+      [
+       28.6421422,
+       43.9653813
+      ],
+      [
+       28.6422464,
+       43.965351
+      ],
+      [
+       28.6422838,
+       43.9654177
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_G_GloHiloJoinTheCirc",
+   "properties": {
+    "id": "Partner_G_GloHiloJoinTheCirc",
+    "name": "Glo Hilo Join the Circle",
+    "category": "partner",
+    "center": [
+     28.6423761,
+     43.9653558
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6424468,
+       43.965374
+      ],
+      [
+       28.6423427,
+       43.9654044
+      ],
+      [
+       28.6423053,
+       43.9653376
+      ],
+      [
+       28.6424094,
+       43.9653073
+      ],
+      [
+       28.6424468,
+       43.965374
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_H_Sprite",
+   "properties": {
+    "id": "Partner_H_Sprite",
+    "name": "Sprite",
+    "category": "partner",
+    "center": [
+     28.6425392,
+     43.9653122
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6426099,
+       43.9653304
+      ],
+      [
+       28.6425058,
+       43.9653607
+      ],
+      [
+       28.6424684,
+       43.965294
+      ],
+      [
+       28.6425725,
+       43.9652636
+      ],
+      [
+       28.6426099,
+       43.9653304
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_I_BumpApp",
+   "properties": {
+    "id": "Partner_I_BumpApp",
+    "name": "Bump App",
+    "category": "partner",
+    "center": [
+     28.6427023,
+     43.9652684
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.642773,
+       43.9652866
+      ],
+      [
+       28.6426689,
+       43.965317
+      ],
+      [
+       28.6426315,
+       43.9652502
+      ],
+      [
+       28.6427356,
+       43.9652199
+      ],
+      [
+       28.642773,
+       43.9652866
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_J_Henkel",
+   "properties": {
+    "id": "Partner_J_Henkel",
+    "name": "Henkel",
+    "category": "partner",
+    "center": [
+     28.6420499,
+     43.9656965
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6419791,
+       43.9656783
+      ],
+      [
+       28.6420833,
+       43.9656479
+      ],
+      [
+       28.6421207,
+       43.9657147
+      ],
+      [
+       28.6420165,
+       43.965745
+      ],
+      [
+       28.6419791,
+       43.9656783
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_K_Takis",
+   "properties": {
+    "id": "Partner_K_Takis",
+    "name": "Takis",
+    "category": "partner",
+    "center": [
+     28.6421706,
+     43.96565
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6420998,
+       43.9656318
+      ],
+      [
+       28.6422039,
+       43.9656014
+      ],
+      [
+       28.6422413,
+       43.9656682
+      ],
+      [
+       28.6421372,
+       43.9656985
+      ],
+      [
+       28.6420998,
+       43.9656318
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_L_AsapRomania",
+   "properties": {
+    "id": "Partner_L_AsapRomania",
+    "name": "ASAP Romania",
+    "category": "partner",
+    "center": [
+     28.6422912,
+     43.9656034
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6422205,
+       43.9655852
+      ],
+      [
+       28.6423246,
+       43.9655549
+      ],
+      [
+       28.642362,
+       43.9656216
+      ],
+      [
+       28.6422579,
+       43.965652
+      ],
+      [
+       28.6422205,
+       43.9655852
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_M_Bumbu",
+   "properties": {
+    "id": "Partner_M_Bumbu",
+    "name": "Bumbu",
+    "category": "partner",
+    "center": [
+     28.6424108,
+     43.9655563
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.64234,
+       43.9655381
+      ],
+      [
+       28.6424441,
+       43.9655078
+      ],
+      [
+       28.6424815,
+       43.9655745
+      ],
+      [
+       28.6423774,
+       43.9656048
+      ],
+      [
+       28.64234,
+       43.9655381
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_N_Oppo",
+   "properties": {
+    "id": "Partner_N_Oppo",
+    "name": "Oppo",
+    "category": "partner",
+    "center": [
+     28.6425001,
+     43.9654884
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6424294,
+       43.9654702
+      ],
+      [
+       28.6425335,
+       43.9654398
+      ],
+      [
+       28.6425709,
+       43.9655066
+      ],
+      [
+       28.6424667,
+       43.9655369
+      ],
+      [
+       28.6424294,
+       43.9654702
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_O_Velo",
+   "properties": {
+    "id": "Partner_O_Velo",
+    "name": "Velo",
+    "category": "partner",
+    "center": [
+     28.6427144,
+     43.965506
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6426436,
+       43.9654878
+      ],
+      [
+       28.6427477,
+       43.9654574
+      ],
+      [
+       28.6427851,
+       43.9655242
+      ],
+      [
+       28.642681,
+       43.9655545
+      ],
+      [
+       28.6426436,
+       43.9654878
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_P_HeadShouldersOldSp",
+   "properties": {
+    "id": "Partner_P_HeadShouldersOldSp",
+    "name": "Head & Shoulders + Old Spice",
+    "category": "partner",
+    "center": [
+     28.6430735,
+     43.9646142
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6431012,
+       43.9645638
+      ],
+      [
+       28.6431396,
+       43.9646399
+      ],
+      [
+       28.6430458,
+       43.9646645
+      ],
+      [
+       28.6430074,
+       43.9645884
+      ],
+      [
+       28.6431012,
+       43.9645638
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_Q_Jagermeister",
+   "properties": {
+    "id": "Partner_Q_Jagermeister",
+    "name": "Jagermeister",
+    "category": "partner",
+    "center": [
+     28.6430449,
+     43.9645448
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6430726,
+       43.9644944
+      ],
+      [
+       28.643111,
+       43.9645705
+      ],
+      [
+       28.6430172,
+       43.9645952
+      ],
+      [
+       28.6429788,
+       43.9645191
+      ],
+      [
+       28.6430726,
+       43.9644944
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_R_Tuborg",
+   "properties": {
+    "id": "Partner_R_Tuborg",
+    "name": "Tuborg",
+    "category": "partner",
+    "center": [
+     28.6430165,
+     43.9644753
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6430442,
+       43.964425
+      ],
+      [
+       28.6430826,
+       43.9645011
+      ],
+      [
+       28.6429888,
+       43.9645257
+      ],
+      [
+       28.6429504,
+       43.9644496
+      ],
+      [
+       28.6430442,
+       43.964425
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_S_Hama",
+   "properties": {
+    "id": "Partner_S_Hama",
+    "name": "Hama",
+    "category": "partner",
+    "center": [
+     28.6429879,
+     43.9644059
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6430156,
+       43.9643556
+      ],
+      [
+       28.643054,
+       43.9644317
+      ],
+      [
+       28.6429602,
+       43.9644563
+      ],
+      [
+       28.6429218,
+       43.9643802
+      ],
+      [
+       28.6430156,
+       43.9643556
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_T_RedBull",
+   "properties": {
+    "id": "Partner_T_RedBull",
+    "name": "Red Bull",
+    "category": "partner",
+    "center": [
+     28.6429593,
+     43.9643366
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.642987,
+       43.9642862
+      ],
+      [
+       28.6430254,
+       43.9643623
+      ],
+      [
+       28.6429316,
+       43.9643869
+      ],
+      [
+       28.6428932,
+       43.9643108
+      ],
+      [
+       28.642987,
+       43.9642862
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_U_Kent",
+   "properties": {
+    "id": "Partner_U_Kent",
+    "name": "Kent",
+    "category": "partner",
+    "center": [
+     28.6429309,
+     43.9642671
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6429586,
+       43.9642167
+      ],
+      [
+       28.642997,
+       43.9642928
+      ],
+      [
+       28.6429032,
+       43.9643175
+      ],
+      [
+       28.6428648,
+       43.9642414
+      ],
+      [
+       28.6429586,
+       43.9642167
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_V_Promotors",
+   "properties": {
+    "id": "Partner_V_Promotors",
+    "name": "Promotors",
+    "category": "partner",
+    "center": [
+     28.6429023,
+     43.9641977
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.64293,
+       43.9641474
+      ],
+      [
+       28.6429684,
+       43.9642235
+      ],
+      [
+       28.6428746,
+       43.9642481
+      ],
+      [
+       28.6428362,
+       43.964172
+      ],
+      [
+       28.64293,
+       43.9641474
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_A_Lidl",
+   "properties": {
+    "id": "Partner_A_Lidl",
+    "name": "Lidl",
+    "category": "partner",
+    "center": [
+     28.6457204,
+     43.9651335
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6457902,
+       43.9651534
+      ],
+      [
+       28.6456847,
+       43.9651811
+      ],
+      [
+       28.6456505,
+       43.9651135
+      ],
+      [
+       28.645756,
+       43.9650858
+      ],
+      [
+       28.6457902,
+       43.9651534
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_W_TacoBell",
+   "properties": {
+    "id": "Partner_W_TacoBell",
+    "name": "Taco Bell",
+    "category": "partner",
+    "center": [
+     28.6451341,
+     43.9636771
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6451618,
+       43.9636267
+      ],
+      [
+       28.6452002,
+       43.9637028
+      ],
+      [
+       28.6451064,
+       43.9637274
+      ],
+      [
+       28.645068,
+       43.9636513
+      ],
+      [
+       28.6451618,
+       43.9636267
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "Partner_B_LidlStore",
+   "properties": {
+    "id": "Partner_B_LidlStore",
+    "name": "Lidl Store",
+    "category": "partner",
+    "center": [
+     28.6465067,
+     43.964271
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6461879,
+       43.9641836
+      ],
+      [
+       28.6466834,
+       43.9640606
+      ],
+      [
+       28.6468256,
+       43.9643583
+      ],
+      [
+       28.6463301,
+       43.9644814
+      ],
+      [
+       28.6461879,
+       43.9641836
+      ]
+     ]
+    ]
+   }
+  }
+ ]
 }
