@@ -55,7 +55,7 @@ docker run --rm -e REDIS_HOST=host.docker.internal whereuat-loadgen cleanup
 |---|---|---|
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_SSL` | `localhost`, `6379`, –, `false` | Redis connection |
 | `REDIS_CLUSTER` | `false` | `true` for a clustered Redis (Azure Managed Redis with the OSS cluster policy) |
-| `SEED_USERS` | `100000` | Number of synthetic users |
+| `SEED_USERS` | `100000` | Number of synthetic users, at most 999,999 (ids have 6 digits) |
 | `SEED_RANDOM_SEED` | `42` | Same seed, same group layout |
 | `SEED_PASSWORD_HASH` | hash of `synthetic-load-test` | Argon2id hash shared by all synthetic users |
 
