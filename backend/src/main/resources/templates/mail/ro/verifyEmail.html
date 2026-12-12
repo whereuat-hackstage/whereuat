@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Verifică adresa de email</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f8f9fa; color: #333; }
+        .container { max-width: 500px; margin: 40px auto; background: #fff; padding: 30px; border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07); }
+        .code { font-size: 32px; font-weight: bold; letter-spacing: 8px; text-align: center; padding: 16px;
+            background: #f1f3f5; border-radius: 6px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Salut <span th:text="${username}">user</span>!</h2>
+    <p>Îți mulțumim că te-ai înregistrat în whereuat! Introdu acest cod în aplicație pentru a-ți verifica adresa de email:</p>
+    <p class="code" th:text="${code}">000000</p>
+    <p>Codul expiră în 10 minute.</p>
+    <p>Dacă nu ți-ai creat acest cont, poți ignora acest email.</p>
+    <p>Echipa whereuat</p>
+</div>
+</body>
+</html>
