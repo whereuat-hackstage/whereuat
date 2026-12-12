@@ -25,8 +25,9 @@ final class Cleanup {
             "reset:" + Seeder.PREFIX + "*",
             "loc:" + Seeder.PREFIX + "*",
             "presence:" + Seeder.PREFIX + "*",
-            // Counters keyed by user id or by a synthetic email; a real "synth-..." email doesn't match.
-            "ratelimit:*:" + Seeder.PREFIX + "0*",
+            // Counters keyed by a synthetic user id (exactly 6 digits, so a real "synth-0...@" email doesn't match)
+            // or by a synthetic email.
+            "ratelimit:*:" + Seeder.PREFIX + "[0-9][0-9][0-9][0-9][0-9][0-9]",
             "ratelimit:*:" + Seeder.PREFIX + "*" + Seeder.EMAIL_DOMAIN);
     private static final String USER_GROUPS = "user:%s:groups";
     private static final String GROUP_MEMBERS = "group:{%s}:members";
