@@ -549,12 +549,17 @@ everyone inside the festival area, regardless of groups.
 - **Recording.** Each saved location (at most one per user per 15 s, §9.3) that falls
   inside the area runs one Lua script on the `{festival}` slot: the user's H3 cell into
   `{festival}:cell` and the time into `{festival}:seen`. Only the cell is stored. Positions
-  outside the area write nothing; a user who leaves ages out of the window.
+  outside the area write nothing; a user who leaves ages out of the window. Recording is
+  best-effort: if the `{festival}` slot fails, the location is still saved and sent to the
+  user's groups, and `whereuat.festival.record.failed` counts the miss.
 - **Computing.** Every **30 s** each replica asks for `lock:heatmap` (`SET NX`, TTL just
   under the interval, never released); the first one drops users not seen for **5 min**,
   counts the cells (`HVALS`) and writes the cells with **at least 3 people** to
   `festival:heatmap` (TTL 3 × interval). Fewer than 3 would show where one person is, so the
-  minimum is a privacy rule, not a tuning knob.
+  minimum is a privacy rule, not a tuning knob: the backend refuses to start with
+  `min-people` below 3. Consecutive snapshots can still be compared (a cell going from 3 to 4
+  as someone walks in); with cells of about 2,300 m² and a 5-minute window, that says little
+  about who it is.
 - **Serving.** `GET /festival/heatmap` (§10) reads that key: `[{ h3, lat, lng, people }]`
   with each cell's H3 address and centre, or `[]` before the first computation. Phones poll it every 30 s while
   the map is open (#30).

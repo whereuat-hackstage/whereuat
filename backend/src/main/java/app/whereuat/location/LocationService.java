@@ -140,7 +140,12 @@ public class LocationService {
         }
         fields.put("ts", Long.toString(location.timestamp().getEpochSecond()));
         RedisWrites.hsetWithTtl(redis, "loc:" + userId, fields, LOCATION_TTL);
-        festivalStore.record(userId, location);
+        try {
+            festivalStore.record(userId, location);
+        } catch (RuntimeException exception) {
+            // Best-effort: the heatmap must never stop a location reaching the user's groups.
+            meters.counter("whereuat.festival.record.failed").increment();
+        }
     }
 
     /** 5 decimals is about 1 m (design §9.3.3). */

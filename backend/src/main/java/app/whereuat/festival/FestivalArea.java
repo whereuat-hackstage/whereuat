@@ -22,6 +22,10 @@ public class FestivalArea {
         if (properties.area() == null || properties.area().size() < 3) {
             throw new IllegalStateException("whereuat.festival.area needs at least 3 corners");
         }
+        if (properties.minPeople() < 3) {
+            // A privacy rule, not a tuning knob: a cell with 1 or 2 people shows where those people are.
+            throw new IllegalStateException("whereuat.festival.min-people must be at least 3");
+        }
         if (properties.resolution() < 0 || properties.resolution() > 15) {
             throw new IllegalStateException("whereuat.festival.resolution must be an H3 resolution, 0 to 15");
         }

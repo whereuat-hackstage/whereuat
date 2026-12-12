@@ -19,7 +19,7 @@ class FestivalAreaTest {
             new Point(43.961928, 28.645679), new Point(43.965320, 28.647361), new Point(43.966989, 28.641154));
     private static final Point STAGE_A = new Point(43.963632, 28.641041);
 
-    private final FestivalArea area = new FestivalArea(properties(CORNERS, 11));
+    private final FestivalArea area = new FestivalArea(properties(CORNERS, 11, 3));
 
     @Test
     void theAreaTakesInBothMainStagesAndLeavesTheStreetsOutside() {
@@ -62,12 +62,20 @@ class FestivalAreaTest {
 
     @Test
     void anAreaNeedsAtLeastThreeCornersAndAValidResolution() {
-        assertThatThrownBy(() -> new FestivalArea(properties(CORNERS.subList(0, 2), 11)))
+        assertThatThrownBy(() -> new FestivalArea(properties(CORNERS.subList(0, 2), 11, 3)))
                 .isInstanceOf(IllegalStateException.class);
-        assertThatThrownBy(() -> new FestivalArea(properties(CORNERS, 16))).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> new FestivalArea(properties(CORNERS, 16, 3)))
+                .isInstanceOf(IllegalStateException.class);
     }
 
-    private static FestivalProperties properties(List<Point> corners, int resolution) {
-        return new FestivalProperties(corners, resolution, 3, Duration.ofMinutes(5), Duration.ofSeconds(30));
+    @Test
+    void cellsWithFewerThanThreePeopleCantBeConfiguredToShow() {
+        assertThatThrownBy(() -> new FestivalArea(properties(CORNERS, 11, 2)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("min-people");
+    }
+
+    private static FestivalProperties properties(List<Point> corners, int resolution, int minPeople) {
+        return new FestivalProperties(corners, resolution, minPeople, Duration.ofMinutes(5), Duration.ofSeconds(30));
     }
 }
