@@ -40,7 +40,7 @@ public class MeController {
         var user = currentUser(jwt);
         groupService.leaveAll(user.id());
         userStore.delete(user);
-        events.publishEvent(new SessionsRevokedEvent(user.id()));
+        events.publishEvent(SessionsRevokedEvent.all(user.id()));
         log.info("Deleted user {}", user.id());
         return BaseResponse.ok();
     }

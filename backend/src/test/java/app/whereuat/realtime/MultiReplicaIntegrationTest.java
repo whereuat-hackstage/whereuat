@@ -330,7 +330,7 @@ class MultiReplicaIntegrationTest {
         var bobOnOne = connect(one, bob);
 
         // Logout, password reset and account deletion publish this (AuthFlowIntegrationTest).
-        two.context().publishEvent(new SessionsRevokedEvent(alice.id()));
+        two.context().publishEvent(SessionsRevokedEvent.all(alice.id()));
 
         await(() -> !aliceOnOne.session().isConnected() && !aliceOnTwo.session().isConnected());
         assertThat(bobOnOne.session().isConnected()).isTrue();
@@ -382,7 +382,7 @@ class MultiReplicaIntegrationTest {
         var users = one.bean(UserStore.class);
         users.createPending(user, Duration.ofHours(1));
         users.activate(user, Instant.now());
-        return new TestUser(id, one.bean(AccessTokenService.class).issue(user.withStatus(UserStatus.ACTIVE)));
+        return new TestUser(id, one.bean(AccessTokenService.class).issue(user.withStatus(UserStatus.ACTIVE), UUID.randomUUID().toString()));
     }
 
     private String groupOf(TestUser owner, TestUser member) {

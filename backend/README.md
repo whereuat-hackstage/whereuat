@@ -79,8 +79,10 @@ Connect with the access token in the STOMP `CONNECT` header `Authorization: Bear
 | `/topic/group.{id}` | receive | `{type, groupId, userId}`: `member.joined`, `member.left`, `member.online`, `member.offline`, `group.joinCodeRotated`, `group.deleted` |
 | `/user/queue/events` | receive | `{type: "group.removed", groupId, userId}` when you leave or are removed from a group (or it's deleted) while its map is open: the server drops your subscription to its topic |
 
-Logout, password reset and account deletion close the user's sockets on every replica with close code `4001`
-(`SESSION_REVOKED`); the app should refresh its tokens (or sign in again) before reconnecting. Only members can
+Logout closes that session's sockets, and password reset and account deletion all of the user's, on every replica
+with close code `4001` (`SESSION_REVOKED`); their access tokens are refused at `CONNECT` from then on. A socket is
+also closed with `4002` (`TOKEN_EXPIRED`) once its access token expires. Either way the app should refresh its
+tokens (or sign in again) before reconnecting. Only members can
 subscribe to a group's topic. Locations are only published for groups someone is watching,
 on any replica.
 

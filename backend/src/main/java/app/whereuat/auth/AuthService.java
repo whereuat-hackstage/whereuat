@@ -136,11 +136,11 @@ public class AuthService {
 
     public TokenResponse refresh(String refreshToken) {
         var rotation = refreshTokens.rotate(refreshToken);
-        return tokensFor(rotation.user(), rotation.refreshToken());
+        return tokensFor(rotation.user(), rotation.session());
     }
 
     public void logout(String refreshToken) {
-        refreshTokens.revoke(refreshToken).ifPresent(userId -> events.publishEvent(new SessionsRevokedEvent(userId)));
+        refreshTokens.revoke(refreshToken).ifPresent(events::publishEvent);
     }
 
     public void forgotPassword(String email) {
@@ -162,7 +162,7 @@ public class AuthService {
         codes.verify(CodePurpose.RESET_PASSWORD, user.id(), request.code());
         userStore.updatePassword(user.id(), passwordHasher.hash(request.newPassword()));
         userStore.revokeSessions(user.id(), clock.instant());
-        events.publishEvent(new SessionsRevokedEvent(user.id()));
+        events.publishEvent(SessionsRevokedEvent.all(user.id()));
         log.info("Password reset for user {}; all sessions revoked", user.id());
     }
 
@@ -172,12 +172,12 @@ public class AuthService {
                 () -> log.info("Skipped {} code for user {} (cooldown or hourly limit)", purpose, user.id()));
     }
 
-    private TokenResponse tokensFor(User user, String refreshToken) {
+    private TokenResponse tokensFor(User user, RefreshTokenService.Session session) {
         return new TokenResponse(
                 "Bearer",
-                accessTokens.issue(user),
+                accessTokens.issue(user, session.id()),
                 properties.jwt().accessTokenTtl().toSeconds(),
-                refreshToken,
+                session.refreshToken(),
                 properties.refreshTokenTtl().toSeconds());
     }
 

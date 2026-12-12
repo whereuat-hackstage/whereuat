@@ -1,5 +1,6 @@
 package app.whereuat.realtime;
 
+import app.whereuat.auth.AccessTokenRevocation;
 import app.whereuat.group.GroupStore;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.Message;
@@ -8,6 +9,7 @@ import org.springframework.messaging.MessagingException;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageHeaderAccessor;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -16,7 +18,7 @@ import org.springframework.stereotype.Component;
 import java.security.Principal;
 
 /**
- * Checks the access token on CONNECT, lets members subscribe only to their own groups' topics (design §8.3) and
+ * Checks the access token on CONNECT (including that its session hasn't ended), lets members subscribe only to their own groups' topics (design §8.3) and
  * allows clients to SEND only to {@code /app/location}. Everything else is denied.
  */
 @Component
@@ -28,6 +30,7 @@ public class StompGuard implements ChannelInterceptor {
 
     private final JwtDecoder jwtDecoder;
     private final GroupStore groupStore;
+    private final AccessTokenRevocation revocation;
 
     /** Group id of a {@code /topic/group.{id}} destination, or {@code null} for any other destination. */
     public static String groupIdOf(String destination) {
@@ -62,11 +65,16 @@ public class StompGuard implements ChannelInterceptor {
         if (header == null || !header.startsWith(BEARER)) {
             throw new MessagingException("UNAUTHORIZED");
         }
+        Jwt jwt;
         try {
-            return new JwtAuthenticationToken(jwtDecoder.decode(header.substring(BEARER.length())));
+            jwt = jwtDecoder.decode(header.substring(BEARER.length()));
         } catch (JwtException exception) {
             throw new MessagingException("UNAUTHORIZED");
         }
+        if (revocation.isRevoked(jwt)) {
+            throw new MessagingException("UNAUTHORIZED");
+        }
+        return new JwtAuthenticationToken(jwt);
     }
 
     private void checkSubscribe(String userId, String destination) {
