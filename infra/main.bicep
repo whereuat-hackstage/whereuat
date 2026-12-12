@@ -35,6 +35,9 @@ param backendMaxReplicas int = 3
 @description('B3 only for load tests and demos, then back to B1 (design §16.4)')
 param redisSku string = 'Balanced_B1'
 
+@description('Load tests only: give the deployer a Redis access policy to seed synthetic users (#20)')
+param deployerRedisAccess bool = false
+
 @description('Budget alerts and dates (design §16)')
 param budgetStartDate string = '2026-12-01'
 
@@ -82,6 +85,7 @@ module resources 'resources.bicep' = {
     backendCpu: backendCpu
     backendMaxReplicas: backendMaxReplicas
     redisSku: redisSku
+    deployerRedisAccess: deployerRedisAccess
     budgetStartDate: budgetStartDate
     githubRepository: githubRepository
     githubRepositoryIds: githubRepositoryIds
