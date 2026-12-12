@@ -15,7 +15,9 @@ public record GroupEvent(Type type, String groupId, String userId) {
         GROUP_DELETED("group.deleted", true),
         JOIN_CODE_ROTATED("group.joinCodeRotated", false),
         /** A failed join removed the group it had reserved in the user's index; not sent to clients. */
-        JOIN_UNDONE(null, true);
+        JOIN_UNDONE(null, true),
+        /** The reconciliation job fixed the user's index; not sent to clients. */
+        INDEX_REPAIRED(null, true);
 
         private final String wireName;
         private final boolean changesMembership;

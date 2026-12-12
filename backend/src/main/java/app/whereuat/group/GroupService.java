@@ -34,6 +34,11 @@ public class GroupService {
     private final ApplicationEventPublisher events;
 
     public Group create(String ownerId, String name) {
+        // Locked so the reconciliation job can't drop the reserved index entry before the group exists.
+        return membershipLock.withLock(ownerId, () -> createGroup(ownerId, name));
+    }
+
+    private Group createGroup(String ownerId, String name) {
         var groupId = UUID.randomUUID().toString();
         if (store.reserveIndexSlot(ownerId, groupId, properties.maxGroupsPerUser()) == GroupStore.Reservation.LIMIT_REACHED) {
             throw ApiException.conflict("GROUP_LIMIT_REACHED");
