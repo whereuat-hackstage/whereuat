@@ -1,6 +1,5 @@
 package app.whereuat.festival;
 
-import app.whereuat.festival.FestivalArea.Cell;
 import app.whereuat.group.Member;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -17,9 +16,9 @@ import java.util.stream.Collectors;
 /**
  * Redis layout (design §6.2):
  * <pre>
- * {festival}:cell    HASH    userId -> heatmap cell "x:y" of the user's latest position inside the area
+ * {festival}:cell    HASH    userId -> H3 cell of the user's latest position inside the area
  * {festival}:seen    ZSET    userId -> time of that position (epoch s)
- * festival:heatmap   STRING  shown cells as "x:y:people", space separated     PX 3 × interval
+ * festival:heatmap   STRING  shown cells as "h3:people", space separated      PX 3 × interval
  * lock:heatmap       STRING  token of the replica computing this interval      PX ~interval
  * </pre>
  * The two presence keys share the {@code {festival}} hash tag, so they change together in one Lua script. Only the
@@ -63,7 +62,7 @@ public class FestivalStore {
             return;
         }
         var cell = area.cellOf(location.lat(), location.lng());
-        redis.execute(RECORD, List.of(CELLS, SEEN), userId, cell.key(),
+        redis.execute(RECORD, List.of(CELLS, SEEN), userId, cell,
                 Long.toString(location.timestamp().getEpochSecond()));
     }
 
@@ -72,13 +71,13 @@ public class FestivalStore {
     }
 
     /** The shown cells and their head counts, or an empty map before the first computation. */
-    public Map<Cell, Integer> heatmap() {
+    public Map<String, Integer> heatmap() {
         var encoded = redis.opsForValue().get(HEATMAP);
-        var cells = new LinkedHashMap<Cell, Integer>();
+        var cells = new LinkedHashMap<String, Integer>();
         if (encoded != null && !encoded.isBlank()) {
             for (var entry : encoded.split(" ")) {
                 int split = entry.lastIndexOf(':');
-                cells.put(Cell.parse(entry.substring(0, split)), Integer.parseInt(entry.substring(split + 1)));
+                cells.put(entry.substring(0, split), Integer.parseInt(entry.substring(split + 1)));
             }
         }
         return cells;
@@ -89,9 +88,9 @@ public class FestivalStore {
         return (List<String>) redis.execute(ACTIVE_CELLS, List.of(CELLS, SEEN), Long.toString(since.getEpochSecond()));
     }
 
-    void saveHeatmap(Map<Cell, Integer> cells, Duration ttl) {
+    void saveHeatmap(Map<String, Integer> cells, Duration ttl) {
         var encoded = cells.entrySet().stream()
-                .map(entry -> entry.getKey().key() + ":" + entry.getValue())
+                .map(entry -> entry.getKey() + ":" + entry.getValue())
                 .collect(Collectors.joining(" "));
         redis.opsForValue().set(HEATMAP, encoded, ttl);
     }

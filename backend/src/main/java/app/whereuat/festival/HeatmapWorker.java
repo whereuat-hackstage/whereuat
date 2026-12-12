@@ -1,13 +1,11 @@
 package app.whereuat.festival;
 
-import app.whereuat.festival.FestivalArea.Cell;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
 import java.time.Duration;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -86,14 +84,14 @@ public class HeatmapWorker implements SmartLifecycle {
     }
 
     void recompute() {
-        var counts = new HashMap<Cell, Integer>();
+        var counts = new HashMap<String, Integer>();
         for (var key : store.activeCells(clock.instant().minus(properties.window()))) {
-            counts.merge(Cell.parse(key), 1, Integer::sum);
+            counts.merge(key, 1, Integer::sum);
         }
-        var shown = new LinkedHashMap<Cell, Integer>();
+        var shown = new LinkedHashMap<String, Integer>();
         counts.entrySet().stream()
                 .filter(entry -> entry.getValue() >= properties.minPeople())
-                .sorted(Map.Entry.comparingByKey(Comparator.comparingInt(Cell::y).thenComparingInt(Cell::x)))
+                .sorted(Map.Entry.comparingByKey())
                 .forEach(entry -> shown.put(entry.getKey(), entry.getValue()));
         store.saveHeatmap(shown, properties.interval().multipliedBy(3));
     }

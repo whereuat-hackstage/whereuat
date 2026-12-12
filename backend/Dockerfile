@@ -19,4 +19,5 @@ COPY --from=build /workspace/extracted/application/ ./
 USER 10001
 EXPOSE 8080
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
-ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
+# H3 (festival heatmap) loads a native library; JDK 25 warns about that unless it is allowed.
+ENTRYPOINT ["java", "--enable-native-access=ALL-UNNAMED", "org.springframework.boot.loader.launch.JarLauncher"]

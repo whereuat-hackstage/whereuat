@@ -233,9 +233,9 @@ joincode:{joinCode}       STRING  groupId
 loc:{userId}              HASH    lat, lng, accuracy, battery, ts (epoch s)  EX 86400
 presence:{userId}         HASH    replicaId → 1, each field EX 60 (hash-field TTL, Redis ≥ 7.4)
 ratelimit:{scope}:{id}    STRING  counter                              EX window
-{festival}:cell           HASH    userId → heatmap cell "x:y"  (§8.7)
+{festival}:cell           HASH    userId → H3 cell address  (§8.7)
 {festival}:seen           ZSET    userId → time of that position (epoch s)
-festival:heatmap          STRING  shown cells "x:y:people …"           PX 3 × interval
+festival:heatmap          STRING  shown cells "h3:people …"            PX 3 × interval
 lock:heatmap              STRING  token of the computing replica       PX ~interval
 ```
 
@@ -540,10 +540,14 @@ everyone inside the festival area, regardless of groups.
 - **Area and grid.** `whereuat.festival.area` holds the corners of the festival: the ones
   proposed in the 3D export's `COORDONATE.md`, which take in the whole festival (the
   export's own corners A–D leave Stage A, Stage C and the south-east entrance outside). Cells
-  are **30 m** squares counted from the 3D model's corner A, with the export's flat
-  conversion (`x = Δlng × 80140`, `y = Δlat × 111132`), so they line up with the model.
+  are [Uber H3](https://h3geo.org) hexagons at **resolution 11** (`whereuat.festival.resolution`):
+  sides of about 29 m and about 2,300 m² at the festival, the closest H3 size to the 30 m
+  cells first planned (resolution 12, about 330 m², would make the 3-person minimum too
+  strict). Hexagons are the same distance from all their neighbours, and the app can draw a
+  cell from its address with `h3-js` (`cellToBoundary`). Points are tested against the area
+  with ray casting, then mapped with `latLngToCell`.
 - **Recording.** Each saved location (at most one per user per 15 s, §9.3) that falls
-  inside the area runs one Lua script on the `{festival}` slot: the user's cell into
+  inside the area runs one Lua script on the `{festival}` slot: the user's H3 cell into
   `{festival}:cell` and the time into `{festival}:seen`. Only the cell is stored. Positions
   outside the area write nothing; a user who leaves ages out of the window.
 - **Computing.** Every **30 s** each replica asks for `lock:heatmap` (`SET NX`, TTL just
@@ -551,8 +555,8 @@ everyone inside the festival area, regardless of groups.
   counts the cells (`HVALS`) and writes the cells with **at least 3 people** to
   `festival:heatmap` (TTL 3 × interval). Fewer than 3 would show where one person is, so the
   minimum is a privacy rule, not a tuning knob.
-- **Serving.** `GET /festival/heatmap` (§10) reads that key: `[{ lat, lng, people }]` with
-  each cell's centre, or `[]` before the first computation. Phones poll it every 30 s while
+- **Serving.** `GET /festival/heatmap` (§10) reads that key: `[{ h3, lat, lng, people }]`
+  with each cell's H3 address and centre, or `[]` before the first computation. Phones poll it every 30 s while
   the map is open (#30).
 - **Deleting the account** removes the user from both presence keys.
 
@@ -647,7 +651,7 @@ These keep the 5 s interval affordable:
 | POST   | `/groups/join/{joinCode}`          | Join via scanned QR                      |
 | DELETE | `/groups/{id}/members/{userId}`    | Leave (self) or remove (owner)           |
 | POST   | `/groups/{id}/join-code`           | Rotate join code (owner)                 |
-| GET    | `/festival/heatmap`                | `[{ lat, lng, people }]`: 30 m cells with ≥ 3 people in the last 5 min (§8.7) |
+| GET    | `/festival/heatmap`                | `[{ h3, lat, lng, people }]`: H3 cells (res. 11) with ≥ 3 people in the last 5 min (§8.7) |
 | GET    | `/actuator/health/{liveness,readiness}` | ACA probes                          |
 | POST   | `/internal/test/tokens`           | **Load tests only** (`LOADTEST_ENABLED=true`, internal ingress, shared secret): tokens for `synthetic=true` users (§17.2) |
 

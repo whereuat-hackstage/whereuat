@@ -69,9 +69,8 @@ whereuat:
       - { lat: 43.961928, lng: 28.645679 }
       - { lat: 43.965320, lng: 28.647361 }
       - { lat: 43.966989, lng: 28.641154 }
-    # Corner A of the 3D model, so heatmap cells line up with the map
-    origin: { lat: 43.964127, lng: 28.639494 }
-    cell-size: 30
+    # Uber H3 hexagons. Resolution 11: ~29 m sides, ~2,300 m² here; the closest to the 30 m cells asked in #28
+    resolution: 11
     min-people: 3
     window: 5m
     interval: 30s

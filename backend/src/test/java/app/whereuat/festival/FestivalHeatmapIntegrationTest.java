@@ -45,9 +45,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "whereuat.festival.interval=1h"
 })
 class FestivalHeatmapIntegrationTest {
-    // Corner A of the model, the grid origin; metres per degree as in the 3D export.
-    private static final double ORIGIN_LAT = 43.964127;
-    private static final double ORIGIN_LNG = 28.639494;
+    // Test users stand a few metres from the centre of a known H3 cell: Stage A's, or one 120 m east of it.
+    private static final double STAGE_A_LAT = 43.963632;
+    private static final double STAGE_A_LNG = 28.641041;
 
     @Container
     @ServiceConnection(name = "redis")
@@ -75,7 +75,12 @@ class FestivalHeatmapIntegrationTest {
     LocationService locations;
 
     @Autowired
+    FestivalArea area;
+
+    @Autowired
     Clock clock;
+
+    private String stageA;
 
     private record TestUser(String id, String token) {
     }
@@ -83,32 +88,36 @@ class FestivalHeatmapIntegrationTest {
     @BeforeEach
     void startEmpty() {
         redis.delete(List.of(FestivalStore.CELLS, FestivalStore.SEEN, FestivalStore.HEATMAP, FestivalStore.LOCK));
+        stageA = area.cellOf(STAGE_A_LAT, STAGE_A_LNG);
     }
 
     @Test
     void onlyCellsWithAtLeastThreePeopleAreShown() throws Exception {
-        // Cell (4, -2), centre 135 m east and 45 m south of corner A: near Stage A
-        record("a1", 131, -41);
-        record("a2", 135, -45);
-        record("a3", 139, -49);
-        // Cell (12, -2): two people only
-        record("b1", 371, -41);
-        record("b2", 379, -49);
+        record("a1", stageA, -4, 4);
+        record("a2", stageA, 0, 0);
+        record("a3", stageA, 4, -4);
+        // Two people only
+        var east = area.cellOf(STAGE_A_LAT, STAGE_A_LNG + 120 / 80_140.0);
+        assertThat(east).isNotEqualTo(stageA);
+        record("b1", east, -3, 3);
+        record("b2", east, 3, -3);
 
         worker.recompute();
 
+        var centre = area.centreOf(stageA);
         as(newUser(), get("/festival/heatmap")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].h3").value(stageA))
                 .andExpect(jsonPath("$.data[0].people").value(3))
-                .andExpect(jsonPath("$.data[0].lat").value(closeTo(ORIGIN_LAT - 45 / 111_132.0, 1e-6)))
-                .andExpect(jsonPath("$.data[0].lng").value(closeTo(ORIGIN_LNG + 135 / 80_140.0, 1e-6)));
+                .andExpect(jsonPath("$.data[0].lat").value(closeTo(centre.lat(), 1e-6)))
+                .andExpect(jsonPath("$.data[0].lng").value(closeTo(centre.lng(), 1e-6)));
     }
 
     @Test
     void positionsOlderThanTheWindowAreDroppedAndNotCounted() throws Exception {
-        record("fresh1", 135, -45);
-        record("fresh2", 135, -45);
-        store.record("stale", at(135, -45, clock.instant().minus(Duration.ofMinutes(6))));
+        record("fresh1", stageA, 0, 0);
+        record("fresh2", stageA, 0, 0);
+        store.record("stale", at(stageA, 0, 0, clock.instant().minus(Duration.ofMinutes(6))));
 
         worker.recompute();
 
@@ -119,7 +128,8 @@ class FestivalHeatmapIntegrationTest {
 
     @Test
     void positionsOutsideTheFestivalAreIgnored() {
-        record("outside", -200, 0);
+        // West of the fence
+        store.record("outside", new Member.Location(43.964127, 28.637000, null, null, clock.instant()));
 
         assertThat(redis.opsForHash().size(FestivalStore.CELLS)).isZero();
     }
@@ -127,7 +137,7 @@ class FestivalHeatmapIntegrationTest {
     @Test
     void locationsSentByPhonesAreCounted() throws Exception {
         for (int i = 0; i < 3; i++) {
-            var position = at(135, -45, clock.instant());
+            var position = at(stageA, 0, 0, clock.instant());
             locations.ingest("phone" + i, new LocationMessage(position.lat(), position.lng(), 5.0, 80));
         }
 
@@ -139,7 +149,7 @@ class FestivalHeatmapIntegrationTest {
     @Test
     void deletingTheAccountRemovesTheUserFromTheHeatmap() throws Exception {
         var user = newUser();
-        record(user.id(), 135, -45);
+        record(user.id(), stageA, 0, 0);
 
         as(user, delete("/me")).andExpect(status().isOk());
 
@@ -162,13 +172,15 @@ class FestivalHeatmapIntegrationTest {
         assertThat(redis.hasKey(FestivalStore.HEATMAP)).isTrue();
     }
 
-    private void record(String userId, double eastMetres, double northMetres) {
-        store.record(userId, at(eastMetres, northMetres, clock.instant()));
+    private void record(String userId, String cell, double eastMetres, double northMetres) {
+        store.record(userId, at(cell, eastMetres, northMetres, clock.instant()));
     }
 
-    private static Member.Location at(double eastMetres, double northMetres, Instant time) {
-        return new Member.Location(ORIGIN_LAT + northMetres / 111_132.0, ORIGIN_LNG + eastMetres / 80_140.0, null,
-                null, time);
+    /** A position the given metres east and north of the cell's centre; a few metres keeps it in the cell. */
+    private Member.Location at(String cell, double eastMetres, double northMetres, Instant time) {
+        var centre = area.centreOf(cell);
+        return new Member.Location(centre.lat() + northMetres / 111_132.0, centre.lng() + eastMetres / 80_140.0,
+                null, null, time);
     }
 
     private TestUser newUser() {

@@ -13,8 +13,11 @@ public class HeatmapController {
     private final FestivalStore store;
     private final FestivalArea area;
 
-    /** A shown heatmap cell: its centre and how many people were in it during the window. */
-    public record HeatCell(double lat, double lng, int people) {
+    /**
+     * A shown heatmap cell: its H3 address (the app can draw the hexagon from it), its centre and how many people
+     * were in it during the window.
+     */
+    public record HeatCell(String h3, double lat, double lng, int people) {
     }
 
     @GetMapping("/festival/heatmap")
@@ -22,7 +25,7 @@ public class HeatmapController {
         return BaseResponse.ok(store.heatmap().entrySet().stream()
                 .map(entry -> {
                     var centre = area.centreOf(entry.getKey());
-                    return new HeatCell(centre.lat(), centre.lng(), entry.getValue());
+                    return new HeatCell(entry.getKey(), centre.lat(), centre.lng(), entry.getValue());
                 })
                 .toList());
     }
