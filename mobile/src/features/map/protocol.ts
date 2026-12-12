@@ -14,8 +14,25 @@ export type PageMessage =
   | { type: 'selectionCleared' }
   | { type: 'viewModeChanged'; mode: ViewMode };
 
+/**
+ * A person on the live map (#13). `me`: our own position, drawn blue. `stale`: no update for a
+ * while, drawn grey.
+ */
+export type MemberPin = {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  me: boolean;
+  stale: boolean;
+};
+
 /** Sent by the app with `injectJavaScript`, received by `window.whereuat.receive`. */
-export type AppMessage = { type: 'clearSelection' } | { type: 'setViewMode'; mode: ViewMode };
+export type AppMessage =
+  | { type: 'clearSelection' }
+  | { type: 'setViewMode'; mode: ViewMode }
+  | { type: 'setMembers'; members: MemberPin[] }
+  | { type: 'focus'; lat: number; lng: number };
 
 export function parsePageMessage(data: string): PageMessage | null {
   try {

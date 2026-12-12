@@ -6,6 +6,7 @@ import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw';
 
 import { onAppMessage, send } from './bridge';
 import { FESTIVAL_CENTER } from './festival';
+import { addMembers, focusOn, setMembers } from './members';
 import { addModel } from './model';
 import { addPlaces, clearSelection, LABEL_LAYER } from './places';
 import { addViewControls, setViewMode } from './view';
@@ -34,6 +35,7 @@ map.once('load', () => {
   // Above the place polygons, below their names.
   addModel(map, LABEL_LAYER);
   addViewControls(map);
+  addMembers(map);
   onAppMessage((message) => {
     switch (message.type) {
       case 'clearSelection':
@@ -41,6 +43,12 @@ map.once('load', () => {
         break;
       case 'setViewMode':
         setViewMode(map, message.mode);
+        break;
+      case 'setMembers':
+        setMembers(map, message.members);
+        break;
+              case 'focus':
+        focusOn(map, message.lat, message.lng);
         break;
     }
   });
