@@ -9,6 +9,17 @@
     <maven.compiler.release>21</maven.compiler.release>
   </properties>
   <dependencies>
+    <!-- Hourly Redis export (#8): managed identity tokens and a user delegation SAS for the backup container. -->
+    <dependency>
+      <groupId>com.azure</groupId>
+      <artifactId>azure-identity</artifactId>
+      <version>1.19.0</version>
+    </dependency>
+    <dependency>
+      <groupId>com.azure</groupId>
+      <artifactId>azure-storage-blob</artifactId>
+      <version>12.37.2</version>
+    </dependency>
     <dependency>
       <groupId>com.microsoft.azure.functions</groupId>
       <artifactId>azure-functions-java-library</artifactId>

@@ -3,6 +3,7 @@ package app.whereuat.user;
 import app.whereuat.common.ApiException;
 import app.whereuat.common.BaseResponse;
 import app.whereuat.auth.SessionsRevokedEvent;
+import app.whereuat.festival.FestivalStore;
 import app.whereuat.group.GroupService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +25,7 @@ public class MeController {
     private final UserStore userStore;
     private final GroupService groupService;
     private final ApplicationEventPublisher events;
+    private final FestivalStore festivalStore;
 
     public record UserProfile(String id, String username, String email, Instant createdAt, Instant emailVerifiedAt) {
     }
@@ -39,6 +41,7 @@ public class MeController {
     public BaseResponse<Void> delete(@AuthenticationPrincipal Jwt jwt) {
         var user = currentUser(jwt);
         groupService.leaveAll(user.id());
+        festivalStore.forget(user.id());
         userStore.delete(user);
         events.publishEvent(SessionsRevokedEvent.all(user.id()));
         log.info("Deleted user {}", user.id());

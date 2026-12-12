@@ -32,6 +32,7 @@
 		<azure-communication-email.version>1.2.1</azure-communication-email.version>
 		<azure-identity.version>1.19.0</azure-identity.version>
 		<redis-authx-entraid.version>0.2.0</redis-authx-entraid.version>
+		<h3.version>4.5.1</h3.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -90,6 +91,12 @@
 			<groupId>redis.clients.authentication</groupId>
 			<artifactId>redis-authx-entraid</artifactId>
 			<version>${redis-authx-entraid.version}</version>
+		</dependency>
+		<dependency>
+			<!-- Uber's H3 hexagonal grid for the festival heatmap (design §8.7); ships native libraries for Linux, macOS and Windows -->
+			<groupId>com.uber</groupId>
+			<artifactId>h3</artifactId>
+			<version>${h3.version}</version>
 		</dependency>
 
 		<dependency>

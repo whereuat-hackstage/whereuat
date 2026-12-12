@@ -1,0 +1,144 @@
+# Tests on every pull request; on main, deploys the backend and the QR Function to Azure (#16).
+# Infrastructure changes are not applied here: they go through `azd provision` from infra/ (design §1, infra/README.md).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Never cancel a run on main: it may be deploying.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      # Integration tests use Testcontainers (Docker is available on the runner).
+      - run: ./mvnw -B test
+
+  functions:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: functions/qr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: functions/qr/pom.xml
+      - run: mvn -B test
+
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # The unit tests run TypeScript with --experimental-strip-types (Node 22.15+).
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run test:groups
+      - run: npm run test:invite
+
+  loadgen:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: loadgen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: loadgen/pom.xml
+      - run: ./mvnw -B test
+
+  deploy:
+    # A push to main, or a manual run on main (e.g. to redeploy without a new commit).
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [backend, functions]
+    runs-on: ubuntu-latest
+    # The deploy identity's federated credential only trusts this environment (infra/resources.bicep).
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME }}
+      AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: functions/qr/pom.xml
+      # Pinned to commits: these two actions handle the OIDC token of the deploy identity.
+      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2.3.1
+        with:
+          client-id: ${{ vars.AZURE_DEPLOY_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: Azure/setup-azd@413f112a14d9b57e38ed09d704c451124cd4ff08 # v2.4.1
+      - name: Select the azd environment
+        run: |
+          azd config set auth.useAzCliAuth true
+          azd env new "$AZURE_ENV_NAME" --subscription "$AZURE_SUBSCRIPTION_ID" --location "$AZURE_LOCATION" --no-prompt
+          # Outputs of the last `azd provision` (registry, app names); nothing is provisioned here.
+          azd env refresh --no-prompt
+      - name: Deploy backend and QR Function
+        run: azd deploy --all --no-prompt
+      - name: Check the new backend revision is live and ready
+        run: |
+          # Single revision mode keeps the old revision serving until the new one is ready, so a healthy URL alone
+          # doesn't prove the deploy worked: wait for the latest revision to be ready with the image just pushed.
+          rg=$(azd env get-value AZURE_RESOURCE_GROUP)
+          image=$(azd env get-value SERVICE_BACKEND_IMAGE_NAME)
+          url=$(azd env get-value BACKEND_URL)
+          app=$(az containerapp list -g "$rg" --query "[?tags.\"azd-service-name\"=='backend'].name | [0]" -o tsv)
+          for _ in $(seq 1 30); do
+            state=$(az containerapp show -g "$rg" -n "$app" -o json)
+            latest=$(jq -r .properties.latestRevisionName <<<"$state")
+            ready=$(jq -r .properties.latestReadyRevisionName <<<"$state")
+            live=$(az containerapp revision show -g "$rg" -n "$app" --revision "$ready" \
+              --query "properties.template.containers[0].image" -o tsv)
+            if [ "$latest" = "$ready" ] && [ "$live" = "$image" ] \
+              && [[ "$(curl -fsS "$url/actuator/health/readiness" || true)" == *'"UP"'* ]]; then
+              echo "Live: $ready ($image) at $url"
+              exit 0
+            fi
+            echo "Waiting: latest=$latest ready=$ready image=$live"
+            sleep 10
+          done
+          echo "The new revision did not become ready with $image" >&2
+          exit 1
