@@ -9,10 +9,12 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p map-web",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run lint && npm run typecheck && npm run format:check"
+    "check": "npm run lint && npm run typecheck && npm run format:check",
+    "map:build": "vite build --config map-web/vite.config.mts",
+    "map:dev": "vite --config map-web/vite.config.mts"
   },
   "dependencies": {
     "@expo/ui": "~58.1.2",
@@ -37,14 +39,20 @@
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
     "react-native-web": "~0.21.4",
+    "react-native-webview": "14.0.1",
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "@types/three": "^0.187.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
     "eslint-config-prettier": "^10.2.0",
+    "maplibre-gl": "^6.22.0",
     "prettier": "^3.10.2",
-    "typescript": "~6.0.3"
+    "three": "^0.187.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4"
   }
 }

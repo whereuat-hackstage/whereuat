@@ -1,0 +1,27 @@
+import 'maplibre-gl/dist/maplibre-gl.css';
+import './style.css';
+
+import { Map, setWorkerUrl } from 'maplibre-gl';
+import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw';
+
+import { send } from './bridge';
+import { FESTIVAL_CENTER } from './festival';
+
+// The page is a single HTML string inside the app, so there is no worker file next to it to load.
+setWorkerUrl(URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' })));
+
+// Whole world for now, with online tiles. Later: restrict to the festival and go offline (#29).
+const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
+
+window.addEventListener('error', (event) => send({ type: 'error', message: event.message }));
+
+const map = new Map({
+  container: 'map',
+  style: STYLE_URL,
+  center: FESTIVAL_CENTER,
+  zoom: 15,
+  attributionControl: { compact: true },
+});
+
+map.once('load', () => send({ type: 'ready' }));
+map.on('error', (event) => send({ type: 'error', message: event.error.message }));

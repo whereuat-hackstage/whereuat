@@ -4,3 +4,4 @@ dist
 android
 ios
 package-lock.json
+*.generated.ts

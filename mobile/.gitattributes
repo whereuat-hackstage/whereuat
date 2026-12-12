@@ -1,0 +1,2 @@
+# Built from map-web/ by `npm run map:build`.
+src/features/map/mapPage.generated.ts linguist-generated=true -diff

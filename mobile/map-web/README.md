@@ -1,0 +1,34 @@
+# map-web: the festival map page
+
+The page shown in the app's map screen (issues #29, #30). It is a small Vite + TypeScript project
+with MapLibre GL JS (and, later, three.js for the 3D model). It is built into **one HTML file** and
+embedded in the app as a string, so it needs no server and works in Expo Go and in dev builds.
+
+## Commands (run from `mobile/`)
+
+| Command             | What it does                                                                             |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run map:dev`   | Serves the page at `http://localhost:5173` for working on it in a desktop browser        |
+| `npm run map:build` | Builds `map-web/dist/index.html` and regenerates `src/features/map/mapPage.generated.ts` |
+
+After changing anything in `map-web/`, run `npm run map:build` and commit the regenerated
+`mapPage.generated.ts` with your change. The app only sees the generated file.
+
+## Messages between the app and the page
+
+Types live in [`src/features/map/protocol.ts`](../src/features/map/protocol.ts), shared by both sides.
+
+Page → app (`window.ReactNativeWebView.postMessage(JSON.stringify(message))`):
+
+| Message                      | When                    |
+| ---------------------------- | ----------------------- |
+| `{ type: 'ready' }`          | The base map has loaded |
+| `{ type: 'error', message }` | A map or script error   |
+
+## Notes
+
+- Base map: whole world from OpenFreeMap (online tiles) for now. It will be restricted to the
+  festival and switched to the offline `basemap.png` later.
+- MapLibre runs its tile parsing in a Web Worker. The worker script is inlined in the page and
+  started from a blob URL (`setWorkerUrl` in `src/main.ts`), which is why the WebView gets an https
+  `baseUrl` instead of `about:blank`.
