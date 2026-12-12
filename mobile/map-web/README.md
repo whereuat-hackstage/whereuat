@@ -20,10 +20,24 @@ Types live in [`src/features/map/protocol.ts`](../src/features/map/protocol.ts),
 
 Page → app (`window.ReactNativeWebView.postMessage(JSON.stringify(message))`):
 
-| Message                      | When                    |
-| ---------------------------- | ----------------------- |
-| `{ type: 'ready' }`          | The base map has loaded |
-| `{ type: 'error', message }` | A map or script error   |
+| Message                          | When                                                 |
+| -------------------------------- | ---------------------------------------------------- |
+| `{ type: 'ready' }`              | The base map and the festival places have loaded     |
+| `{ type: 'error', message }`     | A map or script error                                |
+| `{ type: 'placeTapped', place }` | A place was tapped: `{ id, name, category, center }` |
+| `{ type: 'selectionCleared' }`   | Empty ground was tapped while a place was selected   |
+
+App → page (`injectJavaScript(toPageScript(message))`, which calls `window.whereuat.receive`):
+
+| Message                      | Effect                                 |
+| ---------------------------- | -------------------------------------- |
+| `{ type: 'clearSelection' }` | Removes the selected place's highlight |
+
+## Festival places
+
+`data/beach-please.geojson` comes from the 3D export (`beach-please-export.zip`): one polygon per
+object, with the same ids as the objects in the 3D model (e.g. `Stage_A`). Categories, their labels
+and colours are in [`src/features/map/places.ts`](../src/features/map/places.ts).
 
 ## Notes
 

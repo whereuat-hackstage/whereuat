@@ -4,8 +4,9 @@ import './style.css';
 import { Map, setWorkerUrl } from 'maplibre-gl';
 import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw';
 
-import { send } from './bridge';
+import { onAppMessage, send } from './bridge';
 import { FESTIVAL_CENTER } from './festival';
+import { addPlaces, clearSelection } from './places';
 
 // The page is a single HTML string inside the app, so there is no worker file next to it to load.
 setWorkerUrl(URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' })));
@@ -19,9 +20,19 @@ const map = new Map({
   container: 'map',
   style: STYLE_URL,
   center: FESTIVAL_CENTER,
-  zoom: 15,
+  zoom: 15.5,
   attributionControl: { compact: true },
 });
 
-map.once('load', () => send({ type: 'ready' }));
+map.once('load', () => {
+  addPlaces(map);
+  onAppMessage((message) => {
+    switch (message.type) {
+      case 'clearSelection':
+        clearSelection(map);
+        break;
+    }
+  });
+  send({ type: 'ready' });
+});
 map.on('error', (event) => send({ type: 'error', message: event.error.message }));

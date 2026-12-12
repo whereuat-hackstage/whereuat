@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import mapPage from './mapPage.generated';
-import { parsePageMessage } from './protocol';
+import { PlaceCard } from './PlaceCard';
+import { type Place } from './places';
+import { type AppMessage, parsePageMessage, toPageScript } from './protocol';
 
 type Status = { kind: 'loading' } | { kind: 'ready' } | { kind: 'failed'; message: string };
 
@@ -12,7 +14,13 @@ const PAGE_BASE_URL = 'https://map.whereuat.local/';
 
 /** The festival map: a MapLibre page bundled in the app (map-web/), shown in a WebView. */
 export function FestivalMap() {
+  const webView = useRef<Pick<WebView, 'injectJavaScript'> | null>(null);
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
+  const [selected, setSelected] = useState<Place | null>(null);
+
+  function sendToPage(message: AppMessage) {
+    webView.current?.injectJavaScript(toPageScript(message));
+  }
 
   function onMessage(event: WebViewMessageEvent) {
     const message = parsePageMessage(event.nativeEvent.data);
@@ -27,12 +35,28 @@ export function FestivalMap() {
           current.kind === 'ready' ? current : { kind: 'failed', message: message.message },
         );
         break;
+      case 'placeTapped':
+        setSelected(message.place);
+        break;
+      case 'selectionCleared':
+        setSelected(null);
+        break;
     }
+  }
+
+  function closePlace() {
+    setSelected(null);
+    sendToPage({ type: 'clearSelection' });
   }
 
   return (
     <View style={styles.container}>
       <WebView
+        // WebView's typings default its props generic to `undefined`, which makes `WebView` (and a
+        // RefObject of it) unusable as a type. A callback ref keeping only what we call works.
+        ref={(instance) => {
+          webView.current = instance;
+        }}
         style={styles.webView}
         source={{ html: mapPage, baseUrl: PAGE_BASE_URL }}
         originWhitelist={['*']}
@@ -49,6 +73,7 @@ export function FestivalMap() {
           )}
         </View>
       )}
+      {selected && <PlaceCard place={selected} onClose={closePlace} />}
     </View>
   );
 }
