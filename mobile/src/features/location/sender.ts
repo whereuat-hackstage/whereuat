@@ -1,5 +1,6 @@
 import * as Battery from 'expo-battery';
 import { type LocationObject } from 'expo-location';
+import { create } from 'zustand';
 
 import { realtime } from '@/realtime/stomp-client';
 
@@ -16,6 +17,11 @@ let latest: LocationObject | null = null;
 let lastSentAt = 0;
 /** Bumped by reset(): a send that started before logout must not go out after it. */
 let generation = 0;
+
+export type MyPosition = { lat: number; lng: number; acc: number | null; ts: number };
+
+/** Our own latest GPS fix, for the map's "you" dot (#13). Null until the first fix. */
+export const useMyPosition = create<{ position: MyPosition | null }>()(() => ({ position: null }));
 
 /** Battery 0–100, or undefined where the device can't tell (e.g. simulators report -1). */
 async function batteryPercent(): Promise<number | undefined> {
@@ -34,6 +40,14 @@ async function batteryPercent(): Promise<number | undefined> {
 export const locationSender = {
   update(location: LocationObject): void {
     latest = location;
+    useMyPosition.setState({
+      position: {
+        lat: location.coords.latitude,
+        lng: location.coords.longitude,
+        acc: location.coords.accuracy,
+        ts: location.timestamp,
+      },
+    });
     void locationSender.flush();
   },
 
@@ -67,5 +81,6 @@ export const locationSender = {
     generation += 1;
     latest = null;
     lastSentAt = 0;
+    useMyPosition.setState({ position: null });
   },
 };
