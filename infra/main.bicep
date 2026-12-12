@@ -41,6 +41,9 @@ param budgetStartDate string = '2026-12-01'
 @description('GitHub repository whose main branch deploys and tears down through OIDC')
 param githubRepository string = 'whereuat-hackstage/whereuat'
 
+@description('GitHub OIDC subjects can use ids instead of names (gh api repos/OWNER/REPO: owner.id, id)')
+param githubRepositoryIds string = 'whereuat-hackstage@368142224/whereuat@1493641024'
+
 var tags = {
   'azd-env-name': environmentName
   project: 'whereuat'
@@ -79,6 +82,7 @@ module resources 'resources.bicep' = {
     redisSku: redisSku
     budgetStartDate: budgetStartDate
     githubRepository: githubRepository
+    githubRepositoryIds: githubRepositoryIds
   }
 }
 
