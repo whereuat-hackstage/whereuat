@@ -26,9 +26,13 @@ class RedisExporterTest {
             + "Microsoft.Cache/redisEnterprise/redis/databases/default";
 
     private final HttpServer arm = server();
-    private final Deque<String> pollReplies = new ArrayDeque<>();
+    private record Reply(int status, String body) {
+    }
+
+    private final Deque<Reply> pollReplies = new ArrayDeque<>();
     private final CopyOnWriteArrayList<String> requests = new CopyOnWriteArrayList<>();
     private int startStatus = 202;
+    private String operationHeader = "Azure-AsyncOperation";
 
     @AfterEach
     void stop() {
@@ -37,8 +41,8 @@ class RedisExporterTest {
 
     @Test
     void startsTheExportIntoTheHourFolderAndWaitsForTheOperation() throws Exception {
-        pollReplies.add("{\"status\":\"InProgress\"}");
-        pollReplies.add("{\"status\":\"Succeeded\"}");
+        pollReplies.add(new Reply(200, "{\"status\":\"InProgress\"}"));
+        pollReplies.add(new Reply(200, "{\"status\":\"Succeeded\"}"));
 
         var folder = exporter().export();
 
@@ -50,10 +54,37 @@ class RedisExporterTest {
 
     @Test
     void aFailedExportFailsTheRun() {
-        pollReplies.add("{\"status\":\"Failed\",\"error\":{\"code\":\"StorageError\"}}");
+        pollReplies.add(new Reply(200, "{\"status\":\"Failed\",\"error\":{\"code\":\"StorageError\"}}"));
 
         var failure = assertThrows(IllegalStateException.class, () -> exporter().export());
         assertTrue(failure.getMessage().contains("ended with Failed") && failure.getMessage().contains("StorageError"));
+    }
+
+    @Test
+    void throttlingAndServerErrorsWhilePollingAreRetried() throws Exception {
+        pollReplies.add(new Reply(429, ""));
+        pollReplies.add(new Reply(503, "{\"error\":{\"code\":\"ServiceUnavailable\"}}"));
+        pollReplies.add(new Reply(200, "{\"status\":\"Succeeded\"}"));
+
+        assertEquals("2026-12-12-18", exporter().export());
+        assertEquals(4, requests.size(), "start + three polls");
+    }
+
+    @Test
+    void aLocationOperationThatEndsWithAnEmptyNoContentSucceeds() throws Exception {
+        operationHeader = "Location";
+        pollReplies.add(new Reply(202, ""));
+        pollReplies.add(new Reply(204, ""));
+
+        assertEquals("2026-12-12-18", exporter().export());
+    }
+
+    @Test
+    void aClientErrorWhilePollingFailsTheRun() {
+        pollReplies.add(new Reply(404, "{\"error\":{\"code\":\"NotFound\"}}"));
+
+        var failure = assertThrows(IllegalStateException.class, () -> exporter().export());
+        assertTrue(failure.getMessage().contains("HTTP 404"));
     }
 
     @Test
@@ -81,12 +112,12 @@ class RedisExporterTest {
                         + exchange.getRequestHeaders().getFirst("Authorization") + (body.isEmpty() ? "" : " " + body));
                 if (exchange.getRequestMethod().equals("POST")) {
                     var port = exchange.getLocalAddress().getPort();
-                    exchange.getResponseHeaders().add("Azure-AsyncOperation", "http://127.0.0.1:" + port + "/operations/1");
+                    exchange.getResponseHeaders().add(operationHeader, "http://127.0.0.1:" + port + "/operations/1");
                     exchange.sendResponseHeaders(startStatus, -1);
                 } else {
-                    var reply = pollReplies.isEmpty() ? "{\"status\":\"Succeeded\"}" : pollReplies.poll();
-                    var bytes = reply.getBytes(StandardCharsets.UTF_8);
-                    exchange.sendResponseHeaders(200, bytes.length);
+                    var reply = pollReplies.isEmpty() ? new Reply(200, "{\"status\":\"Succeeded\"}") : pollReplies.poll();
+                    var bytes = reply.body().getBytes(StandardCharsets.UTF_8);
+                    exchange.sendResponseHeaders(reply.status(), bytes.length == 0 ? -1 : bytes.length);
                     exchange.getResponseBody().write(bytes);
                 }
                 exchange.close();

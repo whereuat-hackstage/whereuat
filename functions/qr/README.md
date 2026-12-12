@@ -86,7 +86,8 @@ Check any edge logs separately.
 
 A timer (`0 0 * * * *`, UTC) exports the Azure Managed Redis database to `redis-backups/{yyyy-MM-dd-HH}/` in the
 Function's storage account (design §6.4). The Function's managed identity calls the AMR `export` action (Contributor
-on the cache) and signs a 1-hour user delegation SAS for the folder (Storage Blob Data Owner). A lifecycle rule
+on the cache) and signs a 2-hour user delegation SAS for the folder (Storage Blob Data Owner) with the permissions
+AMR export requires (`racwdtm`; AMR also refuses a SAS that ends less than 1 h ahead). A lifecycle rule
 deletes exports older than 24 h. A failed export is logged as `SEVERE` (`Redis export failed: …`, SAS signature
 removed) and fails the run, which is what the alert in #25 watches. Settings, all set by `infra/`:
 `REDIS_DATABASE_ID`, `BACKUP_BLOB_ENDPOINT`, `BACKUP_CONTAINER`.
@@ -105,13 +106,27 @@ Expected loss: up to 1 h of sign-ups and group changes; locations come back with
 
 1. If the cache is gone, recreate it from the templates (`azd provision`), never by hand: same SKU and OSS cluster
    policy.
-2. Pick the latest export: `az storage blob list --account-name <storage> -c redis-backups --auth-mode login -o table`.
-3. Create a read SAS for that blob (`az storage blob generate-sas --as-user --auth-mode login --permissions r
-   --expiry <+1h> --full-uri …`) and import it. **This flushes the target database first.**
+2. Pick the latest export folder: `az storage blob list --account-name <storage> -c redis-backups --auth-mode login
+   --query "[].name" -o tsv`. A cache with several shards writes **one `.rdb.gz` per shard** into the folder; the
+   import needs all of them.
+3. Import every file of the folder. AMR wants a SAS with `read` + `add` that still has **at least 1 h** left when it
+   checks it (and a start time, if any, at least 15 min in the past), so sign one for 2 h without a start time.
+   **The import flushes the target database first.**
 
    ```sh
-   az redisenterprise database import --cluster-name <cache> -g rg-whereuat --sas-uris "<blob SAS URI>"
+   storage=<storage>; cache=<cache>; folder=<yyyy-MM-dd-HH>
+   expiry=$(date -u -d '+2 hours' +%Y-%m-%dT%H:%MZ)   # macOS: date -u -v+2H +%Y-%m-%dT%H:%MZ
+   sas=$(az storage container generate-sas --account-name "$storage" -n redis-backups --as-user --auth-mode login \
+     --permissions ra --expiry "$expiry" -o tsv)
+   uris=$(az storage blob list --account-name "$storage" -c redis-backups --prefix "$folder/" --auth-mode login \
+     --query "[].name" -o tsv | while read -r name; do
+       echo "https://$storage.blob.core.windows.net/redis-backups/$name?$sas"; done)
+   echo "$uris" | wc -l   # one per shard
+   az redisenterprise database import --cluster-name "$cache" -g rg-whereuat --sas-uris $uris
    ```
+
+   Signing a user delegation SAS needs a data role on the storage account (e.g. Storage Blob Data Contributor) for
+   whoever runs this.
 
 4. Restart the backend revision so near-caches and pub/sub subscriptions start clean
    (`az containerapp revision restart …`). Clients reconnect and resend their locations.

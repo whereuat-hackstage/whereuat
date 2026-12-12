@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 /**
  * Starts the export of the Azure Managed Redis database to {@code redis-backups/{yyyy-MM-dd-HH}} and waits for it
  * to finish (design §6.4). A failure throws, so the run is marked failed and the error reaches App Insights (#25).
+ * Throttling (429), server errors and network errors while polling are retried until the timeout.
  */
 final class RedisExporter {
     static final String API_VERSION = "2025-07-01";
@@ -56,28 +57,50 @@ final class RedisExporter {
         if (start.statusCode() != 202) {
             throw new IllegalStateException("Redis export was rejected: HTTP " + start.statusCode() + " " + start.body());
         }
-        var operation = start.headers().firstValue("Azure-AsyncOperation")
-                .or(() -> start.headers().firstValue("Location"))
+        var asyncOperation = start.headers().firstValue("Azure-AsyncOperation");
+        var operation = asyncOperation.or(() -> start.headers().firstValue("Location"))
                 .orElseThrow(() -> new IllegalStateException("Redis export accepted without an operation to poll"));
         var deadline = System.nanoTime() + timeout.toNanos();
+        var lastProblem = "no reply yet";
         while (System.nanoTime() < deadline) {
             Thread.sleep(pollInterval.toMillis());
-            var poll = http.send(request(URI.create(operation)).GET().build(), HttpResponse.BodyHandlers.ofString());
-            if (poll.statusCode() == 202) {
+            HttpResponse<String> poll;
+            try {
+                poll = http.send(request(URI.create(operation)).GET().build(), HttpResponse.BodyHandlers.ofString());
+            } catch (IOException exception) {
+                // The export goes on in Azure whatever happens to one poll.
+                lastProblem = exception.toString();
+                continue;
+            }
+            var code = poll.statusCode();
+            if (code == 202) {
+                continue;
+            }
+            if (code == 429 || code >= 500) {
+                lastProblem = "HTTP " + code;
                 continue;
             }
             var matcher = STATUS.matcher(poll.body());
-            var status = matcher.find() ? matcher.group(1) : (poll.statusCode() == 200 ? "Succeeded" : "Unknown");
+            String status;
+            if (matcher.find()) {
+                status = matcher.group(1);
+            } else if (asyncOperation.isEmpty() && (code == 200 || code == 204)) {
+                // A Location URL answers 202 while running and 200/204, possibly without a body, once done.
+                status = "Succeeded";
+            } else {
+                status = "Unknown";
+            }
             switch (status) {
                 case "Succeeded" -> {
                     return folder;
                 }
                 case "Failed", "Canceled", "Unknown" -> throw new IllegalStateException(
-                        "Redis export to " + folder + " ended with " + status + ": " + poll.body());
+                        "Redis export to " + folder + " ended with " + status + " (HTTP " + code + "): " + poll.body());
                 default -> { }
             }
         }
-        throw new IllegalStateException("Redis export to " + folder + " did not finish within " + timeout);
+        throw new IllegalStateException("Redis export to " + folder + " did not finish within " + timeout
+                + " (last polling problem: " + lastProblem + ")");
     }
 
     private HttpRequest.Builder request(URI uri) {

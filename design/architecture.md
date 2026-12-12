@@ -308,8 +308,9 @@ Details:
 - **Restore runbook:**
   1. Re-deploy the cache from the Bicep template (same SKU and cluster policy); never
      recreate it by hand.
-  2. Run `az redisenterprise database import --cluster-name … --sas-uris <latest export>`.
-     This **flushes the target first**.
+  2. Run `az redisenterprise database import --cluster-name … --sas-uris <…>` with **every**
+     `.rdb.gz` of the latest export folder (one per shard), signed `read` + `add` with at
+     least 1 h left (exact commands: `functions/qr/README.md`). This **flushes the target first**.
   3. Restart backend replicas so near-caches are rebuilt. Clients reconnect and resend
      locations automatically.
   - Expected data loss: up to 1 h of user and group changes (sign-ups, joins, leaves).

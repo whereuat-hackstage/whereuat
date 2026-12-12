@@ -23,37 +23,40 @@ import java.util.logging.Level;
  */
 public class RedisExportFunction {
     private static final URI ARM = URI.create("https://management.azure.com");
-    private static final Duration SAS_LIFETIME = Duration.ofHours(1);
+    // AMR refuses a SAS that ends less than 1 h after it checks it; 2 h covers the export's 20 min timeout.
+    private static final Duration SAS_LIFETIME = Duration.ofHours(2);
 
     @FunctionName("RedisExport")
     public void run(@TimerTrigger(name = "timer", schedule = "0 0 * * * *") String timer, ExecutionContext context)
             throws Exception {
-        var databaseId = required("REDIS_DATABASE_ID");
-        var blobEndpoint = required("BACKUP_BLOB_ENDPOINT");
-        var container = System.getenv().getOrDefault("BACKUP_CONTAINER", "redis-backups");
-        var credential = new DefaultAzureCredentialBuilder().build();
-        var blobs = new BlobServiceClientBuilder().endpoint(blobEndpoint).credential(credential).buildClient();
-        var containerClient = blobs.getBlobContainerClient(container);
-
-        var exporter = new RedisExporter(ARM, databaseId,
-                () -> credential.getTokenSync(new TokenRequestContext().addScopes("https://management.azure.com/.default"))
-                        .getToken(),
-                folder -> {
-                    var now = OffsetDateTime.now();
-                    var key = blobs.getUserDelegationKey(now.minusMinutes(5), now.plus(SAS_LIFETIME));
-                    var permissions = new BlobContainerSasPermission().setReadPermission(true)
-                            .setWritePermission(true).setCreatePermission(true).setListPermission(true);
-                    var sas = containerClient.generateUserDelegationSas(
-                            new BlobServiceSasSignatureValues(now.plus(SAS_LIFETIME), permissions), key);
-                    return containerClient.getBlobContainerUrl() + "/" + folder + "?" + sas;
-                },
-                Clock.systemUTC(), Duration.ofSeconds(15), Duration.ofMinutes(20));
         try {
+            var databaseId = required("REDIS_DATABASE_ID");
+            var blobEndpoint = required("BACKUP_BLOB_ENDPOINT");
+            var container = System.getenv().getOrDefault("BACKUP_CONTAINER", "redis-backups");
+            var credential = new DefaultAzureCredentialBuilder().build();
+            var blobs = new BlobServiceClientBuilder().endpoint(blobEndpoint).credential(credential).buildClient();
+            var containerClient = blobs.getBlobContainerClient(container);
+
+            var exporter = new RedisExporter(ARM, databaseId,
+                    () -> credential.getTokenSync(new TokenRequestContext().addScopes("https://management.azure.com/.default"))
+                            .getToken(),
+                    folder -> {
+                        var now = OffsetDateTime.now();
+                        var key = blobs.getUserDelegationKey(now.minusMinutes(5), now.plus(SAS_LIFETIME));
+                        // What AMR export requires (Microsoft Learn, "Import and Export data in Azure Managed Redis").
+                        var permissions = new BlobContainerSasPermission().setReadPermission(true)
+                                .setAddPermission(true).setCreatePermission(true).setWritePermission(true)
+                                .setDeletePermission(true).setTagsPermission(true).setMovePermission(true);
+                        var sas = containerClient.generateUserDelegationSas(
+                                new BlobServiceSasSignatureValues(now.plus(SAS_LIFETIME), permissions), key);
+                        return containerClient.getBlobContainerUrl() + "/" + folder + "?" + sas;
+                    },
+                    Clock.systemUTC(), Duration.ofSeconds(15), Duration.ofMinutes(20));
             var folder = exporter.export();
             context.getLogger().info("Redis export finished: " + container + "/" + folder);
         } catch (Exception exception) {
-            // Logged as SEVERE (the alert in #25 fires on it) and rethrown so the run counts as failed; any SAS
-            // signature an error body might echo is removed first.
+            // Logged as SEVERE (the alert in #25 fires on it), including missing settings, and rethrown so the run
+            // counts as failed; any SAS signature an error body might echo is removed first.
             var message = "Redis export failed: " + String.valueOf(exception.getMessage()).replaceAll("sig=[^&\"\\s]+", "sig=***");
             context.getLogger().log(Level.SEVERE, message);
             throw new IllegalStateException(message);
