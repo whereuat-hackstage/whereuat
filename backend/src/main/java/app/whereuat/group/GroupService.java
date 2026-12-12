@@ -4,6 +4,7 @@ import app.whereuat.common.ApiException;
 import app.whereuat.ratelimit.RateLimiter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
@@ -30,6 +31,7 @@ public class GroupService {
     private final GroupProperties properties;
     private final Clock clock;
     private final MembershipLock membershipLock;
+    private final ApplicationEventPublisher events;
 
     public Group create(String ownerId, String name) {
         var groupId = UUID.randomUUID().toString();
@@ -42,6 +44,7 @@ public class GroupService {
             var group = new Group(groupId, name.trim(), ownerId, joinCode, clock.instant(), 1);
             store.create(group);
             log.info("User {} created group {}", ownerId, groupId);
+            events.publishEvent(new GroupEvent(GroupEvent.Type.GROUP_CREATED, groupId, ownerId));
             return group;
         } catch (RuntimeException exception) {
             if (joinCode != null) {
@@ -83,6 +86,8 @@ public class GroupService {
             if (result == GroupStore.JoinResult.GROUP_FULL || result == GroupStore.JoinResult.GROUP_NOT_FOUND) {
                 if (reservation == GroupStore.Reservation.ADDED) {
                     store.removeFromIndex(userId, groupId);
+                    // A cache may have loaded the index while it held the reservation.
+                    events.publishEvent(new GroupEvent(GroupEvent.Type.JOIN_UNDONE, groupId, userId));
                 }
                 throw result == GroupStore.JoinResult.GROUP_FULL
                         ? ApiException.conflict("GROUP_FULL")
@@ -90,6 +95,7 @@ public class GroupService {
             }
             if (result == GroupStore.JoinResult.JOINED) {
                 log.info("User {} joined group {}", userId, groupId);
+                events.publishEvent(new GroupEvent(GroupEvent.Type.MEMBER_JOINED, groupId, userId));
             }
         }
     }
@@ -123,6 +129,7 @@ public class GroupService {
         }
         store.releaseJoinCode(oldCode.get(), groupId);
         log.info("Rotated join code of group {}", groupId);
+        events.publishEvent(new GroupEvent(GroupEvent.Type.JOIN_CODE_ROTATED, groupId, requesterId));
         return store.findById(groupId).orElseThrow(() -> ApiException.notFound("GROUP_NOT_FOUND"));
     }
 
@@ -143,8 +150,12 @@ public class GroupService {
         if (result.deletedJoinCode() != null) {
             store.releaseJoinCode(result.deletedJoinCode(), groupId);
             log.info("Deleted group {}: its last member left", groupId);
-        } else if (result.newOwnerId() != null) {
-            log.info("Ownership of group {} passed to {}", groupId, result.newOwnerId());
+            events.publishEvent(new GroupEvent(GroupEvent.Type.GROUP_DELETED, groupId, userId));
+        } else if (result.removed()) {
+            if (result.newOwnerId() != null) {
+                log.info("Ownership of group {} passed to {}", groupId, result.newOwnerId());
+            }
+            events.publishEvent(new GroupEvent(GroupEvent.Type.MEMBER_LEFT, groupId, userId));
         }
     }
 

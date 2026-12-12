@@ -7,6 +7,8 @@ Spring Boot 4.2 / Java 25 service. It contains:
   password reset, and the email outbox.
 - **Groups** (design doc [§6.3, §7](../design/architecture.md#7-groups-and-qr-codes)): create, join by QR
   code, leave or remove members, rotate the join code, at most 10 groups per user and 50 members per group.
+- **Real time** (design doc [§8](../design/architecture.md#8-real-time-architecture)): STOMP over WebSocket for
+  live locations, group events and presence, fanned out between replicas through Redis pub/sub.
 
 All state lives in Redis; there is no relational database.
 
@@ -23,6 +25,22 @@ Prerequisites: JDK 25 and Docker.
 Verification and reset emails are delivered to **Mailpit**: <http://localhost:8025>.
 
 Stop everything with `docker compose --profile app down` (add `-v` to also delete Redis data).
+
+### Two replicas
+
+To try cross-replica delivery, run two backends against the same Redis. They need the same JWT key pair
+(see [Configuration](#configuration)) so each accepts the other's tokens:
+
+```sh
+docker compose up -d redis mailpit
+./mvnw -DskipTests package
+export EMAIL_MODE=log WHEREUAT_CODE_SECRET=local-dev-code-secret-change-me \
+  WHEREUAT_JWT_PRIVATE_KEY="$(cat jwt-private.pem)" WHEREUAT_JWT_PUBLIC_KEY="$(cat jwt-public.pem)"
+SERVER_PORT=8080 java -jar target/backend-0.0.1-SNAPSHOT.jar &
+SERVER_PORT=8081 java -jar target/backend-0.0.1-SNAPSHOT.jar &
+```
+
+A client on `:8080` watching a group then sees members who send their location to `:8081`.
 
 ## Endpoints
 
@@ -49,6 +67,20 @@ Stop everything with `docker compose --profile app down` (add `-v` to also delet
 
 Responses use `{ "success": bool, "error": "CODE" | null, "data": ... }`.
 
+### Real time (STOMP on `/ws`)
+
+Connect with the access token in the STOMP `CONNECT` header `Authorization: Bearer …`, subscribe to
+`/user/queue/locations`, then subscribe to `/topic/group.{id}` while that group's map is open.
+
+| Destination | Direction | Content |
+|---|---|---|
+| `/app/location` | send | `{lat, lng, acc?, bat?}`; at most one every 4 s is accepted |
+| `/user/queue/locations` | receive | `[{groupIds, userId, lat, lng, acc?, bat?, ts, online?}]`: the snapshot when a map opens (with `online`), then at most one frame per second with the members who moved |
+| `/topic/group.{id}` | receive | `{type, groupId, userId}`: `member.joined`, `member.left`, `member.online`, `member.offline`, `group.joinCodeRotated`, `group.deleted` |
+
+Only members can subscribe to a group's topic. Locations are only published for groups someone is watching,
+on any replica.
+
 Rate limits are per account (login attempts, codes per hour, guesses per code). Per-IP throttling is
 left to the deployment edge. Access tokens are stateless: after logout or a password reset they stay
 valid until they expire (15 min); refresh tokens are revoked immediately.
@@ -61,6 +93,7 @@ valid until they expire (15 min); refresh tokens are revoked immediately.
 | `REDIS_AUTH` | `password` | `entra`: authenticate to Azure Managed Redis with the managed identity in `AZURE_CLIENT_ID` (Entra ID token, renewed and re-sent to open connections before it expires). Access keys are disabled on the cache |
 | `REDIS_CLUSTER_ANNOUNCED_HOST` | – | AMR OSS cluster only: the cache host name. Shards are advertised by IP, which their TLS certificate doesn't name, so every advertised address is mapped to this host with the shard's port |
 | `SPRING_DATA_REDIS_CLUSTER_NODES` | – | `host:port` of a clustered Redis (AMR OSS cluster policy). Switches to the cluster-aware client; `REDIS_HOST`/`REDIS_PORT` are then ignored |
+| `REDIS_SHARDED_PUBSUB` | `false` | `SPUBLISH`/`SSUBSCRIBE` between replicas. Needs the AMR OSS cluster policy; leave off with the Enterprise policy |
 | `WHEREUAT_CODE_SECRET` | **required** (set in `local` profile and compose) | HMAC key for stored verification codes |
 | `WHEREUAT_JWT_PRIVATE_KEY`, `WHEREUAT_JWT_PUBLIC_KEY` | – | EC P-256 key pair (PKCS#8 / X.509 PEM). Required outside local runs |
 | `WHEREUAT_JWT_ALLOW_EPHEMERAL_KEY` | `false` | Generate a throw-away key when none is set (local only) |
@@ -87,7 +120,9 @@ src/main/java/app/whereuat/
 ├── auth/       controllers, AuthService, JWT keys/tokens, refresh tokens, codes, Argon2id, security config
 ├── email/      Redis-stream outbox, single-leader MailerWorker, Thymeleaf renderer, log/smtp/acs senders
 ├── user/       User model, RedisUserStore, /me
-├── group/      Groups, join codes, membership (RedisGroupStore Lua scripts), GroupController
+├── group/      Groups, join codes, membership (RedisGroupStore Lua scripts), GroupController, GroupEvent
+├── location/   /app/location ingest (throttle, loc:{id} writes) and the map snapshot
+├── realtime/   STOMP config and guard, Redis pub/sub backplane, watch registry, coalescer, presence, membership cache
 ├── ratelimit/  Redis fixed-window rate limiter
 └── common/     response envelope, errors, clock
 ```

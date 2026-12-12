@@ -1,42 +1,60 @@
 package app.whereuat.realtime;
 
+import io.lettuce.core.RedisFuture;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.annotation.Order;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 import org.springframework.web.socket.messaging.SessionSubscribeEvent;
 import org.springframework.web.socket.messaging.SessionUnsubscribeEvent;
 
-import java.util.Collection;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
-/** Who has which group's map open on this replica: subscribing to {@code /topic/group.{id}} means watching (§8.1). */
+/**
+ * Who has which group's map open on this replica: subscribing to {@code /topic/group.{id}} means watching (§8.1).
+ * The first local watcher of a group subscribes this replica to the group's Redis channel and the last one
+ * unsubscribes it (§8.2.3).
+ */
+@Slf4j
 @Component
+@RequiredArgsConstructor
 public class Watchers {
+    private static final long SUBSCRIBE_TIMEOUT_MS = 5_000;
+
+    private final WatchRegistry registry;
     // One lock per replica; shard it if fan-out shows up in profiles.
     private final Map<String, Map<String, String>> watchersByGroup = new HashMap<>(); // groupId -> sessionId -> userId
     private final Map<String, Map<String, String>> groupsBySession = new HashMap<>(); // sessionId -> subscriptionId -> groupId
 
-    /** Watching users per user id, with the groups (among {@code groupIds}) each of them watches. */
-    public synchronized Map<String, Set<String>> watchersOf(Collection<String> groupIds) {
-        var result = new HashMap<String, Set<String>>();
-        for (var groupId : groupIds) {
-            for (var userId : watchersByGroup.getOrDefault(groupId, Map.of()).values()) {
-                result.computeIfAbsent(userId, id -> new LinkedHashSet<>()).add(groupId);
-            }
-        }
-        return result;
+    /** Users on this replica watching the group. */
+    public synchronized Set<String> watchingUsers(String groupId) {
+        return new HashSet<>(watchersByGroup.getOrDefault(groupId, Map.of()).values());
     }
 
+    /** Runs before the snapshot is sent, so updates published after the snapshot already reach this replica. */
     @EventListener
+    @Order(0)
     void onSubscribe(SessionSubscribeEvent event) {
         var accessor = StompHeaderAccessor.wrap(event.getMessage());
         var groupId = StompGuard.groupIdOf(accessor.getDestination());
-        if (groupId != null && event.getUser() != null) {
-            add(accessor.getSessionId(), accessor.getSubscriptionId(), event.getUser().getName(), groupId);
+        if (groupId == null || event.getUser() == null) {
+            return;
+        }
+        var subscribed = add(accessor.getSessionId(), accessor.getSubscriptionId(), event.getUser().getName(), groupId);
+        if (subscribed != null) {
+            try {
+                subscribed.get(SUBSCRIBE_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+            } catch (Exception exception) {
+                // Lettuce keeps the subscription and re-sends it on reconnect; live updates start once it's active.
+                log.warn("Subscribing to group {} is taking longer than expected", groupId, exception);
+            }
         }
     }
 
@@ -51,9 +69,13 @@ public class Watchers {
         removeSession(event.getSessionId());
     }
 
-    synchronized void add(String sessionId, String subscriptionId, String userId, String groupId) {
+    /** Returns the Redis subscription if this is the group's first local watcher, else {@code null}. */
+    synchronized RedisFuture<Void> add(String sessionId, String subscriptionId, String userId, String groupId) {
         groupsBySession.computeIfAbsent(sessionId, id -> new HashMap<>()).put(subscriptionId, groupId);
-        watchersByGroup.computeIfAbsent(groupId, id -> new HashMap<>()).put(sessionId, userId);
+        var sessions = watchersByGroup.computeIfAbsent(groupId, id -> new HashMap<>());
+        var first = sessions.isEmpty();
+        sessions.put(sessionId, userId);
+        return first ? registry.started(groupId) : null;
     }
 
     synchronized void remove(String sessionId, String subscriptionId) {
@@ -73,17 +95,15 @@ public class Watchers {
     synchronized void removeSession(String sessionId) {
         var subscriptions = groupsBySession.remove(sessionId);
         if (subscriptions != null) {
-            subscriptions.values().forEach(groupId -> unwatch(groupId, sessionId));
+            new HashSet<>(subscriptions.values()).forEach(groupId -> unwatch(groupId, sessionId));
         }
     }
 
     private void unwatch(String groupId, String sessionId) {
         var sessions = watchersByGroup.get(groupId);
-        if (sessions != null) {
-            sessions.remove(sessionId);
-            if (sessions.isEmpty()) {
-                watchersByGroup.remove(groupId);
-            }
+        if (sessions != null && sessions.remove(sessionId) != null && sessions.isEmpty()) {
+            watchersByGroup.remove(groupId);
+            registry.stopped(groupId);
         }
     }
 }
