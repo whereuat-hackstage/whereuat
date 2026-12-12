@@ -1,0 +1,102 @@
+import * as Location from 'expo-location';
+import * as TaskManager from 'expo-task-manager';
+import { useEffect } from 'react';
+import { AppState } from 'react-native';
+
+import { realtime } from '@/realtime/stomp-client';
+
+import { backgroundSupported, useLocationPermission } from './permissions';
+import { locationSender, SEND_INTERVAL_MS } from './sender';
+import { LOCATION_TASK } from './task';
+
+let watch: Location.LocationSubscription | null = null;
+let timer: ReturnType<typeof setInterval> | null = null;
+let starting: Promise<void> | null = null;
+
+async function startUpdates(): Promise<void> {
+  const permission = useLocationPermission.getState();
+  await permission.refresh();
+  const { foreground, background } = useLocationPermission.getState();
+  if (foreground !== 'granted') {
+    return;
+  }
+
+  timer ??= setInterval(() => void locationSender.flush(), SEND_INTERVAL_MS);
+
+  if (backgroundSupported && background === 'granted') {
+    // Android dev build: a foreground service keeps the GPS and the app alive in the background.
+    watch?.remove();
+    watch = null;
+    if (!(await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK))) {
+      await Location.startLocationUpdatesAsync(LOCATION_TASK, {
+        accuracy: Location.Accuracy.High,
+        timeInterval: SEND_INTERVAL_MS,
+        distanceInterval: 0,
+        pausesUpdatesAutomatically: false,
+        showsBackgroundLocationIndicator: true,
+        foregroundService: {
+          notificationTitle: 'WhereUAt is sharing your location',
+          notificationBody: 'Your groups can see where you are. Log out to stop.',
+          notificationColor: '#FF2D95',
+        },
+      });
+    }
+  } else {
+    // Expo Go, or background not allowed: send only while the app is open.
+    watch ??= await Location.watchPositionAsync(
+      { accuracy: Location.Accuracy.High, timeInterval: SEND_INTERVAL_MS, distanceInterval: 0 },
+      (location) => locationSender.update(location),
+    );
+  }
+}
+
+/** Starts and stops sending our location (issue #14). Safe to call repeatedly. */
+export const locationSharing = {
+  start(): Promise<void> {
+    starting ??= startUpdates()
+      .catch((error: unknown) => {
+        if (__DEV__) console.warn('[location] could not start', error);
+      })
+      .finally(() => {
+        starting = null;
+      });
+    return starting;
+  },
+
+  async stop(): Promise<void> {
+    await starting;
+    watch?.remove();
+    watch = null;
+    if (timer) clearInterval(timer);
+    timer = null;
+    try {
+      if (await TaskManager.isTaskRegisteredAsync(LOCATION_TASK)) {
+        await Location.stopLocationUpdatesAsync(LOCATION_TASK);
+      }
+    } catch {
+      // Not running (e.g. Expo Go): nothing to stop.
+    }
+    locationSender.reset();
+  },
+};
+
+/**
+ * While signed in: keeps the realtime connection open and our location flowing. Rechecks
+ * when the app comes back to the foreground, e.g. after allowing location in Settings.
+ * Mounted by the signed-in layout, so logging out (which unmounts it) stops everything.
+ */
+export function useLocationSharing(): void {
+  useEffect(() => {
+    realtime.start();
+    void locationSharing.start();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        void locationSharing.start();
+      }
+    });
+    return () => {
+      subscription.remove();
+      void locationSharing.stop().then(() => realtime.stop());
+    };
+  }, []);
+}
