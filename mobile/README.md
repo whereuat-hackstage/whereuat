@@ -20,9 +20,22 @@ Run `npm run test:groups` with Node 22.15+ for cache tests. On a device:
    second device and confirm the group disappears. Sign out and check that
    another account cannot see the previous account's invitations.
 
-The scanner can call `joinGroup(code)` from `src/groups/store.ts` before
-opening `/group?id=...`. The map subscription can forward membership and
-rotation events to `groupEvent`. The app also refreshes on foreground entry.
+The map subscription can forward membership and rotation events to
+`groupEvent`. The app also refreshes on foreground entry.
+
+## Joining a group
+
+Run `npm run test:invite` for invitation parsing and concurrent join tests.
+Rebuild the development client with `expo-camera` before testing on phones.
+
+1. On phone A, open a group. On phone B, choose **Scan group QR** and allow
+   camera access. Scanning A's QR should open the group immediately.
+2. Scan again and check that the member appears only once.
+3. Sign out on B and open A's shared `whereuat://join/{joinCode}` link.
+   Sign in to resume the invitation or dismiss it on the login screen.
+   Pending invitations stay in memory only until the app process exits.
+4. Rotate the invitation on A and check that B rejects the old link.
+   Deny camera access and verify that the new shared link still works.
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
