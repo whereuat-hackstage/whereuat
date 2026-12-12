@@ -16,7 +16,9 @@ public record User(
         String locale,
         Instant createdAt,
         Instant emailVerifiedAt,
-        Instant sessionsRevokedAt
+        Instant sessionsRevokedAt,
+        // Load-test user written by the seeder (design §17.2); never set by sign-up.
+        boolean synthetic
 ) {
     public boolean isActive() {
         return status == UserStatus.ACTIVE;
