@@ -34,6 +34,7 @@ public record AuthProperties(
     public record Code(Duration ttl, int maxAttempts, Duration resendCooldown, int maxSendsPerHour) {
     }
 
-    public record RateLimits(int loginPerMinute, int registerPerHourPerIp, int forgotPasswordPerHour) {
+    /** Per-account limits only; per-IP throttling is done at the deployment edge (design §11.5). */
+    public record RateLimits(int loginPerMinute, int forgotPasswordPerHour) {
     }
 }

@@ -26,7 +26,7 @@ public interface UserStore {
     /** Stores a pending user that disappears after {@code ttl} unless activated. */
     void createPending(User user, Duration ttl);
 
-    /** Marks the user active and makes the user and its username/email index keys permanent. */
+    /** Marks the user active and makes the user and its username/email index keys permanent. Idempotent. */
     void activate(User user, Instant verifiedAt);
 
     void updatePassword(String userId, String passwordHash);

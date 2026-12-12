@@ -1,5 +1,6 @@
 package app.whereuat.user;
 
+import app.whereuat.common.RedisWrites;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
@@ -71,20 +72,19 @@ public class RedisUserStore implements UserStore {
 
     @Override
     public void createPending(User user, Duration ttl) {
-        var key = userKey(user.id());
-        redis.opsForHash().putAll(key, toHash(user));
-        redis.expire(key, ttl);
+        RedisWrites.hsetWithTtl(redis, userKey(user.id()), toHash(user), ttl);
     }
 
     @Override
     public void activate(User user, Instant verifiedAt) {
+        // Index keys first: if a later step fails, the user is still PENDING and a retry completes the activation.
+        redis.persist(usernameKey(user.username()));
+        redis.persist(emailKey(user.email()));
         var key = userKey(user.id());
         redis.opsForHash().putAll(key, Map.of(
                 "status", UserStatus.ACTIVE.name(),
                 "emailVerifiedAt", verifiedAt.toString()));
         redis.persist(key);
-        redis.persist(usernameKey(user.username()));
-        redis.persist(emailKey(user.email()));
     }
 
     @Override

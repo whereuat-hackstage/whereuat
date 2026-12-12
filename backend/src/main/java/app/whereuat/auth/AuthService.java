@@ -6,6 +6,7 @@ import app.whereuat.auth.dto.ResetPasswordRequest;
 import app.whereuat.auth.dto.TokenResponse;
 import app.whereuat.auth.dto.VerifyEmailRequest;
 import app.whereuat.common.ApiException;
+import app.whereuat.common.Retry;
 import app.whereuat.email.EmailOutbox;
 import app.whereuat.email.EmailType;
 import app.whereuat.email.OutboxEmail;
@@ -15,6 +16,8 @@ import app.whereuat.user.UserStatus;
 import app.whereuat.user.UserStore;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -31,6 +34,9 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class AuthService {
+    private static final int ACTIVATION_ATTEMPTS = 4;
+    private static final Duration ACTIVATION_BASE_DELAY = Duration.ofMillis(50);
+
     private final UserStore userStore;
     private final PasswordHasher passwordHasher;
     private final PasswordPolicy passwordPolicy;
@@ -42,20 +48,14 @@ public class AuthService {
     private final AuthProperties properties;
     private final Clock clock;
 
-    public void register(RegisterRequest request, String locale, String clientIp) {
-        rateLimiter.acquireOrThrow("register", clientIp, properties.rateLimits().registerPerHourPerIp(), Duration.ofHours(1));
+    /**
+     * Creates a pending account. An email that already has an account, verified or not, is rejected: replacing
+     * a pending account's password would let anyone who knows the email set the password its owner activates.
+     * Lost codes are handled by {@link #resendVerification(String)}.
+     */
+    public void register(RegisterRequest request, String locale) {
         var username = normalize(request.username());
         var email = normalize(request.email());
-
-        var existing = userStore.findByEmail(email);
-        if (existing.isPresent()) {
-            if (existing.get().status() == UserStatus.PENDING) {
-                // Lost the first email: send a new code instead of failing.
-                sendCode(existing.get(), CodePurpose.VERIFY_EMAIL, EmailType.VERIFY_EMAIL);
-                return;
-            }
-            throw ApiException.conflict("EMAIL_TAKEN");
-        }
         passwordPolicy.check(request.password(), username, email);
 
         var userId = UUID.randomUUID().toString();
@@ -96,7 +96,14 @@ public class AuthService {
         }
         codes.verify(CodePurpose.VERIFY_EMAIL, user.id(), request.code());
         var now = clock.instant();
-        userStore.activate(user, now);
+        // The code is already consumed; if Redis keeps failing the user stays PENDING and can request a new one.
+        try {
+            Retry.withJitter("Activating user " + user.id(), ACTIVATION_ATTEMPTS, ACTIVATION_BASE_DELAY,
+                    () -> userStore.activate(user, now));
+        } catch (DataAccessException exception) {
+            log.error("Could not activate user {}", user.id(), exception);
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "TRY_AGAIN");
+        }
         log.info("Verified email for user {}", user.id());
         return tokensFor(user.withStatus(UserStatus.ACTIVE).withEmailVerifiedAt(now), refreshTokens.issue(user.id()));
     }
@@ -107,11 +114,9 @@ public class AuthService {
                 .ifPresent(user -> sendCode(user, CodePurpose.VERIFY_EMAIL, EmailType.VERIFY_EMAIL));
     }
 
-    public TokenResponse login(LoginRequest request, String clientIp) {
+    public TokenResponse login(LoginRequest request) {
         var identifier = normalize(request.identifier());
-        var limit = properties.rateLimits().loginPerMinute();
-        rateLimiter.acquireOrThrow("login", identifier, limit, Duration.ofMinutes(1));
-        rateLimiter.acquireOrThrow("login-ip", clientIp, limit * 3, Duration.ofMinutes(1));
+        rateLimiter.acquireOrThrow("login", identifier, properties.rateLimits().loginPerMinute(), Duration.ofMinutes(1));
 
         Optional<User> user = identifier.contains("@") ? userStore.findByEmail(identifier) : userStore.findByUsername(identifier);
         if (user.isEmpty()) {

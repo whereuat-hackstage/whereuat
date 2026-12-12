@@ -27,7 +27,7 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<BaseResponse<Void>> register(@Valid @RequestBody RegisterRequest request,
                                                        HttpServletRequest http) {
-        authService.register(request, http.getLocale().getLanguage(), http.getRemoteAddr());
+        authService.register(request, http.getLocale().getLanguage());
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(BaseResponse.ok());
     }
 
@@ -43,8 +43,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public BaseResponse<TokenResponse> login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
-        return BaseResponse.ok(authService.login(request, http.getRemoteAddr()));
+    public BaseResponse<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
+        return BaseResponse.ok(authService.login(request));
     }
 
     @PostMapping("/refresh")
