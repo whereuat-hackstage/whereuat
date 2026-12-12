@@ -29,6 +29,7 @@ public class GroupService {
     private final RateLimiter rateLimiter;
     private final GroupProperties properties;
     private final Clock clock;
+    private final MembershipLock membershipLock;
 
     public Group create(String ownerId, String name) {
         var groupId = UUID.randomUUID().toString();
@@ -67,13 +68,18 @@ public class GroupService {
     public Group join(String userId, String joinCode) {
         rateLimiter.acquireOrThrow("group-join", userId, properties.joinsPerMinute(), Duration.ofMinutes(1));
         var groupId = store.findGroupIdByJoinCode(joinCode).orElseThrow(() -> ApiException.notFound("JOIN_CODE_NOT_FOUND"));
+        membershipLock.withLock(userId, () -> addMember(groupId, joinCode, userId));
+        return store.findById(groupId).orElseThrow(() -> ApiException.notFound("JOIN_CODE_NOT_FOUND"));
+    }
+
+    private void addMember(String groupId, String joinCode, String userId) {
         if (!store.isMember(groupId, userId)) {
             // Index first, so the per-user limit holds under concurrent joins; undone if the join fails.
             var reservation = store.reserveIndexSlot(userId, groupId, properties.maxGroupsPerUser());
             if (reservation == GroupStore.Reservation.LIMIT_REACHED) {
                 throw ApiException.conflict("GROUP_LIMIT_REACHED");
             }
-            var result = store.addMember(groupId, userId, clock.instant(), properties.maxMembers());
+            var result = store.addMember(groupId, joinCode, userId, clock.instant(), properties.maxMembers());
             if (result == GroupStore.JoinResult.GROUP_FULL || result == GroupStore.JoinResult.GROUP_NOT_FOUND) {
                 if (reservation == GroupStore.Reservation.ADDED) {
                     store.removeFromIndex(userId, groupId);
@@ -86,7 +92,6 @@ public class GroupService {
                 log.info("User {} joined group {}", userId, groupId);
             }
         }
-        return store.findById(groupId).orElseThrow(() -> ApiException.notFound("JOIN_CODE_NOT_FOUND"));
     }
 
     /** Leave (target = requester) or remove another member (owner only). */
@@ -127,6 +132,10 @@ public class GroupService {
     }
 
     private void leave(String groupId, String userId) {
+        membershipLock.withLock(userId, () -> removeFromGroup(groupId, userId));
+    }
+
+    private void removeFromGroup(String groupId, String userId) {
         // Index first (design §6.3): if the next step fails, membership is intact and a retry or the
         // reconciliation job restores a consistent state.
         store.removeFromIndex(userId, groupId);

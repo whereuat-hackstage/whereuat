@@ -44,7 +44,11 @@ public interface GroupStore {
 
     void removeFromIndex(String userId, String groupId);
 
-    JoinResult addMember(String groupId, String userId, Instant joinedAt, int maxMembers);
+    /**
+     * Adds the member if {@code joinCode} is still the group's current code, so a join can't succeed with a code
+     * that was rotated after it was looked up. {@link JoinResult#GROUP_NOT_FOUND} covers both cases.
+     */
+    JoinResult addMember(String groupId, String joinCode, String userId, Instant joinedAt, int maxMembers);
 
     /**
      * Removes the member. If they were the owner, the longest-standing member becomes owner; if they were the

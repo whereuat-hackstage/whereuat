@@ -42,9 +42,9 @@ public class RedisGroupStore implements GroupStore {
             return redis.call('ZADD', KEYS[2], ARGV[5], ARGV[2])
             """, Long.class);
 
-    /** 1 = joined, 0 = already a member, -1 = group full, -2 = group doesn't exist. */
+    /** 1 = joined, 0 = already a member, -1 = group full, -2 = group gone or {@code ARGV[4]} isn't its current code. */
     private static final RedisScript<Long> ADD_MEMBER = RedisScript.of("""
-            if redis.call('EXISTS', KEYS[1]) == 0 then return -2 end
+            if redis.call('HGET', KEYS[1], 'joinCode') ~= ARGV[4] then return -2 end
             if redis.call('ZSCORE', KEYS[2], ARGV[1]) then return 0 end
             if redis.call('ZCARD', KEYS[2]) >= tonumber(ARGV[3]) then return -1 end
             redis.call('ZADD', KEYS[2], ARGV[2], ARGV[1])
@@ -176,9 +176,9 @@ public class RedisGroupStore implements GroupStore {
     }
 
     @Override
-    public JoinResult addMember(String groupId, String userId, Instant joinedAt, int maxMembers) {
+    public JoinResult addMember(String groupId, String joinCode, String userId, Instant joinedAt, int maxMembers) {
         Long result = redis.execute(ADD_MEMBER, List.of(groupKey(groupId), membersKey(groupId)),
-                userId, Long.toString(joinedAt.toEpochMilli()), Integer.toString(maxMembers));
+                userId, Long.toString(joinedAt.toEpochMilli()), Integer.toString(maxMembers), joinCode);
         return switch (result == null ? -2 : result.intValue()) {
             case 1 -> JoinResult.JOINED;
             case 0 -> JoinResult.ALREADY_MEMBER;
