@@ -81,3 +81,37 @@ union withsource=Table requests, traces, exceptions, dependencies, customEvents
 Confirm the telemetry pipeline is active in the same time window. Investigate
 any nonzero exposure before rollout. An empty result alone is inconclusive.
 Check any edge logs separately.
+
+## Hourly Redis export (`RedisExport`, #8)
+
+A timer (`0 0 * * * *`, UTC) exports the Azure Managed Redis database to `redis-backups/{yyyy-MM-dd-HH}/` in the
+Function's storage account (design §6.4). The Function's managed identity calls the AMR `export` action (Contributor
+on the cache) and signs a 1-hour user delegation SAS for the folder (Storage Blob Data Owner). A lifecycle rule
+deletes exports older than 24 h. A failed export is logged as `SEVERE` (`Redis export failed: …`, SAS signature
+removed) and fails the run, which is what the alert in #25 watches. Settings, all set by `infra/`:
+`REDIS_DATABASE_ID`, `BACKUP_BLOB_ENDPOINT`, `BACKUP_CONTAINER`.
+
+To run it now, outside the schedule:
+
+```sh
+key=$(az functionapp keys list -g rg-whereuat -n <function app> --query masterKey -o tsv)
+curl -X POST "https://<function app>.azurewebsites.net/admin/functions/RedisExport" \
+  -H "x-functions-key: $key" -H "Content-Type: application/json" -d '{"input":""}'
+```
+
+### Restore (runbook)
+
+Expected loss: up to 1 h of sign-ups and group changes; locations come back within seconds of reconnecting.
+
+1. If the cache is gone, recreate it from the templates (`azd provision`), never by hand: same SKU and OSS cluster
+   policy.
+2. Pick the latest export: `az storage blob list --account-name <storage> -c redis-backups --auth-mode login -o table`.
+3. Create a read SAS for that blob (`az storage blob generate-sas --as-user --auth-mode login --permissions r
+   --expiry <+1h> --full-uri …`) and import it. **This flushes the target database first.**
+
+   ```sh
+   az redisenterprise database import --cluster-name <cache> -g rg-whereuat --sas-uris "<blob SAS URI>"
+   ```
+
+4. Restart the backend revision so near-caches and pub/sub subscriptions start clean
+   (`az containerapp revision restart …`). Clients reconnect and resend their locations.
