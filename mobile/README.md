@@ -1,4 +1,41 @@
-# Welcome to your Expo app 👋
+# WhereUAt mobile
+
+## Groups and offline invitations
+
+Start the [backend](../backend/README.md) and [QR Function](../functions/qr/README.md).
+Copy `.env.example` to `.env.local` and set `EXPO_PUBLIC_API_URL` and
+`EXPO_PUBLIC_QR_URL` to addresses reachable from your device. The QR URL
+includes `/api/qr`. Set `EXPO_PUBLIC_USE_MOCKS=false` for local integration.
+Rebuild the development client after installing native dependencies.
+
+Run `npm run test:groups` with Node 22.15+ for cache tests. On a device:
+
+1. Sign in, create a group, and wait for the QR to appear.
+2. Enable airplane mode, go back to the list and reopen the group. The QR
+   should still appear. Repeat after a cold start with a bundled build.
+3. Go online and stop the QR Function. Replace the code. Check that the old
+   QR disappears and the share action offers the new link. Restart the
+   Function and retry.
+4. With a second member, test removal and leaving. Refresh the list on the
+   second device and confirm the group disappears. Sign out and check that
+   another account cannot see the previous account's invitations.
+
+The map subscription can forward membership and rotation events to
+`groupEvent`. The app also refreshes on foreground entry.
+
+## Joining a group
+
+Run `npm run test:invite` for invitation parsing and concurrent join tests.
+Rebuild the development client with `expo-camera` before testing on phones.
+
+1. On phone A, open a group. On phone B, choose **Scan group QR** and allow
+   camera access. Scanning A's QR should open the group immediately.
+2. Scan again and check that the member appears only once.
+3. Sign out on B and open A's shared `whereuat://join/{joinCode}` link.
+   Sign in to resume the invitation or dismiss it on the login screen.
+   Pending invitations stay in memory only until the app process exits.
+4. Rotate the invitation on A and check that B rejects the old link.
+   Deny camera access and verify that the new shared link still works.
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 

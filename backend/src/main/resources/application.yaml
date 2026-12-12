@@ -66,3 +66,8 @@ whereuat:
     acs:
       endpoint: ${ACS_ENDPOINT:}
       connection-string: ${ACS_CONNECTION_STRING:}
+  loadtest:
+    # Mints tokens without a password (design §17.2): keep off except during a load-test run.
+    enabled: ${LOADTEST_ENABLED:false}
+    secret: ${LOADTEST_SECRET:}
+    token-ttl: ${LOADTEST_TOKEN_TTL:2h}

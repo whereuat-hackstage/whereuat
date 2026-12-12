@@ -12,10 +12,12 @@ import { TextField } from '@/components/ui/text-field';
 import { errorMessage } from '@/features/auth/error-messages';
 import { type SignInValues, signInSchema } from '@/features/auth/schemas';
 import { useAuthStore } from '@/features/auth/store';
+import { useInvite } from '@/features/invite/store';
 
 export default function SignInScreen() {
   const { notice } = useLocalSearchParams<{ notice?: string }>();
   const signedIn = useAuthStore((state) => state.signedIn);
+  const { pending, clear } = useInvite();
 
   const { control, handleSubmit, formState } = useForm<SignInValues>({
     resolver: zodResolver(signInSchema),
@@ -46,6 +48,12 @@ export default function SignInScreen() {
   return (
     <Screen title="whereuat" subtitle="See where your friends are, live.">
       <Message text={notice} tone="success" />
+      {pending && (
+        <>
+          <Message text="Sign in to join the group from your invitation." tone="success" />
+          <Button title="Dismiss invitation" variant="link" onPress={clear} />
+        </>
+      )}
       <Controller
         control={control}
         name="identifier"
