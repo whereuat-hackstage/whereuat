@@ -8,8 +8,8 @@ import { z } from 'zod';
  */
 const envSchema = z.object({
   apiUrl: z.url(),
-  // Optional until the realtime (#13) and QR (#11) features read them.
   wsUrl: z.url().optional(),
+  // Without a QR service, saved images and shared invitation links still work.
   qrUrl: z.url().optional(),
   useMocks: z
     .enum(['true', 'false'])

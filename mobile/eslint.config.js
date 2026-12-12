@@ -9,6 +9,7 @@ module.exports = defineConfig([
   prettierConfig,
   { ignores: ['dist/*', '.expo/*', 'android/*', 'ios/*'] },
   {
+    files: ['**/*.ts', '**/*.tsx'],
     rules: {
       'no-console': ['warn', { allow: ['warn', 'error'] }],
       '@typescript-eslint/no-unused-vars': [

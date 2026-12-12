@@ -1,4 +1,28 @@
-# Welcome to your Expo app 👋
+# WhereUAt mobile
+
+## Groups and offline invitations
+
+Start the [backend](../backend/README.md) and [QR Function](../functions/qr/README.md).
+Copy `.env.example` to `.env.local` and set `EXPO_PUBLIC_API_URL` and
+`EXPO_PUBLIC_QR_URL` to addresses reachable from your device. The QR URL
+includes `/api/qr`. Set `EXPO_PUBLIC_USE_MOCKS=false` for local integration.
+Rebuild the development client after installing native dependencies.
+
+Run `npm run test:groups` with Node 22.15+ for cache tests. On a device:
+
+1. Sign in, create a group, and wait for the QR to appear.
+2. Enable airplane mode, go back to the list and reopen the group. The QR
+   should still appear. Repeat after a cold start with a bundled build.
+3. Go online and stop the QR Function. Replace the code. Check that the old
+   QR disappears and the share action offers the new link. Restart the
+   Function and retry.
+4. With a second member, test removal and leaving. Refresh the list on the
+   second device and confirm the group disappears. Sign out and check that
+   another account cannot see the previous account's invitations.
+
+The scanner can call `joinGroup(code)` from `src/groups/store.ts` before
+opening `/group?id=...`. The map subscription can forward membership and
+rotation events to `groupEvent`. The app also refreshes on foreground entry.
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 

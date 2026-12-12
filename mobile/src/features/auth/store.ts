@@ -6,6 +6,7 @@ import { authApi } from '@/api/auth';
 import { setSessionExpiredHandler } from '@/api/client';
 import { isApiError } from '@/api/errors';
 import { type UserProfile } from '@/api/types';
+import { clearGroups, setAccount, useGroups } from '@/groups/store';
 
 type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
 
@@ -31,6 +32,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 
   async bootstrap() {
     try {
+      await useGroups.persist.rehydrate();
       if (!(await authApi.hasStoredSession())) {
         set(SIGNED_OUT);
         return;
@@ -47,13 +49,18 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   },
 
   async signedIn() {
+    clearGroups();
     set({ status: 'signedIn' });
     await get().loadProfile();
   },
 
   async loadProfile() {
+    const session = get();
+    if (session.status !== 'signedIn') return;
     try {
-      set({ user: await authApi.getMe() });
+      const user = await authApi.getMe();
+      // Another login or logout may have completed while /me was in flight.
+      if (get() === session) set({ user });
     } catch {
       // Not fatal: the session is still valid; useEnsureProfile retries later.
     }
@@ -94,6 +101,11 @@ export function useEnsureProfile(): void {
     return () => subscription.remove();
   }, [missing, loadProfile]);
 }
+
+useAuthStore.subscribe(({ status, user }) => {
+  if (status === 'signedOut') clearGroups();
+  else if (user) setAccount(user.id);
+});
 
 // When the API layer finds the session is over (refresh token revoked or expired),
 // switch to signed-out; the router guard then shows the sign-in screen.
