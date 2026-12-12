@@ -46,7 +46,7 @@ export default function SignInScreen() {
         : null;
 
   return (
-    <Screen title="whereuat" subtitle="See where your friends are, live.">
+    <Screen title="WhereUAt" subtitle="See where your friends are, live.">
       <Message text={notice} tone="success" />
       {pending && (
         <>

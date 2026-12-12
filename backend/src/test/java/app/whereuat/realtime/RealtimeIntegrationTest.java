@@ -1,6 +1,8 @@
 package app.whereuat.realtime;
 
 import app.whereuat.auth.AccessTokenService;
+import app.whereuat.auth.AuthService;
+import app.whereuat.auth.RefreshTokenService;
 import app.whereuat.group.GroupService;
 import app.whereuat.user.User;
 import app.whereuat.user.UserStatus;
@@ -38,6 +40,7 @@ import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -72,6 +75,15 @@ class RealtimeIntegrationTest {
 
     @Autowired
     MeterRegistry meters;
+
+    @Autowired
+    RefreshTokenService refreshTokens;
+
+    @Autowired
+    AuthService auth;
+
+    @Autowired
+    UserConnections userConnections;
 
     private final WebSocketStompClient client = stompClient();
 
@@ -171,6 +183,56 @@ class RealtimeIntegrationTest {
     }
 
     @Test
+    void endedSessionsCannotReconnectWithTheirAccessTokens() throws Exception {
+        var loggedOut = newAccount();
+        var session = refreshTokens.issue(loggedOut.id());
+        var loggedOutToken = new TestUser(loggedOut.id(), accessTokens.issue(loggedOut, session.id()));
+        connect(loggedOutToken).session().disconnect();
+        auth.logout(session.refreshToken());
+        assertThatThrownBy(() -> connect(loggedOutToken)).as("after logout").isInstanceOf(Exception.class);
+
+        var reset = newAccount();
+        var resetToken = new TestUser(reset.id(), accessTokens.issue(reset, UUID.randomUUID().toString()));
+        userStore.revokeSessions(reset.id(), Instant.now());
+        assertThatThrownBy(() -> connect(resetToken)).as("after password reset").isInstanceOf(Exception.class);
+
+        var deleted = newAccount();
+        var deletedToken = new TestUser(deleted.id(), accessTokens.issue(deleted, UUID.randomUUID().toString()));
+        userStore.delete(deleted);
+        assertThatThrownBy(() -> connect(deletedToken)).as("after deletion").isInstanceOf(Exception.class);
+    }
+
+    @Test
+    void logoutClosesOnlyThatSessionsSockets() throws Exception {
+        var user = newAccount();
+        var phone = refreshTokens.issue(user.id());
+        var tablet = refreshTokens.issue(user.id());
+        var phoneClient = connect(new TestUser(user.id(), accessTokens.issue(user, phone.id())));
+        var tabletClient = connect(new TestUser(user.id(), accessTokens.issue(user, tablet.id())));
+
+        auth.logout(phone.refreshToken());
+
+        await(() -> !phoneClient.session().isConnected());
+        Thread.sleep(300);
+        assertThat(tabletClient.session().isConnected()).isTrue();
+    }
+
+    @Test
+    void socketsCloseOnceTheirAccessTokenExpires() throws Exception {
+        // Also what bounds a revocation this replica missed on the backplane.
+        var user = newAccount();
+        var client = connect(new TestUser(user.id(), accessTokens.issue(user, Duration.ofSeconds(2))));
+        userConnections.sweep();
+        Thread.sleep(300);
+        assertThat(client.session().isConnected()).as("still valid").isTrue();
+
+        Thread.sleep(2_000);
+        userConnections.sweep();
+
+        await(() -> !client.session().isConnected());
+    }
+
+    @Test
     void nonMembersCannotWatchAGroup() throws Exception {
         var owner = newUser();
         var stranger = newUser();
@@ -241,13 +303,26 @@ class RealtimeIntegrationTest {
     }
 
     private TestUser newUser() {
+        var user = newAccount();
+        return new TestUser(user.id(), accessTokens.issue(user, UUID.randomUUID().toString()));
+    }
+
+    private User newAccount() {
         var id = UUID.randomUUID().toString();
         var username = "user_" + id.substring(0, 8);
         var user = User.builder().id(id).username(username).email(username + "@example.com").passwordHash("unused")
                 .status(UserStatus.PENDING).locale("en").createdAt(Instant.now()).build();
         userStore.createPending(user, Duration.ofHours(1));
         userStore.activate(user, Instant.now());
-        return new TestUser(id, accessTokens.issue(user.withStatus(UserStatus.ACTIVE)));
+        return user.withStatus(UserStatus.ACTIVE);
+    }
+
+    private static void await(BooleanSupplier condition) throws InterruptedException {
+        var deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (!condition.getAsBoolean()) {
+            assertThat(System.nanoTime()).as("condition within 5 s").isLessThan(deadline);
+            Thread.sleep(50);
+        }
     }
 
     private String groupOf(TestUser owner, TestUser member) {

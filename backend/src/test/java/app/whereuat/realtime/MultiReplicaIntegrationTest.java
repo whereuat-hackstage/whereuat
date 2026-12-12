@@ -2,6 +2,7 @@ package app.whereuat.realtime;
 
 import app.whereuat.WhereuatBackendApplication;
 import app.whereuat.auth.AccessTokenService;
+import app.whereuat.auth.SessionsRevokedEvent;
 import app.whereuat.common.RedisClusterContainer;
 import app.whereuat.group.GroupService;
 import app.whereuat.user.User;
@@ -298,6 +299,43 @@ class MultiReplicaIntegrationTest {
         return stomp;
     }
 
+    @Test
+    void aRemovedMemberStopsWatchingTheGroupOnEveryReplica() throws Exception {
+        var alice = newUser();
+        var bob = newUser();
+        var groupId = groupOf(alice, bob);
+        var bobClient = connect(one, bob);
+        var bobEvents = subscribe(bobClient.session(), "/user/queue/events");
+        var bobTopic = subscribe(bobClient.session(), "/topic/group." + groupId);
+        next(bobClient.locations());
+        awaitWatched(two, groupId);
+
+        // The owner removes Bob through the other replica.
+        two.bean(GroupService.class).removeMember(groupId, alice.id(), bob.id());
+
+        assertThat(JsonPath.<String>read(next(bobEvents), "$.type")).isEqualTo("group.removed");
+        await(() -> !one.bean(WatchRegistry.class).isWatched(groupId));
+        sendLocation(connect(two, alice), "{\"lat\":1,\"lng\":2}");
+        two.bean(GroupService.class).rotateJoinCode(groupId, alice.id());
+        assertThat(bobClient.locations().poll(1500, TimeUnit.MILLISECONDS)).as("no locations after removal").isNull();
+        assertThat(bobTopic).noneMatch(frame -> frame.contains("joinCodeRotated"));
+    }
+
+    @Test
+    void endedSessionsCloseTheUsersSocketsOnEveryReplica() throws Exception {
+        var alice = newUser();
+        var bob = newUser();
+        var aliceOnOne = connect(one, alice);
+        var aliceOnTwo = connect(two, alice);
+        var bobOnOne = connect(one, bob);
+
+        // Logout, password reset and account deletion publish this (AuthFlowIntegrationTest).
+        two.context().publishEvent(SessionsRevokedEvent.all(alice.id()));
+
+        await(() -> !aliceOnOne.session().isConnected() && !aliceOnTwo.session().isConnected());
+        assertThat(bobOnOne.session().isConnected()).isTrue();
+    }
+
     private static Replica start(Map<String, Object> properties) {
         // As arguments: default properties would lose against the placeholders in application.yaml.
         var args = properties.entrySet().stream().map(entry -> "--" + entry.getKey() + "=" + entry.getValue())
@@ -344,7 +382,7 @@ class MultiReplicaIntegrationTest {
         var users = one.bean(UserStore.class);
         users.createPending(user, Duration.ofHours(1));
         users.activate(user, Instant.now());
-        return new TestUser(id, one.bean(AccessTokenService.class).issue(user.withStatus(UserStatus.ACTIVE)));
+        return new TestUser(id, one.bean(AccessTokenService.class).issue(user.withStatus(UserStatus.ACTIVE), UUID.randomUUID().toString()));
     }
 
     private String groupOf(TestUser owner, TestUser member) {

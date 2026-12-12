@@ -139,6 +139,10 @@ export default function GroupScreen() {
           }
         />
       )}
+      <Button
+        title="Open map"
+        onPress={() => router.push({ pathname: '/map', params: { group: group.id } })}
+      />
       <Text style={styles.heading}>
         Members · {details.data?.members.length ?? group.memberCount}
       </Text>

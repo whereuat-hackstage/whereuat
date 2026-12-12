@@ -77,8 +77,13 @@ Connect with the access token in the STOMP `CONNECT` header `Authorization: Bear
 | `/app/location` | send | `{lat, lng, acc?, bat?}`; at most one every 4 s is accepted |
 | `/user/queue/locations` | receive | `[{groupIds, userId, lat, lng, acc?, bat?, ts, online?}]`: the snapshot when a map opens (with `online`), then at most one frame per second with the members who moved |
 | `/topic/group.{id}` | receive | `{type, groupId, userId}`: `member.joined`, `member.left`, `member.online`, `member.offline`, `group.joinCodeRotated`, `group.deleted` |
+| `/user/queue/events` | receive | `{type: "group.removed", groupId, userId}` when you leave or are removed from a group (or it's deleted) while its map is open: the server drops your subscription to its topic |
 
-Only members can subscribe to a group's topic. Locations are only published for groups someone is watching,
+Logout closes that session's sockets, and password reset and account deletion all of the user's, on every replica
+with close code `4001` (`SESSION_REVOKED`); their access tokens are refused at `CONNECT` from then on. A socket is
+also closed with `4002` (`TOKEN_EXPIRED`) once its access token expires. Either way the app should refresh its
+tokens (or sign in again) before reconnecting. Only members can
+subscribe to a group's topic. Locations are only published for groups someone is watching,
 on any replica.
 
 Rate limits are per account (login attempts, codes per hour, guesses per code). Per-IP throttling is
