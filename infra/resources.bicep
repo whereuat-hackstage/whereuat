@@ -485,15 +485,25 @@ resource github 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = 
 
 // GitHub sends either subject format depending on the repository's settings: by name, or by owner/repository ids
 // (`repo:owner@id/name@id:...`, what this repository sends today). Each identity trusts both.
-var githubSubjects = [githubRepository, githubRepositoryIds]
+var githubSubjectFormats = [
+  { repository: githubRepository, suffix: '' }
+  { repository: githubRepositoryIds, suffix: '-ids' }
+]
+// One credential per identity and subject format.
+var githubCredentials = flatten(map(range(0, length(githubIdentities)), i => map(githubSubjectFormats, format => {
+  identity: i
+  environment: items(githubIdentities)[i].value
+  repository: format.repository
+  suffix: format.suffix
+})))
 
 @batchSize(1) // Azure rejects concurrent writes of federated credentials on one identity.
-resource githubCredential 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2023-01-31' = [for entry in flatten(map(range(0, length(githubIdentities)), i => map(range(0, length(githubSubjects)), j => { identity: i, subject: j }))): {
-  parent: github[entry.identity]
-  name: 'github-${items(githubIdentities)[entry.identity].value}${entry.subject == 0 ? '' : '-ids'}'
+resource githubCredential 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2023-01-31' = [for credential in githubCredentials: {
+  parent: github[credential.identity]
+  name: 'github-${credential.environment}${credential.suffix}'
   properties: {
     issuer: 'https://token.actions.githubusercontent.com'
-    subject: 'repo:${githubSubjects[entry.subject]}:environment:${items(githubIdentities)[entry.identity].value}'
+    subject: 'repo:${credential.repository}:environment:${credential.environment}'
     audiences: ['api://AzureADTokenExchange']
   }
 }]

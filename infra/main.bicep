@@ -38,10 +38,12 @@ param redisSku string = 'Balanced_B1'
 @description('Budget alerts and dates (design §16)')
 param budgetStartDate string = '2026-12-01'
 
+// githubRepository and githubRepositoryIds name the same repository and must change together (e.g. in a fork):
+// gh api repos/OWNER/REPO -q '"\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"'
 @description('GitHub repository whose main branch deploys and tears down through OIDC')
 param githubRepository string = 'whereuat-hackstage/whereuat'
 
-@description('GitHub OIDC subjects can use ids instead of names (gh api repos/OWNER/REPO: owner.id, id)')
+@description('The same repository by ids (owner@ownerId/name@repoId), as GitHub sends it in OIDC subjects')
 param githubRepositoryIds string = 'whereuat-hackstage@368142224/whereuat@1493641024'
 
 var tags = {
