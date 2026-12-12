@@ -454,6 +454,10 @@ resource qrFunction 'Microsoft.Web/sites@2024-04-01' = {
         { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', value: appInsights.properties.ConnectionString }
         { name: 'WHEREUAT_JWKS_URL', value: 'https://${backend.properties.configuration.ingress.fqdn}/.well-known/jwks.json' }
         { name: 'WHEREUAT_JWT_ISSUER', value: 'whereuat' }
+        // Hourly export (#8): the database to export and where to (user delegation SAS on redis-backups).
+        { name: 'REDIS_DATABASE_ID', value: redisDatabase.id }
+        { name: 'BACKUP_BLOB_ENDPOINT', value: storage.properties.primaryEndpoints.blob }
+        { name: 'BACKUP_CONTAINER', value: backupsContainer.name }
       ]
     }
   }
