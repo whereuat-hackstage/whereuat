@@ -18,9 +18,9 @@ import java.nio.charset.StandardCharsets;
 @Configuration
 public class EmailSenderConfig {
 
-    /** Development and load tests: nothing is sent, the message (including the code) is written to the log. */
+    /** Development and load tests only: nothing is sent, the message (including the code) is written to the log. */
     @Bean
-    @ConditionalOnProperty(name = "whereuat.email.mode", havingValue = "log", matchIfMissing = true)
+    @ConditionalOnProperty(name = "whereuat.email.mode", havingValue = "log")
     EmailSender logEmailSender() {
         return email -> log.info("[EMAIL_MODE=log] to={} subject=\"{}\" body=\"{}\"", email.to(), email.subject(), email.text());
     }

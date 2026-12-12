@@ -19,7 +19,6 @@ spring:
 
 server:
   shutdown: graceful
-  forward-headers-strategy: framework
 
 management:
   endpoint:
@@ -47,15 +46,16 @@ whereuat:
       max-sends-per-hour: 5
     rate-limits:
       login-per-minute: 10
-      register-per-hour-per-ip: 20
       forgot-password-per-hour: 5
   email:
-    # log | smtp | acs  (design §11.3); read by EmailSenderConfig
-    mode: ${EMAIL_MODE:log}
+    # log | smtp | acs  (design §11.3); read by EmailSenderConfig. Required: no default, so production
+    # can't silently write verification codes to the logs.
+    mode: ${EMAIL_MODE}
     from: ${EMAIL_FROM:no-reply@whereuat.local}
     max-per-minute: ${EMAIL_MAX_PER_MINUTE:5}
     max-attempts: 5
     poll-interval: 2s
+    lock-ttl: 30s
     acs:
       endpoint: ${ACS_ENDPOINT:}
       connection-string: ${ACS_CONNECTION_STRING:}
