@@ -11,6 +11,8 @@ import { LOCATION_TASK } from './task';
 let watch: Location.LocationSubscription | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
 let starting: Promise<void> | null = null;
+/** Bumped on every mount of useLocationSharing; tells a late cleanup that a new session began. */
+let session = 0;
 
 async function stopBackgroundTask(): Promise<void> {
   try {
@@ -100,6 +102,8 @@ export const locationSharing = {
  */
 export function useLocationSharing(): void {
   useEffect(() => {
+    session += 1;
+    const mine = session;
     realtime.start();
     void locationSharing.start();
     const subscription = AppState.addEventListener('change', (state) => {
@@ -109,7 +113,16 @@ export function useLocationSharing(): void {
     });
     return () => {
       subscription.remove();
-      void locationSharing.stop().then(() => realtime.stop());
+      // Close this session's connection right away (stop() drops it synchronously), so the
+      // next sign-in, maybe with another account, always opens its own with its own token.
+      void realtime.stop();
+      void locationSharing.stop().then(() => {
+        if (session !== mine) {
+          // Mounted again while we were stopping (fast re-login, or React's dev double
+          // mount): bring location sharing back for the new session.
+          void locationSharing.start();
+        }
+      });
     };
   }, []);
 }

@@ -1,0 +1,12 @@
+# Each project has its own .gitignore; this covers the repo root and tools.
+.azure/
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+.env
+.env.local
+# Keys and local secrets (backend JWT keys are generated as backend/*.pem)
+*.pem
+local.settings.json
+node_modules/

@@ -12,20 +12,29 @@ import org.springframework.stereotype.Component;
 import java.time.Clock;
 import java.time.Duration;
 
-/** Issues short-lived ES256 access tokens with the claims from design §11.2. */
+/**
+ * Issues short-lived ES256 access tokens with the claims from design §11.2. {@code sid} is the refresh-token family
+ * the token came from, so a WebSocket can't be opened with it after that session is logged out.
+ */
 @Component
 @RequiredArgsConstructor
 public class AccessTokenService {
+    public static final String SESSION_CLAIM = "sid";
+
     private final JwtEncoder jwtEncoder;
     private final AuthProperties properties;
     private final Clock clock;
 
-    public String issue(User user) {
-        return issue(user, properties.jwt().accessTokenTtl());
+    public String issue(User user, String sessionId) {
+        return issue(user, sessionId, properties.jwt().accessTokenTtl());
     }
 
-    /** Same claims with a custom lifetime; only the load-test endpoint uses it. */
+    /** Same claims with a custom lifetime and no session; only the load-test endpoint uses it. */
     public String issue(User user, Duration ttl) {
+        return issue(user, null, ttl);
+    }
+
+    private String issue(User user, String sessionId, Duration ttl) {
         var now = clock.instant();
         var jwt = properties.jwt();
         var claims = JwtClaimsSet.builder()
@@ -34,9 +43,11 @@ public class AccessTokenService {
                 .issuedAt(now)
                 .expiresAt(now.plus(ttl))
                 .claim("username", user.username())
-                .claim("email_verified", user.isActive())
-                .build();
+                .claim("email_verified", user.isActive());
+        if (sessionId != null) {
+            claims.claim(SESSION_CLAIM, sessionId);
+        }
         var header = JwsHeader.with(SignatureAlgorithm.ES256).keyId(jwt.keyId()).build();
-        return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+        return jwtEncoder.encode(JwtEncoderParameters.from(header, claims.build())).getTokenValue();
     }
 }

@@ -21,6 +21,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     private static final long HEARTBEAT_MS = 20_000;
 
     private final StompGuard guard;
+    private final UserConnections userConnections;
     private TaskScheduler heartbeatScheduler;
 
     @Autowired
@@ -51,6 +52,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureWebSocketTransport(WebSocketTransportRegistration registration) {
-        registration.setMessageSizeLimit(8 * 1024).setSendBufferSizeLimit(64 * 1024);
+        registration.setMessageSizeLimit(8 * 1024).setSendBufferSizeLimit(64 * 1024)
+                .addDecoratorFactory(userConnections::decorate);
     }
 }

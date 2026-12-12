@@ -233,6 +233,10 @@ joincode:{joinCode}       STRING  groupId
 loc:{userId}              HASH    lat, lng, accuracy, battery, ts (epoch s)  EX 86400
 presence:{userId}         HASH    replicaId → 1, each field EX 60 (hash-field TTL, Redis ≥ 7.4)
 ratelimit:{scope}:{id}    STRING  counter                              PX window
+{festival}:cell           HASH    userId → H3 cell address  (§8.7)
+{festival}:seen           ZSET    userId → time of that position (epoch s)
+festival:heatmap          STRING  shown cells "h3:people …"            PX 3 × interval
+lock:heatmap              STRING  token of the computing replica       PX ~interval
 ```
 
 IDs are random (UUIDv7 or 128-bit base64url), so keys spread evenly across cluster slots.
@@ -308,8 +312,9 @@ Details:
 - **Restore runbook:**
   1. Re-deploy the cache from the Bicep template (same SKU and cluster policy); never
      recreate it by hand.
-  2. Run `az redisenterprise database import --cluster-name … --sas-uris <latest export>`.
-     This **flushes the target first**.
+  2. Run `az redisenterprise database import --cluster-name … --sas-uris <…>` with **every**
+     `.rdb.gz` of the latest export folder (one per shard), signed `read` + `add` with at
+     least 1 h left (exact commands: `functions/qr/README.md`). This **flushes the target first**.
   3. Restart backend replicas so near-caches are rebuilt. Clients reconnect and resend
      locations automatically.
   - Expected data loss: up to 1 h of user and group changes (sign-ups, joins, leaves).
@@ -489,8 +494,18 @@ from Redis), so multi-replica behaviour is exercised from day one.
   `membership.invalidate`; all replicas evict it. The replica that made the change evicts at
   once, and a load that overlaps an eviction isn't cached. A join that fails after reserving
   the index slot (§6.3) also publishes, since a cache may have loaded the reserved entry.
-- When a user is removed from a group, the replica holding their connection also drops
-  their STOMP subscription to that group and sends `/user/queue/events`.
+- When a user leaves or is removed from a group (or it's deleted), the `member.left` /
+  `group.deleted` event reaches every replica watching it; the replica holding the user's
+  connection drops their topic subscription in the broker (so no more events or
+  locations) and sends `{type: "group.removed"}` on `/user/queue/events`.
+- Logout (one session), password reset and account deletion (all sessions) publish the
+  user id, plus the session id on logout, on `user.revoked`; every replica closes the
+  matching WebSockets (close code 4001). Access tokens carry their session id (`sid`, the
+  refresh-token family), and `CONNECT` refuses tokens whose session ended, whose user is
+  gone, or that were issued before the user's `sessionsRevokedAt` (§11.2).
+- A socket is closed (code 4002) once its access token expires, so a `user.revoked` message
+  a replica missed leaves a socket open for at most one access-token lifetime. A socket
+  stays tracked until it has actually closed; failed closes are retried every 15 s.
 
 ### 8.5 Presence
 
@@ -517,6 +532,40 @@ from Redis), so multi-replica behaviour is exercised from day one.
 - Clients reconnect with exponential backoff (1 s → 30 s) **plus jitter**, to avoid a
   thundering herd after deploys.
 
+### 8.7 Festival heatmap
+
+The 3D map (#29, #30) shows how crowded each part of the festival is, so friends can avoid
+or find the crowd. It is computed from the same saved locations as the group maps, for
+everyone inside the festival area, regardless of groups.
+
+- **Area and grid.** `whereuat.festival.area` holds the corners of the festival: the ones
+  proposed in the 3D export's `COORDONATE.md`, which take in the whole festival (the
+  export's own corners A–D leave Stage A, Stage C and the south-east entrance outside). Cells
+  are [Uber H3](https://h3geo.org) hexagons at **resolution 11** (`whereuat.festival.resolution`):
+  sides of about 29 m and about 2,300 m² at the festival, the closest H3 size to the 30 m
+  cells first planned (resolution 12, about 330 m², would make the 3-person minimum too
+  strict). Hexagons are the same distance from all their neighbours, and the app can draw a
+  cell from its address with `h3-js` (`cellToBoundary`). Points are tested against the area
+  with ray casting, then mapped with `latLngToCell`.
+- **Recording.** Each saved location (at most one per user per 15 s, §9.3) that falls
+  inside the area runs one Lua script on the `{festival}` slot: the user's H3 cell into
+  `{festival}:cell` and the time into `{festival}:seen`. Only the cell is stored. Positions
+  outside the area write nothing; a user who leaves ages out of the window. Recording is
+  best-effort: if the `{festival}` slot fails, the location is still saved and sent to the
+  user's groups, and `whereuat.festival.record.failed` counts the miss.
+- **Computing.** Every **30 s** each replica asks for `lock:heatmap` (`SET NX`, TTL just
+  under the interval, never released); the first one drops users not seen for **5 min**,
+  counts the cells (`HVALS`) and writes the cells with **at least 3 people** to
+  `festival:heatmap` (TTL 3 × interval). Fewer than 3 would show where one person is, so the
+  minimum is a privacy rule, not a tuning knob: the backend refuses to start with
+  `min-people` below 3. Consecutive snapshots can still be compared (a cell going from 3 to 4
+  as someone walks in); with cells of about 2,300 m² and a 5-minute window, that says little
+  about who it is.
+- **Serving.** `GET /festival/heatmap` (§10) reads that key: `[{ h3, lat, lng, people }]`
+  with each cell's H3 address and centre, or `[]` before the first computation. Phones poll it every 30 s while
+  the map is open (#30).
+- **Deleting the account** removes the user from both presence keys.
+
 ## 9. Capacity estimate
 
 ### 9.1 Assumptions (planning baseline)
@@ -536,6 +585,7 @@ from Redis), so multi-replica behaviour is exercised from day one.
 | ---------------------------------------------- | ------------------------------------- | --------------------------------------- |
 | Inbound location messages                      | **20k msg/s**                         | Ingress bandwidth is free               |
 | Redis location writes (`loc:`)                 | ≤ 7k/s                                | Throttled to 1 per user per 15 s        |
+| Festival heatmap writes (`{festival}:…`)       | ≤ 7k/s, one slot                      | Only positions inside the area (§8.7); one `HVALS` of ≤ 100k short values every 30 s |
 | Watched groups                                 | ≤ 10k of ~50k groups                  | Only these generate publishes           |
 | Redis publishes                                | ~12k/s (≤ 40k/s if every user has 10 groups) | Only to watched groups           |
 | Outbound frames (1 s coalescing per watcher)   | ≤ 10k frames/s                        | Bounded by watchers, not by users       |
@@ -607,6 +657,7 @@ These keep the 5 s interval affordable:
 | POST   | `/groups/join/{joinCode}`          | Join via scanned QR                      |
 | DELETE | `/groups/{id}/members/{userId}`    | Leave (self) or remove (owner)           |
 | POST   | `/groups/{id}/join-code`           | Rotate join code (owner)                 |
+| GET    | `/festival/heatmap`                | `[{ h3, lat, lng, people }]`: H3 cells (res. 11) with ≥ 3 people in the last 5 min (§8.7) |
 | GET    | `/actuator/health/{liveness,readiness}` | ACA probes                          |
 | POST   | `/internal/test/tokens`           | **Load tests only** (`LOADTEST_ENABLED=true`, internal ingress, shared secret): tokens for `synthetic=true` users (§17.2) |
 
@@ -683,19 +734,23 @@ Rules:
 - **Hashing:** Argon2id (Spring Security `Argon2PasswordEncoder`, OWASP parameters
   m = 19 MiB, t = 2, p = 1). A semaphore limits concurrent hashes per replica (e.g. 4) so
   sign-up spikes can't exhaust the 2–4 GiB replicas.
-- **Access token:** JWT, **ES256**, 15 min, claims `sub`, `username`, `email_verified`.
+- **Access token:** JWT, **ES256**, 15 min, claims `sub`, `username`, `email_verified`,
+  `sid` (the refresh-token family it came from).
   The private key is in Key Vault; the public key is at `/.well-known/jwks.json` for the
   QR Function.
 - **Accepted trade-off:** access tokens are stateless, so after logout or a password reset
   an already-issued access token stays valid until it expires (**at most 15 min**).
   Refresh tokens are revoked immediately. Checking every request (and later every
-  WebSocket frame) against Redis isn't worth it for that window.
+  WebSocket frame) against Redis isn't worth it for that window. WebSocket `CONNECT` is
+  the exception (below), since a socket outlives its token.
 - **Refresh token:** opaque 256-bit random value, stored only as a SHA-256 hash in Redis
   (`refresh:{hash}` → `userId, familyId`, EX 7 days). **Rotated on every use**; reusing
   an old token revokes the whole family (theft detection).
-- **WebSockets:** the access token is checked on STOMP `CONNECT`. The app reconnects with
-  a fresh token after refresh. Logout and password reset publish `user.revoked` so every
-  replica closes that user's sockets.
+- **WebSockets:** the access token is checked on STOMP `CONNECT`, including against Redis:
+  its `sid` must not be revoked, the user must exist, and it must be issued after
+  `sessionsRevokedAt`. Sockets close when their token expires and the app reconnects with
+  a fresh one. Logout, password reset and account deletion publish `user.revoked` so every
+  replica closes the ended sessions' sockets (§8.4).
 - **Mobile:** tokens are kept in `expo-secure-store`; refresh happens automatically
   before expiry.
 
@@ -783,6 +838,8 @@ backend/src/main/java/app/whereuat/
 ├── realtime/    WebSocket/STOMP config, SubscriptionGuard, RedisBackplane
 │                (dynamic SSUBSCRIBE + forwarding), LocationCoalescer (1 s per-watcher
 │                batches), PresenceService, session listeners
+├── festival/    FestivalArea (area and grid), FestivalStore, HeatmapWorker,
+│                HeatmapController (§8.7)
 ├── ratelimit/   Redis-backed rate limiter
 ├── loadtest/    Test-only token minting for synthetic users (disabled by default, §17.2)
 └── common/      errors, ID generation, clock, replica identity

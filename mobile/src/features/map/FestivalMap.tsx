@@ -1,11 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import { loadMapPage } from './mapPage';
 import { PlaceCard } from './PlaceCard';
 import { type Place } from './places';
-import { type AppMessage, parsePageMessage, toPageScript, type ViewMode } from './protocol';
+import {
+  type AppMessage,
+  type MemberPin,
+  parsePageMessage,
+  toPageScript,
+  type ViewMode,
+} from './protocol';
 import { ViewModeButton } from './ViewModeButton';
 
 type Status = { kind: 'loading' } | { kind: 'ready' } | { kind: 'failed'; message: string };
@@ -13,8 +19,17 @@ type Status = { kind: 'loading' } | { kind: 'ready' } | { kind: 'failed'; messag
 // Gives the page a normal https origin instead of about:blank, for the blob URL of MapLibre's worker.
 const PAGE_BASE_URL = 'https://map.whereuat.local/';
 
+type FestivalMapProps = {
+  /** Group members to show as live dots (#13). Omit for the plain festival map. */
+  members?: MemberPin[];
+  /** Centres the map here; a new object (even with the same coordinates) centres again. */
+  focus?: { lat: number; lng: number } | null;
+  /** Overlays drawn above the map, e.g. the member list. */
+  children?: ReactNode;
+};
+
 /** The festival map: a MapLibre page bundled in the app (map-web/), shown in a WebView. */
-export function FestivalMap() {
+export function FestivalMap({ members, focus, children }: FestivalMapProps) {
   const webView = useRef<Pick<WebView, 'injectJavaScript'> | null>(null);
   const [html, setHtml] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
@@ -37,6 +52,26 @@ export function FestivalMap() {
   function sendToPage(message: AppMessage) {
     webView.current?.injectJavaScript(toPageScript(message));
   }
+
+  // The page can only draw once it is ready. After that, members are sent again only when
+  // their content changes: the parent builds a new array on every render.
+  const ready = status.kind === 'ready';
+  const membersJson = members ? JSON.stringify(members) : null;
+  useEffect(() => {
+    if (ready && membersJson !== null) {
+      webView.current?.injectJavaScript(
+        toPageScript({ type: 'setMembers', members: JSON.parse(membersJson) as MemberPin[] }),
+      );
+    }
+  }, [ready, membersJson]);
+
+  useEffect(() => {
+    if (ready && focus) {
+      webView.current?.injectJavaScript(
+        toPageScript({ type: 'focus', lat: focus.lat, lng: focus.lng }),
+      );
+    }
+  }, [ready, focus]);
 
   function onMessage(event: WebViewMessageEvent) {
     const message = parsePageMessage(event.nativeEvent.data);
@@ -100,6 +135,7 @@ export function FestivalMap() {
           onPress={() => sendToPage({ type: 'setViewMode', mode: viewMode === '2d' ? '3d' : '2d' })}
         />
       )}
+      {status.kind === 'ready' && children}
       {selected && <PlaceCard place={selected} onClose={closePlace} />}
     </View>
   );

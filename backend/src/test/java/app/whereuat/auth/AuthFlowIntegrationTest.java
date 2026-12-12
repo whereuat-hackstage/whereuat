@@ -10,6 +10,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.domain.Range;
 import org.springframework.data.redis.connection.stream.Consumer;
@@ -49,6 +51,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @Testcontainers
 @AutoConfigureMockMvc
+@RecordApplicationEvents
 @SpringBootTest(properties = {
         "whereuat.auth.code-secret=test-secret",
         "whereuat.auth.jwt.allow-ephemeral-key=true",
@@ -113,6 +116,9 @@ class AuthFlowIntegrationTest {
     MockMvc mvc;
 
     @Autowired
+    ApplicationEvents events;
+
+    @Autowired
     CapturingEmailSender emails;
 
     @Autowired
@@ -133,6 +139,7 @@ class AuthFlowIntegrationTest {
         var verifySession = read(verified, "$.data.refreshToken");
         postJson("/auth/logout", "{\"refreshToken\":\"%s\"}".formatted(verifySession)).andExpect(status().isOk());
         refresh(verifySession).andExpect(status().isUnauthorized());
+        assertThat(events.stream(SessionsRevokedEvent.class)).as("logout closes the user's sockets").hasSize(1);
 
         // A second, independent session: rotation works, and reusing a rotated token revokes the family.
         var first = read(login(user.email(), PASSWORD).andExpect(status().isOk()), "$.data.refreshToken");
@@ -241,6 +248,7 @@ class AuthFlowIntegrationTest {
                 .formatted(user.email(), emails.awaitCode(user.email()), newPassword))
                 .andExpect(status().isOk());
 
+        assertThat(events.stream(SessionsRevokedEvent.class)).as("reset closes the user's sockets").hasSize(1);
         refresh(session).andExpect(status().isUnauthorized());
         login(user.username(), PASSWORD).andExpect(status().isUnauthorized());
         login(user.username(), newPassword).andExpect(status().isOk());

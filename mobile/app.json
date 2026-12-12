@@ -47,7 +47,17 @@
       ],
       "expo-secure-store",
       "expo-localization",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "WhereUAt shows your location to the members of your groups so they can find you.",
+          "locationAlwaysAndWhenInUsePermission": "WhereUAt keeps sharing your location with your groups while the app is in the background, so your friends can still find you.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

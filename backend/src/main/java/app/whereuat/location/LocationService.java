@@ -1,6 +1,7 @@
 package app.whereuat.location;
 
 import app.whereuat.common.RedisWrites;
+import app.whereuat.festival.FestivalStore;
 import app.whereuat.group.GroupStore;
 import app.whereuat.group.Member;
 import app.whereuat.realtime.GroupChannel;
@@ -45,6 +46,7 @@ public class LocationService {
     private final SimpMessagingTemplate messaging;
     private final Clock clock;
     private final MeterRegistry meters;
+    private final FestivalStore festivalStore;
     private final Map<String, Throttle> throttles = new ConcurrentHashMap<>();
 
     /** Last accepted and last saved time per user; {@code admitted}/{@code save} describe the latest message. */
@@ -122,7 +124,10 @@ public class LocationService {
         }
     }
 
-    /** {@code loc:{userId}}: lat, lng, accuracy, battery, ts (epoch s), read by {@code GroupStore.members}. */
+    /**
+     * {@code loc:{userId}}: lat, lng, accuracy, battery, ts (epoch s), read by {@code GroupStore.members}. The
+     * festival heatmap counts the same saved positions (design §8.7).
+     */
     private void save(String userId, Member.Location location) {
         var fields = new LinkedHashMap<String, String>();
         fields.put("lat", Double.toString(location.lat()));
@@ -135,6 +140,12 @@ public class LocationService {
         }
         fields.put("ts", Long.toString(location.timestamp().getEpochSecond()));
         RedisWrites.hsetWithTtl(redis, "loc:" + userId, fields, LOCATION_TTL);
+        try {
+            festivalStore.record(userId, location);
+        } catch (RuntimeException exception) {
+            // Best-effort: the heatmap must never stop a location reaching the user's groups.
+            meters.counter("whereuat.festival.record.failed").increment();
+        }
     }
 
     /** 5 decimals is about 1 m (design §9.3.3). */
