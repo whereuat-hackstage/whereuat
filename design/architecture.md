@@ -132,7 +132,7 @@ cheapest nearby EU region for both AMR and ACA requests. Every resource is tagge
 | QR generation              | Azure Functions (**Flex Consumption**, no always-ready instances) | Stateless HTTP trigger; covered by the free grant          |
 | Images                     | Azure Container Registry **Basic**                   | Pulled by ACA via managed identity                                    |
 | Secrets / keys             | Azure Key Vault (Standard)                           | JWT signing key; costs cents at this volume                           |
-| Verification emails        | Azure Communication Services + Email Communication Service | Pay per email (~€0.00023); custom domain + quota increase for real users (§11.3) |
+| Verification emails        | Azure Communication Services + Email Communication Service | Pay per email (~€0.00023); Azure-managed subdomain (5/min, 10/h), enough for the demo (§11.3) |
 | Observability              | Application Insights + Log Analytics                 | Sampling on, **daily ingestion cap 1 GB**                             |
 | ~~Private endpoints, VNet~~ | —                                                   | **Dropped for cost** (€0.09/h each); Entra ID auth + TLS instead     |
 | ~~Edge (Front Door + WAF)~~ | —                                                   | **Dropped for cost**; not needed for a 3–4 day deployment            |
@@ -199,7 +199,7 @@ decoding), `validation`, `data-redis`, `actuator`, `docker-compose`, `devtools`.
 4. **Avoid cross-slot atomicity.** AMR is clustered; keys for a user and a group live on
    different shards. Writes are ordered and idempotent instead of relying on `MULTI/EXEC`.
 5. **Bounded fan-out.** Users are limited to 10 groups and groups to 50 members, and
-   outbound location frames are coalesced per user (§9.3), so cost per location update is
+   outbound location frames are coalesced per watcher (§9.3), so cost per location update is
    bounded.
 
 ## 6. Data model (Azure Managed Redis)
@@ -213,7 +213,7 @@ decoding), `validation`, `data-redis`, `actuator`, `docker-compose`, `devtools`.
 | Memberships                       | Redis sets                               | Persistent                            |
 | Latest location per user          | Redis hash with TTL                      | Ephemeral (TTL 24 h)                  |
 | Presence (online/offline)         | Redis key with TTL, refreshed by heartbeat | Ephemeral (TTL ~60 s)               |
-| Rate-limit counters               | Redis `INCR` + `EXPIRE`                  | Ephemeral                             |
+| Rate-limit counters               | Redis `INCR` + expiry in one script      | Ephemeral                             |
 | Local WebSocket sessions          | `ConcurrentHashMap` per replica          | Process lifetime                      |
 | Membership near-cache             | `ConcurrentHashMap` per replica          | Invalidated via pub/sub, TTL fallback |
 | Latest location near-cache        | `ConcurrentHashMap` per replica          | Overwritten by pub/sub, TTL fallback  |
@@ -225,14 +225,14 @@ persistence on HA caches.
 ### 6.2 Key schema
 
 ```
-user:{userId}             HASH    username, email, passwordHash, status, avatarUrl, createdAt  (auth keys: §11.4)
+user:{userId}             HASH    username, email, passwordHash, status, locale, emailVerifiedAt, createdAt, sessionsRevokedAt  (all fields: §11.4)
 user:{userId}:groups      SET     groupIds                 (derived index)
 group:{groupId}           HASH    name, ownerId, joinCode, createdAt
 group:{groupId}:members   ZSET    userId → joinedAt (epoch ms)   (source of truth; member count = ZCARD)
 joincode:{joinCode}       STRING  groupId
 loc:{userId}              HASH    lat, lng, accuracy, battery, ts (epoch s)  EX 86400
 presence:{userId}         HASH    replicaId → 1, each field EX 60 (hash-field TTL, Redis ≥ 7.4)
-ratelimit:{scope}:{id}    STRING  counter                              EX window
+ratelimit:{scope}:{id}    STRING  counter                              PX window
 ```
 
 IDs are random (UUIDv7 or 128-bit base64url), so keys spread evenly across cluster slots.
@@ -397,7 +397,7 @@ sequenceDiagram
 ```
 
 Rules: joining twice is a no-op; join is rate-limited **per user** (Redis counters, shared
-across replicas; per-IP throttling is at the edge, §11.5); only the owner can remove
+across replicas; per-IP throttling would belong at the edge, which was dropped for cost: accepted risk, §11.5); only the owner can remove
 members or rotate the join code.
 
 ## 8. Real-time architecture
@@ -595,7 +595,7 @@ These keep the 5 s interval affordable:
 | POST   | `/auth/resend-verification`        | `{ email }` → always `202` (no account enumeration) |
 | POST   | `/auth/login`                      | `{ identifier (username or email), password }` → tokens; `403 EMAIL_NOT_VERIFIED` if pending |
 | POST   | `/auth/refresh`                    | Rotate refresh token → new access + refresh tokens |
-| POST   | `/auth/logout`                     | Revoke refresh token family, disconnect sockets |
+| POST   | `/auth/logout`                     | Revoke refresh token family, close sockets (§11.2, #23) |
 | POST   | `/auth/forgot-password`            | `{ email }` → always `202`; emails a reset code |
 | POST   | `/auth/reset-password`             | `{ email, code, newPassword }` → revokes all sessions |
 | GET    | `/me`                              | Current user profile                     |
@@ -744,7 +744,7 @@ revoked-family:{familyId} STRING  1                                    EX 7 d
 email:outbox              STREAM  pending emails (consumer group "mailer", one consumer per replica)
 email:dead                STREAM  failed / unreadable emails, code removed  MAXLEN ~1000
 lock:mailer               STRING  leader replica's consumer name            PX ≥ 30 s
-ratelimit:{scope}:{id}    STRING  counter                                   PX window (set with INCR)
+ratelimit:{scope}:{id}    STRING  counter                                   PX window (INCR + expiry in one script)
 ```
 
 ### 11.5 Other security controls
@@ -781,7 +781,7 @@ backend/src/main/java/app/whereuat/
 │                JoinCodeService, GroupController, ReconciliationJob
 ├── location/    LocationService, RedisLocationStore, LocationNearCache, STOMP handler
 ├── realtime/    WebSocket/STOMP config, SubscriptionGuard, RedisBackplane
-│                (dynamic SSUBSCRIBE + forwarding), LocationCoalescer (1 s per-user
+│                (dynamic SSUBSCRIBE + forwarding), LocationCoalescer (1 s per-watcher
 │                batches), PresenceService, session listeners
 ├── ratelimit/   Redis-backed rate limiter
 ├── loadtest/    Test-only token minting for synthetic users (disabled by default, §17.2)
