@@ -3,6 +3,7 @@ package app.whereuat.realtime;
 import app.whereuat.auth.AccessTokenService;
 import app.whereuat.auth.AuthService;
 import app.whereuat.auth.RefreshTokenService;
+import app.whereuat.beacon.BeaconStore;
 import app.whereuat.group.GroupService;
 import app.whereuat.user.User;
 import app.whereuat.user.UserStatus;
@@ -31,6 +32,10 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.lang.reflect.Type;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
@@ -84,6 +89,9 @@ class RealtimeIntegrationTest {
 
     @Autowired
     UserConnections userConnections;
+
+    @Autowired
+    BeaconStore beacons;
 
     private final WebSocketStompClient client = stompClient();
 
@@ -288,6 +296,95 @@ class RealtimeIntegrationTest {
         assertThat(aliceClient.locations().poll(500, TimeUnit.MILLISECONDS)).isNull();
     }
 
+    @Test
+    void anOfflineMemberIsLocatedThroughTheBluetoothOfANearbyPhone() throws Exception {
+        var alice = newUser();
+        var bob = newUser();
+        var groupId = groupOf(alice, bob);
+        var bobBeacon = beacons.beaconOf(bob.id());
+        // Bob's own last position is two minutes old: his phone has no internet.
+        var old = Long.toString(Instant.now().minusSeconds(120).getEpochSecond());
+        redis.opsForHash().putAll("loc:" + bob.id(), Map.of("lat", "44.0", "lng", "28.0", "battery", "40", "ts", old));
+        var aliceClient = connect(alice);
+        watch(aliceClient, groupId);
+        // A stranger's phone hears Bob's beacon (and its own, which is ignored).
+        var stranger = newUser();
+        var strangerClient = connect(stranger);
+
+        sendSightings(strangerClient, 43.96412, 28.637, 5, Map.of(bobBeacon, -59, beacons.beaconOf(stranger.id()), -40));
+
+        var frame = next(aliceClient.locations());
+        assertThat(JsonPath.<List<String>>read(frame, "$[*].userId")).containsExactly(bob.id());
+        assertThat(JsonPath.<Double>read(frame, "$[0].lat")).isEqualTo(43.96412);
+        assertThat(JsonPath.<Double>read(frame, "$[0].acc")).isEqualTo(6.0);
+        assertThat(JsonPath.<String>read(frame, "$[0].src")).isEqualTo("ble");
+        assertThat(redis.<String, String>opsForHash().entries("loc:" + bob.id()))
+                .containsEntry("src", "ble").containsEntry("rssi", "-59").doesNotContainKey("battery");
+        assertThat(redis.hasKey("loc:" + stranger.id())).isFalse();
+
+        // Back online: his own fix replaces the relayed one completely.
+        sendLocation(connect(bob), "{\"lat\":43.97,\"lng\":28.64}");
+        assertThat(next(aliceClient.locations())).contains(bob.id()).doesNotContain("\"src\"");
+        assertThat(redis.<String, String>opsForHash().entries("loc:" + bob.id()))
+                .doesNotContainKeys("src", "rssi").containsEntry("lat", "43.97");
+    }
+
+    @Test
+    void aMemberWhoSendsTheirOwnPositionIsNotRelayed() throws Exception {
+        var alice = newUser();
+        var bob = newUser();
+        var groupId = groupOf(alice, bob);
+        var now = Long.toString(Instant.now().getEpochSecond());
+        redis.opsForHash().putAll("loc:" + bob.id(), Map.of("lat", "44.0", "lng", "28.0", "ts", now));
+        var aliceClient = connect(alice);
+        watch(aliceClient, groupId);
+
+        sendSightings(connect(newUser()), 43.9, 28.6, 5, Map.of(beacons.beaconOf(bob.id()), -50));
+
+        assertThat(aliceClient.locations().poll(1, TimeUnit.SECONDS)).isNull();
+        assertThat(redis.opsForHash().get("loc:" + bob.id(), "lat")).isEqualTo("44.0");
+    }
+
+    @Test
+    void onlySharingUsersAreRelayedAndOnlyByACloserPhoneWithin15Seconds() throws Exception {
+        var alice = newUser();
+        var bob = newUser();
+        var groupId = groupOf(alice, bob);
+        var bobBeacon = beacons.beaconOf(bob.id());
+        var aliceClient = connect(alice);
+        watch(aliceClient, groupId);
+
+        sendSightings(connect(newUser()), 43.0, 28.0, 5, Map.of(bobBeacon, -50));
+        assertThat(aliceClient.locations().poll(1, TimeUnit.SECONDS)).as("never shared a position").isNull();
+        assertThat(redis.hasKey("loc:" + bob.id())).isFalse();
+
+        var old = Long.toString(Instant.now().minusSeconds(120).getEpochSecond());
+        redis.opsForHash().putAll("loc:" + bob.id(), Map.of("lat", "44.0", "lng", "28.0", "ts", old));
+        sendSightings(connect(newUser()), 43.1, 28.1, 5, Map.of(bobBeacon, -80));
+        assertThat(JsonPath.<Double>read(next(aliceClient.locations()), "$[0].lat")).isEqualTo(43.1);
+        sendSightings(connect(newUser()), 43.2, 28.2, 5, Map.of(bobBeacon, -90));
+        assertThat(aliceClient.locations().poll(1, TimeUnit.SECONDS)).as("further away").isNull();
+        sendSightings(connect(newUser()), 43.3, 28.3, 5, Map.of(bobBeacon, -45));
+        assertThat(JsonPath.<Double>read(next(aliceClient.locations()), "$[0].lat")).isEqualTo(43.3);
+    }
+
+    @Test
+    void eachUserGetsOneStableBeaconId() throws Exception {
+        var bob = newUser();
+        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/me/beacon"))
+                .header("Authorization", "Bearer " + bob.token()).build();
+        try (var http = HttpClient.newHttpClient()) {
+            var first = JsonPath.<String>read(http.send(request, HttpResponse.BodyHandlers.ofString()).body(),
+                    "$.data.beaconId");
+            var second = JsonPath.<String>read(http.send(request, HttpResponse.BodyHandlers.ofString()).body(),
+                    "$.data.beaconId");
+
+            assertThat(first).matches("[0-9a-f]{16}").isEqualTo(second);
+            assertThat(beacons.userOf(first)).contains(bob.id());
+            assertThat(beacons.beaconOf(newUser().id())).isNotEqualTo(first);
+        }
+    }
+
     private record RawSession(WebSocketSession session, BlockingQueue<String> frames) {
     }
 
@@ -380,6 +477,17 @@ class RealtimeIntegrationTest {
         headers.setDestination("/app/location");
         headers.setContentType(MimeTypeUtils.APPLICATION_JSON);
         client.session().send(headers, json.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static void sendSightings(Client client, double lat, double lng, double acc, Map<String, Integer> heard) {
+        var beaconsJson = heard.entrySet().stream()
+                .map(entry -> "{\"id\":\"" + entry.getKey() + "\",\"rssi\":" + entry.getValue() + "}")
+                .collect(java.util.stream.Collectors.joining(","));
+        var headers = new StompHeaders();
+        headers.setDestination("/app/sightings");
+        headers.setContentType(MimeTypeUtils.APPLICATION_JSON);
+        client.session().send(headers, ("{\"lat\":" + lat + ",\"lng\":" + lng + ",\"acc\":" + acc
+                + ",\"beacons\":[" + beaconsJson + "]}").getBytes(StandardCharsets.UTF_8));
     }
 
     private static String next(BlockingQueue<String> frames) throws InterruptedException {

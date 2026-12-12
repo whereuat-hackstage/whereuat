@@ -21,7 +21,9 @@ import java.util.List;
  * The Redis channel {@code grp:{groupId}} of each group (design §8.2). Publishing is skipped for groups nobody
  * watches; received locations go to the coalescer and group events straight to {@code /topic/group.{groupId}}.
  *
- * <p>Messages are tab-separated: {@code L userId lat lng acc bat ts} or {@code E type userId}.
+ * <p>Messages are tab-separated: {@code L userId lat lng acc bat ts [src]} or {@code E type userId}. {@code src} is
+ * only there for a relayed position ({@code ble}, design §8.8), so the phone's own positions keep the format that
+ * replicas of the previous version read during a rolling deploy.
  */
 @Component
 @RequiredArgsConstructor
@@ -59,6 +61,10 @@ public class GroupChannel {
                     message = String.join("\t", "L", userId, Double.toString(location.lat()),
                             Double.toString(location.lng()), text(location.accuracy()), text(location.battery()),
                             Long.toString(location.timestamp().getEpochSecond()));
+                    if (location.source() != null) {
+                        // Only relayed positions get the 8th field: replicas of the previous version drop it.
+                        message += "\t" + location.source();
+                    }
                 }
                 backplane.publish(of(groupId), message);
                 meters.counter("whereuat.location.published").increment();
@@ -77,11 +83,12 @@ public class GroupChannel {
     private void receive(String channel, String message) {
         var groupId = channel.substring(PREFIX.length() + 1, channel.length() - 1);
         var parts = message.split("\t", -1);
-        if (parts[0].equals("L") && parts.length == 7) {
+        if (parts[0].equals("L") && (parts.length == 7 || parts.length == 8)) {
             var location = new Member.Location(Double.parseDouble(parts[2]), Double.parseDouble(parts[3]),
                     parts[4].isEmpty() ? null : Double.valueOf(parts[4]),
                     parts[5].isEmpty() ? null : Integer.valueOf(parts[5]),
-                    Instant.ofEpochSecond(Long.parseLong(parts[6])));
+                    Instant.ofEpochSecond(Long.parseLong(parts[6])),
+                    parts.length == 8 && !parts[7].isEmpty() ? parts[7] : null);
             coalescer.add(LocationUpdate.of(List.of(groupId), parts[1], location));
         } else if (parts[0].equals("E") && parts.length == 3) {
             messaging.convertAndSend("/topic/group." + groupId, new GroupEventMessage(parts[1], groupId, parts[2]));

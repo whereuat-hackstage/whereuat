@@ -35,7 +35,7 @@ class LocationCoalescerTest {
         coalescer.flush();
 
         verify(messaging).convertAndSendToUser("alice", LocationCoalescer.QUEUE, List.of(new LocationUpdate(
-                List.of("g1", "g2"), "bob", 20, 20, null, null, 105, null)));
+                List.of("g1", "g2"), "bob", 20, 20, null, null, 105, null, null)));
         verify(messaging, never()).convertAndSendToUser(eq("bob"), anyString(), any());
 
         coalescer.flush();

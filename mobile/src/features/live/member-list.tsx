@@ -22,6 +22,7 @@ function formatDistance(metres: number): string {
 function statusLine(member: MemberInfo): string {
   if (member.ageMs === null) return 'No location yet';
   const parts = [member.stale ? `Last seen ${formatAge(member.ageMs)}` : 'Live'];
+  if (member.relayed) parts.push('via a phone nearby');
   if (member.distanceM !== null) parts.push(formatDistance(member.distanceM));
   return parts.join(' · ');
 }

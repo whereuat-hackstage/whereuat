@@ -19,12 +19,13 @@ import java.security.Principal;
 
 /**
  * Checks the access token on CONNECT (including that its session hasn't ended), lets members subscribe only to their own groups' topics (design §8.3) and
- * allows clients to SEND only to {@code /app/location}. Everything else is denied.
+ * allows clients to SEND only to {@code /app/location} and {@code /app/sightings}. Everything else is denied.
  */
 @Component
 @RequiredArgsConstructor
 public class StompGuard implements ChannelInterceptor {
     public static final String LOCATION_DESTINATION = "/app/location";
+    public static final String SIGHTINGS_DESTINATION = "/app/sightings";
     private static final String GROUP_TOPIC = "/topic/group.";
     private static final String BEARER = "Bearer ";
 
@@ -50,7 +51,8 @@ public class StompGuard implements ChannelInterceptor {
             case SUBSCRIBE -> checkSubscribe(userId(accessor.getUser()), accessor.getDestination());
             case SEND -> {
                 userId(accessor.getUser());
-                if (!LOCATION_DESTINATION.equals(accessor.getDestination())) {
+                var destination = accessor.getDestination();
+                if (!LOCATION_DESTINATION.equals(destination) && !SIGHTINGS_DESTINATION.equals(destination)) {
                     throw new MessagingException("FORBIDDEN");
                 }
             }

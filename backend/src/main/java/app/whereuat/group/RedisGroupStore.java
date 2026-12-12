@@ -220,7 +220,10 @@ public class RedisGroupStore implements GroupStore {
                 memberCount == null ? 0 : memberCount);
     }
 
-    /** {@code loc:{userId}} is written by the location handler (#4): lat, lng, accuracy, battery, ts (epoch s). */
+    /**
+     * {@code loc:{userId}} is written by the location handler (#4): lat, lng, accuracy, battery, ts (epoch s), and
+     * src + rssi when the position was relayed over Bluetooth (design §8.8).
+     */
     private static Member.Location toLocation(Map<Object, Object> hash) {
         if (hash == null || hash.isEmpty()) {
             return null;
@@ -230,7 +233,8 @@ public class RedisGroupStore implements GroupStore {
                 Double.parseDouble((String) hash.get("lng")),
                 hash.containsKey("accuracy") ? Double.valueOf((String) hash.get("accuracy")) : null,
                 hash.containsKey("battery") ? Integer.valueOf((String) hash.get("battery")) : null,
-                Instant.ofEpochSecond(Long.parseLong((String) hash.get("ts"))));
+                Instant.ofEpochSecond(Long.parseLong((String) hash.get("ts"))),
+                (String) hash.get("src"));
     }
 
     private static String groupKey(String groupId) {

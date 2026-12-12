@@ -2,6 +2,7 @@ import * as Location from 'expo-location';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
+import { beaconRelay } from '@/features/beacon/relay';
 import { realtime } from '@/realtime/stomp-client';
 
 import { backgroundSupported, useLocationPermission } from './permissions';
@@ -41,9 +42,12 @@ async function startUpdates(): Promise<void> {
     stopForegroundUpdates();
     await stopBackgroundTask();
     locationSender.reset();
+    beaconRelay.stop();
     return;
   }
 
+  // Only users who share their location are findable over Bluetooth (design §8.8).
+  void beaconRelay.start();
   timer ??= setInterval(() => void locationSender.flush(), SEND_INTERVAL_MS);
 
   if (backgroundSupported && background === 'granted') {
@@ -92,11 +96,13 @@ export const locationSharing = {
     stopForegroundUpdates();
     await stopBackgroundTask();
     locationSender.reset();
+    beaconRelay.stop();
   },
 };
 
 /**
- * While signed in: keeps the realtime connection open and our location flowing. Rechecks
+ * While signed in: keeps the realtime connection open, our location flowing and, while location
+ * is allowed, the Bluetooth beacon on (offline relay, design §8.8). Rechecks
  * when the app comes back to the foreground, e.g. after allowing location in Settings.
  * Mounted by the signed-in layout, so logging out (which unmounts it) stops everything.
  */
