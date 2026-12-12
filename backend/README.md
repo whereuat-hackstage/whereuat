@@ -1,4 +1,4 @@
-# whereuat backend
+# WhereUAt backend
 
 Spring Boot 4.2 / Java 25 service. This first slice contains **authentication and email only**
 (design doc [§11](../design/architecture.md#11-user-authentication-and-security)): sign-up with username,

@@ -1,15 +1,15 @@
-# whereuat — Architecture Proposal
+# WhereUAt — Architecture Proposal
 
 > Status: **Draft** · Branch: `alexaelenei/architecture-proposal` · Last updated: 2026-12-12
 
 ## 1. Overview
 
-whereuat is a "Find My iPhone"-style application. Users belong to **groups** and see the
+WhereUAt is a "Find My iPhone"-style application. Users belong to **groups** and see the
 live location of every other member of their groups in real time. Users join a group by
 **scanning the group's QR code** — there is no invite or approval flow; scanning joins
 immediately.
 
-> **Demonstrator:** whereuat is a demonstrator. Only a handful of real accounts are
+> **Demonstrator:** WhereUAt is a demonstrator. Only a handful of real accounts are
 > expected; the 100k-user scale is proven with **synthetic traffic** for load and
 > performance testing, and synthetic users also provide live background movement during
 > demos (§17).
@@ -639,7 +639,7 @@ Rules:
   | **Azure-managed subdomain** | 5 / min, 10 / hour | **Chosen for the demonstrator**: only a handful of real sign-ups are expected |
   | Custom domain (SPF + DKIM) | 30 / min, 100 / hour | Only if real sign-ups exceed ~10/hour; quota increase via support request |
 
-  whereuat is a **demonstrator**: real accounts will be few (team and demo audience).
+  WhereUAt is a **demonstrator**: real accounts will be few (team and demo audience).
   Volume comes from **synthetic users**, which are created pre-verified and never
   trigger emails (§17). If more real sign-ups are expected, add a custom domain.
 - **Dev and tests:** `EMAIL_MODE=log` writes codes to the log instead of sending them;
@@ -853,7 +853,7 @@ it right after the environment is created.
 
 ## 17. Synthetic traffic, load and performance testing
 
-> **Note:** whereuat is a demonstrator with few real accounts. The 100k-user target
+> **Note:** WhereUAt is a demonstrator with few real accounts. The 100k-user target
 > (§9) is validated with **synthetic traffic**: simulated users that sign in, move, send
 > locations every 5 s, join groups and watch maps exactly like the mobile app. The same
 > generator also runs a small **demo mode** so maps show live movement during
