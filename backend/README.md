@@ -23,7 +23,7 @@ Stop everything with `docker compose --profile app down` (add `-v` to also delet
 
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/auth/register` | `{username, email, password}` → `202`; sends a code. Language from `Accept-Language` (`en`, `ro`) |
+| POST | `/auth/register` | `{username, email, password}` → `202`; sends a code. Language from `Accept-Language` (`en`, `ro`). `409 EMAIL_TAKEN` if the email has an account, even an unverified one |
 | POST | `/auth/verify-email` | `{email, code}` → tokens |
 | POST | `/auth/resend-verification` | `{email}` → always `202` |
 | POST | `/auth/login` | `{identifier, password}` (username or email) → tokens; `403 EMAIL_NOT_VERIFIED` if pending |
@@ -37,6 +37,10 @@ Stop everything with `docker compose --profile app down` (add `-v` to also delet
 
 Responses use `{ "success": bool, "error": "CODE" | null, "data": ... }`.
 
+Rate limits are per account (login attempts, codes per hour, guesses per code). Per-IP throttling is
+left to the deployment edge. Access tokens are stateless: after logout or a password reset they stay
+valid until they expire (15 min); refresh tokens are revoked immediately.
+
 ## Configuration
 
 | Variable | Default | Purpose |
@@ -45,7 +49,7 @@ Responses use `{ "success": bool, "error": "CODE" | null, "data": ... }`.
 | `WHEREUAT_CODE_SECRET` | **required** (set in `local` profile and compose) | HMAC key for stored verification codes |
 | `WHEREUAT_JWT_PRIVATE_KEY`, `WHEREUAT_JWT_PUBLIC_KEY` | – | EC P-256 key pair (PKCS#8 / X.509 PEM). Required outside local runs |
 | `WHEREUAT_JWT_ALLOW_EPHEMERAL_KEY` | `false` | Generate a throw-away key when none is set (local only) |
-| `EMAIL_MODE` | `log` | `log` (codes in the log), `smtp` (Mailpit), `acs` (Azure Communication Services). Any other value registers no sender (tests plug in their own) |
+| `EMAIL_MODE` | **required** (set in `local` profile and compose) | `log` (codes in the log), `smtp` (Mailpit), `acs` (Azure Communication Services). Any other value registers no sender (tests plug in their own) |
 | `EMAIL_FROM` | `no-reply@whereuat.local` | Sender address |
 | `EMAIL_MAX_PER_MINUTE` | `5` | Mailer send rate (ACS Azure-managed domain limit) |
 | `SMTP_HOST`, `SMTP_PORT` | `localhost`, `1025` | Used when `EMAIL_MODE=smtp` |
