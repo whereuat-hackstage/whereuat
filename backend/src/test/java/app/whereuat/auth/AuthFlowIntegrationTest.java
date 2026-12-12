@@ -1,5 +1,6 @@
 package app.whereuat.auth;
 
+import app.whereuat.email.EmailOutbox;
 import app.whereuat.email.EmailSender;
 import app.whereuat.email.RenderedEmail;
 import com.jayway.jsonpath.JsonPath;
@@ -10,6 +11,10 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
+import org.springframework.data.domain.Range;
+import org.springframework.data.redis.connection.stream.Consumer;
+import org.springframework.data.redis.connection.stream.StreamRecords;
+import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -18,14 +23,19 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -36,7 +46,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * End-to-end auth flows against a real Redis, including the outbox and mailer worker.
- * Each test uses its own client IP so per-IP rate limits don't leak between tests.
  */
 @Testcontainers
 @AutoConfigureMockMvc
@@ -47,12 +56,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         // No built-in sender: the capturing sender below is the only one.
         "whereuat.email.mode=test",
         "whereuat.email.max-per-minute=60000",
-        "whereuat.email.poll-interval=20ms"
+        "whereuat.email.poll-interval=20ms",
+        // Abandoned outbox entries are claimed after 2 x lock-ttl.
+        "whereuat.email.lock-ttl=1s"
 })
 class AuthFlowIntegrationTest {
     private static final Pattern CODE = Pattern.compile("\\b(\\d{6})\\b");
+    private static final RedisScript<Object> ENQUEUE_AND_READ_AS_CRASHED_REPLICA = RedisScript.of("""
+            redis.call('XADD', KEYS[1], '*', unpack(ARGV))
+            redis.call('XREADGROUP', 'GROUP', 'mailer', 'crashed-replica', 'COUNT', '1', 'STREAMS', KEYS[1], '>')
+            """);
     private static final String PASSWORD = "correct-horse-battery";
-    private static final AtomicInteger NEXT_IP = new AtomicInteger(1);
 
     @Container
     @ServiceConnection(name = "redis")
@@ -83,12 +97,16 @@ class AuthFlowIntegrationTest {
             return code;
         }
 
+        int pending(String to) {
+            return queue(to).size();
+        }
+
         private BlockingQueue<String> queue(String to) {
             return codes.computeIfAbsent(to, ignored -> new LinkedBlockingQueue<>());
         }
     }
 
-    private record TestUser(String username, String email, String ip) {
+    private record TestUser(String username, String email) {
     }
 
     @Autowired
@@ -99,6 +117,7 @@ class AuthFlowIntegrationTest {
 
     @Autowired
     StringRedisTemplate redis;
+
 
     @Test
     void signUpVerifyAndUseRotatingRefreshTokens() throws Exception {
@@ -112,15 +131,15 @@ class AuthFlowIntegrationTest {
 
         // Logout revokes the session it belongs to.
         var verifySession = read(verified, "$.data.refreshToken");
-        postJson(user, "/auth/logout", "{\"refreshToken\":\"%s\"}".formatted(verifySession)).andExpect(status().isOk());
-        refresh(user, verifySession).andExpect(status().isUnauthorized());
+        postJson("/auth/logout", "{\"refreshToken\":\"%s\"}".formatted(verifySession)).andExpect(status().isOk());
+        refresh(verifySession).andExpect(status().isUnauthorized());
 
         // A second, independent session: rotation works, and reusing a rotated token revokes the family.
-        var first = read(login(user, user.email(), PASSWORD).andExpect(status().isOk()), "$.data.refreshToken");
-        var second = read(refresh(user, first).andExpect(status().isOk()), "$.data.refreshToken");
-        refresh(user, first).andExpect(status().isUnauthorized())
+        var first = read(login(user.email(), PASSWORD).andExpect(status().isOk()), "$.data.refreshToken");
+        var second = read(refresh(first).andExpect(status().isOk()), "$.data.refreshToken");
+        refresh(first).andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error").value("REFRESH_TOKEN_REUSED"));
-        refresh(user, second).andExpect(status().isUnauthorized());
+        refresh(second).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -143,18 +162,19 @@ class AuthFlowIntegrationTest {
     }
 
     @Test
-    void registeringAgainWithAPendingEmailDoesNotCreateADuplicate() throws Exception {
+    void registeringAgainWithAPendingEmailIsRejected() throws Exception {
         var user = newUser();
         register(user, PASSWORD).andExpect(status().isAccepted());
         var code = emails.awaitCode(user.email());
 
-        // Same email, different username: accepted (the code is re-sent once the cooldown allows it).
-        var again = new TestUser("other_" + suffix(), user.email(), user.ip());
-        register(again, PASSWORD).andExpect(status().isAccepted());
+        var again = new TestUser("other_" + suffix(), user.email());
+        register(again, "another-password-99").andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("EMAIL_TAKEN"));
         assertThat(redis.hasKey("username:" + again.username())).isFalse();
 
+        // The original account is untouched: its code and password still work.
         verify(user, code).andExpect(status().isOk());
-        login(user, user.username(), PASSWORD).andExpect(status().isOk());
+        login(user.username(), PASSWORD).andExpect(status().isOk());
     }
 
     @Test
@@ -162,11 +182,11 @@ class AuthFlowIntegrationTest {
         var user = newUser();
         register(user, PASSWORD).andExpect(status().isAccepted());
 
-        login(user, user.email(), PASSWORD).andExpect(status().isForbidden())
+        login(user.email(), PASSWORD).andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error").value("EMAIL_NOT_VERIFIED"));
-        login(user, user.email(), "wrong-password-123").andExpect(status().isUnauthorized())
+        login(user.email(), "wrong-password-123").andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error").value("INVALID_CREDENTIALS"));
-        login(user, "nobody_" + suffix(), PASSWORD).andExpect(status().isUnauthorized())
+        login("nobody_" + suffix(), PASSWORD).andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error").value("INVALID_CREDENTIALS"));
     }
 
@@ -177,9 +197,9 @@ class AuthFlowIntegrationTest {
         var unknown = "unknown_" + suffix() + "@example.com";
 
         for (var path : new String[]{"/auth/resend-verification", "/auth/forgot-password"}) {
-            var known = postJson(user, path, "{\"email\":\"%s\"}".formatted(user.email()))
+            var known = postJson(path, "{\"email\":\"%s\"}".formatted(user.email()))
                     .andExpect(status().isAccepted()).andReturn().getResponse().getContentAsString();
-            postJson(user, path, "{\"email\":\"%s\"}".formatted(unknown))
+            postJson(path, "{\"email\":\"%s\"}".formatted(unknown))
                     .andExpect(status().isAccepted()).andExpect(content().string(known));
         }
     }
@@ -188,9 +208,9 @@ class AuthFlowIntegrationTest {
     void repeatedFailedLoginsAreRateLimited() throws Exception {
         var user = newUser();
         for (int attempt = 0; attempt < 3; attempt++) {
-            login(user, user.username(), "wrong-password-123").andExpect(status().isUnauthorized());
+            login(user.username(), "wrong-password-123").andExpect(status().isUnauthorized());
         }
-        login(user, user.username(), "wrong-password-123").andExpect(status().isTooManyRequests())
+        login(user.username(), "wrong-password-123").andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.error").value("RATE_LIMITED"));
     }
 
@@ -214,16 +234,16 @@ class AuthFlowIntegrationTest {
         register(user, PASSWORD).andExpect(status().isAccepted());
         var session = read(verify(user, emails.awaitCode(user.email())).andExpect(status().isOk()), "$.data.refreshToken");
 
-        postJson(user, "/auth/forgot-password", "{\"email\":\"%s\"}".formatted(user.email()))
+        postJson("/auth/forgot-password", "{\"email\":\"%s\"}".formatted(user.email()))
                 .andExpect(status().isAccepted());
         var newPassword = "new-correct-horse-42";
-        postJson(user, "/auth/reset-password", "{\"email\":\"%s\",\"code\":\"%s\",\"newPassword\":\"%s\"}"
+        postJson("/auth/reset-password", "{\"email\":\"%s\",\"code\":\"%s\",\"newPassword\":\"%s\"}"
                 .formatted(user.email(), emails.awaitCode(user.email()), newPassword))
                 .andExpect(status().isOk());
 
-        refresh(user, session).andExpect(status().isUnauthorized());
-        login(user, user.username(), PASSWORD).andExpect(status().isUnauthorized());
-        login(user, user.username(), newPassword).andExpect(status().isOk());
+        refresh(session).andExpect(status().isUnauthorized());
+        login(user.username(), PASSWORD).andExpect(status().isUnauthorized());
+        login(user.username(), newPassword).andExpect(status().isOk());
     }
 
     @Test
@@ -231,7 +251,7 @@ class AuthFlowIntegrationTest {
         var user = newUser();
         register(user, PASSWORD).andExpect(status().isAccepted());
 
-        register(new TestUser(user.username().toUpperCase(), "other_" + user.email(), user.ip()), PASSWORD)
+        register(new TestUser(user.username().toUpperCase(), "other_" + user.email()), PASSWORD)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error").value("USERNAME_TAKEN"));
     }
@@ -251,10 +271,81 @@ class AuthFlowIntegrationTest {
                 .andExpect(jsonPath("$.error").value("UNAUTHORIZED"));
     }
 
+    // --- Concurrency ------------------------------------------------------------------------------------------
+
+    @Test
+    void parallelWrongGuessesCannotExceedTheAttemptLimit() throws Exception {
+        var user = newUser();
+        register(user, PASSWORD).andExpect(status().isAccepted());
+        var code = emails.awaitCode(user.email());
+        var wrong = code.equals("000000") ? "111111" : "000000";
+
+        var errors = inParallel(20, () -> errorOf(verify(user, wrong)));
+
+        // Exactly one request sees the 5th failure and burns the code; the rest are either counted or find no code.
+        assertThat(errors).containsOnly("INVALID_CODE", "CODE_ATTEMPTS_EXCEEDED");
+        assertThat(errors).filteredOn("CODE_ATTEMPTS_EXCEEDED"::equals).hasSize(1);
+        verify(user, code).andExpect(jsonPath("$.error").value("INVALID_CODE"));
+    }
+
+    @Test
+    void aCodeCanBeUsedOnlyOnceUnderConcurrentRequests() throws Exception {
+        var user = verifiedUser();
+        postJson("/auth/forgot-password", "{\"email\":\"%s\"}".formatted(user.email())).andExpect(status().isAccepted());
+        var code = emails.awaitCode(user.email());
+
+        var statuses = inParallel(10, () -> postJson("/auth/reset-password",
+                "{\"email\":\"%s\",\"code\":\"%s\",\"newPassword\":\"%s\"}"
+                        .formatted(user.email(), code, "new-password-" + suffix()))
+                .andReturn().getResponse().getStatus());
+
+        assertThat(statuses).filteredOn(httpStatus -> httpStatus == 200).hasSize(1);
+    }
+
+    @Test
+    void concurrentResendRequestsSendASingleCode() throws Exception {
+        var user = verifiedUser();
+
+        inParallel(10, () -> postJson("/auth/forgot-password", "{\"email\":\"%s\"}".formatted(user.email()))
+                .andReturn().getResponse().getStatus());
+
+        emails.awaitCode(user.email());
+        awaitOutboxDrained();
+        assertThat(emails.pending(user.email())).isZero();
+    }
+
+    @Test
+    void anEmailAbandonedByACrashedReplicaIsSentExactlyOnce() throws Exception {
+        var to = "abandoned_" + suffix() + "@example.com";
+        // Add and read the entry atomically as another consumer, so the running worker can't pick it up first.
+        redis.execute(ENQUEUE_AND_READ_AS_CRASHED_REPLICA, List.of(EmailOutbox.STREAM),
+                "type", "VERIFY_EMAIL", "to", to, "username", "abandoned", "code", "424242", "locale", "en");
+        var crashed = Consumer.from(EmailOutbox.GROUP, "crashed-replica");
+        assertThat(redis.opsForStream().pending(EmailOutbox.STREAM, crashed, Range.unbounded(), 10)).hasSize(1);
+
+        assertThat(emails.awaitCode(to)).isEqualTo("424242");
+        awaitOutboxDrained();
+        assertThat(emails.pending(to)).isZero();
+    }
+
+    @Test
+    void anUnreadableOutboxEntryIsDeadLetteredWithoutBlockingTheQueue() throws Exception {
+        redis.opsForStream().add(StreamRecords.newRecord().in(EmailOutbox.STREAM)
+                .ofMap(Map.of("type", "NOT_A_TYPE", "to", "broken@example.com", "code", "999999")));
+        var user = newUser();
+        register(user, PASSWORD).andExpect(status().isAccepted());
+
+        emails.awaitCode(user.email());
+        var deadLetters = redis.opsForStream().range(EmailOutbox.DEAD_LETTER_STREAM, Range.unbounded());
+        assertThat(deadLetters).anySatisfy(entry -> {
+            assertThat(entry.getValue()).containsEntry("to", "broken@example.com");
+            assertThat(entry.getValue()).doesNotContainKey("code");
+        });
+    }
+
     private static TestUser newUser() {
         var suffix = suffix();
-        var ip = NEXT_IP.getAndIncrement();
-        return new TestUser("user_" + suffix, "user_" + suffix + "@example.com", "10.0." + (ip / 256) + "." + (ip % 256));
+        return new TestUser("user_" + suffix, "user_" + suffix + "@example.com");
     }
 
     private static String suffix() {
@@ -262,30 +353,61 @@ class AuthFlowIntegrationTest {
     }
 
     private ResultActions register(TestUser user, String password) throws Exception {
-        return postJson(user, "/auth/register", "{\"username\":\"%s\",\"email\":\"%s\",\"password\":\"%s\"}"
+        return postJson("/auth/register", "{\"username\":\"%s\",\"email\":\"%s\",\"password\":\"%s\"}"
                 .formatted(user.username(), user.email(), password));
     }
 
     private ResultActions verify(TestUser user, String code) throws Exception {
-        return postJson(user, "/auth/verify-email", "{\"email\":\"%s\",\"code\":\"%s\"}".formatted(user.email(), code));
+        return postJson("/auth/verify-email", "{\"email\":\"%s\",\"code\":\"%s\"}".formatted(user.email(), code));
     }
 
-    private ResultActions login(TestUser user, String identifier, String password) throws Exception {
-        return postJson(user, "/auth/login", "{\"identifier\":\"%s\",\"password\":\"%s\"}".formatted(identifier, password));
+    private ResultActions login(String identifier, String password) throws Exception {
+        return postJson("/auth/login", "{\"identifier\":\"%s\",\"password\":\"%s\"}".formatted(identifier, password));
     }
 
-    private ResultActions refresh(TestUser user, String refreshToken) throws Exception {
-        return postJson(user, "/auth/refresh", "{\"refreshToken\":\"%s\"}".formatted(refreshToken));
+    private ResultActions refresh(String refreshToken) throws Exception {
+        return postJson("/auth/refresh", "{\"refreshToken\":\"%s\"}".formatted(refreshToken));
     }
 
-    private ResultActions postJson(TestUser user, String path, String body) throws Exception {
-        return mvc.perform(post(path)
-                .with(request -> {
-                    request.setRemoteAddr(user.ip());
-                    return request;
-                })
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(body));
+    private ResultActions postJson(String path, String body) throws Exception {
+        return mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    private TestUser verifiedUser() throws Exception {
+        var user = newUser();
+        register(user, PASSWORD).andExpect(status().isAccepted());
+        verify(user, emails.awaitCode(user.email())).andExpect(status().isOk());
+        return user;
+    }
+
+    private static String errorOf(ResultActions result) throws Exception {
+        return JsonPath.read(result.andReturn().getResponse().getContentAsString(), "$.error");
+    }
+
+    /** Runs {@code count} copies of the task at the same time and returns their results. */
+    private static <T> List<T> inParallel(int count, Callable<T> task) throws Exception {
+        var start = new CountDownLatch(1);
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var futures = IntStream.range(0, count).mapToObj(i -> executor.submit(() -> {
+                start.await();
+                return task.call();
+            })).toList();
+            start.countDown();
+            var results = new ArrayList<T>(count);
+            for (var future : futures) {
+                results.add(future.get(30, TimeUnit.SECONDS));
+            }
+            return results;
+        }
+    }
+
+    /** The mailer deletes an entry only after sending it, so an empty stream means everything was handled. */
+    private void awaitOutboxDrained() throws InterruptedException {
+        var deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (redis.opsForStream().size(EmailOutbox.STREAM) > 0) {
+            assertThat(System.nanoTime()).as("outbox drained in time").isLessThan(deadline);
+            Thread.sleep(20);
+        }
     }
 
     private static String read(ResultActions result, String path) throws Exception {
