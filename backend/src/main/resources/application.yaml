@@ -19,6 +19,9 @@ spring:
 
 server:
   shutdown: graceful
+  tomcat:
+    # ~33k WebSocket connections per replica (design §9.4)
+    max-connections: 40000
 
 management:
   endpoint:
