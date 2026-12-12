@@ -31,6 +31,7 @@
 		<bouncycastle.version>1.87</bouncycastle.version>
 		<azure-communication-email.version>1.2.1</azure-communication-email.version>
 		<azure-identity.version>1.19.0</azure-identity.version>
+		<redis-authx-entraid.version>0.2.0</redis-authx-entraid.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -83,6 +84,12 @@
 			<groupId>com.azure</groupId>
 			<artifactId>azure-identity</artifactId>
 			<version>${azure-identity.version}</version>
+		</dependency>
+		<dependency>
+			<!-- Entra ID tokens for Azure Managed Redis (design §11.5), used by Lettuce's TokenBasedRedisCredentialsProvider -->
+			<groupId>redis.clients.authentication</groupId>
+			<artifactId>redis-authx-entraid</artifactId>
+			<version>${redis-authx-entraid.version}</version>
 		</dependency>
 
 		<dependency>

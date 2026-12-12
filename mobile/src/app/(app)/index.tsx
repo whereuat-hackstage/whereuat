@@ -91,7 +91,7 @@ export default function GroupsScreen() {
           <Text style={styles.letter}>›</Text>
         </Pressable>
       ))}
-      <Button title="Scan group QR" onPress={() => router.push('/scan')} />
+      <Button title="Join a group" onPress={() => router.push('/scan')} />
       {creating ? (
         <>
           <TextField
@@ -133,6 +133,7 @@ export default function GroupsScreen() {
           onPress={() => setCreating(true)}
         />
       )}
+      <Button variant="link" title="Festival map" onPress={() => router.push('/map')} />
       <Button
         variant="link"
         title="Log out"
