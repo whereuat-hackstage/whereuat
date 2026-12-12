@@ -10,7 +10,10 @@
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.whereuat.app",
-      "infoPlist": {}
+      "infoPlist": {
+        "NSBluetoothAlwaysUsageDescription": "WhereUAt uses Bluetooth so your friends can still find you when your phone has no internet: phones nearby pass your position on.",
+        "UIBackgroundModes": ["bluetooth-central", "bluetooth-peripheral"]
+      }
     },
     "android": {
       "adaptiveIcon": {

@@ -37,7 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class LocationService {
     private static final Duration MIN_INTERVAL = Duration.ofSeconds(4);
     private static final Duration WRITE_INTERVAL = Duration.ofSeconds(15);
-    private static final Duration LOCATION_TTL = Duration.ofDays(1);
+    public static final Duration LOCATION_TTL = Duration.ofDays(1);
 
     private final StringRedisTemplate redis;
     private final GroupStore groupStore;
@@ -125,10 +125,30 @@ public class LocationService {
     }
 
     /**
-     * {@code loc:{userId}}: lat, lng, accuracy, battery, ts (epoch s), read by {@code GroupStore.members}. The
-     * festival heatmap counts the same saved positions (design §8.7).
+     * {@code loc:{userId}}: lat, lng, accuracy, battery, ts (epoch s), read by {@code GroupStore.members}. The whole
+     * hash is replaced, so the src/rssi of an earlier relayed position (design §8.8) don't stick. The festival
+     * heatmap counts the same saved positions (design §8.7).
      */
     private void save(String userId, Member.Location location) {
+        RedisWrites.replaceHashWithTtl(redis, key(userId), toHash(location), LOCATION_TTL);
+        recordForHeatmap(userId, location);
+    }
+
+    /** Best-effort: the heatmap must never stop a location reaching the user's groups. */
+    public void recordForHeatmap(String userId, Member.Location location) {
+        try {
+            festivalStore.record(userId, location);
+        } catch (RuntimeException exception) {
+            meters.counter("whereuat.festival.record.failed").increment();
+        }
+    }
+
+    public static String key(String userId) {
+        return "loc:" + userId;
+    }
+
+    /** The {@code loc:{userId}} fields of a location. */
+    public static Map<String, String> toHash(Member.Location location) {
         var fields = new LinkedHashMap<String, String>();
         fields.put("lat", Double.toString(location.lat()));
         fields.put("lng", Double.toString(location.lng()));
@@ -139,17 +159,14 @@ public class LocationService {
             fields.put("battery", Integer.toString(location.battery()));
         }
         fields.put("ts", Long.toString(location.timestamp().getEpochSecond()));
-        RedisWrites.hsetWithTtl(redis, "loc:" + userId, fields, LOCATION_TTL);
-        try {
-            festivalStore.record(userId, location);
-        } catch (RuntimeException exception) {
-            // Best-effort: the heatmap must never stop a location reaching the user's groups.
-            meters.counter("whereuat.festival.record.failed").increment();
+        if (location.source() != null) {
+            fields.put("src", location.source());
         }
+        return fields;
     }
 
     /** 5 decimals is about 1 m (design §9.3.3). */
-    private static double round(double coordinate) {
+    public static double round(double coordinate) {
         return Math.round(coordinate * 100_000) / 100_000.0;
     }
 }

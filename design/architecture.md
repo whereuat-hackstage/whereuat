@@ -225,12 +225,13 @@ persistence on HA caches.
 ### 6.2 Key schema
 
 ```
-user:{userId}             HASH    username, email, passwordHash, status, locale, emailVerifiedAt, createdAt, sessionsRevokedAt  (all fields: §11.4)
+user:{userId}             HASH    username, email, passwordHash, status, locale, emailVerifiedAt, createdAt, sessionsRevokedAt, beaconId  (all fields: §11.4)
 user:{userId}:groups      SET     groupIds                 (derived index)
 group:{groupId}           HASH    name, ownerId, joinCode, createdAt
 group:{groupId}:members   ZSET    userId → joinedAt (epoch ms)   (source of truth; member count = ZCARD)
 joincode:{joinCode}       STRING  groupId
-loc:{userId}              HASH    lat, lng, accuracy, battery, ts (epoch s)  EX 86400
+loc:{userId}              HASH    lat, lng, accuracy, battery, ts (epoch s), src + rssi when relayed (§8.8)  EX 86400
+beacon:{beaconId}         STRING  userId                       (Bluetooth beacon id, §8.8)
 presence:{userId}         HASH    replicaId → 1, each field EX 60 (hash-field TTL, Redis ≥ 7.4)
 ratelimit:{scope}:{id}    STRING  counter                              PX window
 {festival}:cell           HASH    userId → H3 cell address  (§8.7)
@@ -413,6 +414,7 @@ members or rotate the join code.
 | ------------------------- | --------------- | ---------------------------------------------- |
 | `/ws`                     | handshake       | WebSocket endpoint; JWT validated on STOMP `CONNECT` |
 | `/app/location`           | client → server | Publish own location (accepted at most every 4 s) |
+| `/app/sightings`          | client → server | Bluetooth beacons heard nearby, with own position (offline relay, §8.8) |
 | `/topic/group.{groupId}`  | server → client | Group events; **subscribing = watching** the group's map |
 | `/user/queue/locations`   | server → client | Batched location updates for **watched** groups, one frame per 1 s tick |
 | `/user/queue/events`      | server → client | Per-user events (e.g. removed from group)      |
@@ -566,6 +568,56 @@ everyone inside the festival area, regardless of groups.
   the map is open (#30).
 - **Deleting the account** removes the user from both presence keys.
 
+### 8.8 Offline relay over Bluetooth
+
+At a festival the mobile network often gives out. To keep such phones on their friends'
+maps, every phone also acts as a Bluetooth LE beacon, and phones that still have internet
+pass on what they hear, a little like Find My.
+
+- **Beacon id.** `GET /me/beacon` returns the user's beacon id, 8 random bytes as 16 hex
+  characters, created on first use (`beacon:{beaconId}` → userId, `beaconId` in
+  `user:{userId}`). The app keeps it in AsyncStorage, so a phone that starts without
+  internet still advertises it. Signing out forgets it; deleting the account deletes the
+  mapping. The id says nothing about the user to anyone without server access.
+- **Radio** (local Expo module `mobile/modules/whereuat-beacon`, Swift and Kotlin). The phone
+  advertises the WhereUAt service UUID `5c26801e-9d4c-4a59-8559-fcbedbe52049` and scans for
+  it. The id travels as the advertised local name (iOS in the foreground), as service data
+  in the scan response (Android), and as a readable GATT characteristic
+  (`324a4ea9-f748-4935-b8ba-0b7b235a71e7`). A scanner that gets none of the first two (an
+  iPhone in the background drops the local name) connects briefly and reads the
+  characteristic, then remembers that peripheral for 10 minutes. iOS needs the
+  `bluetooth-central` and `bluetooth-peripheral` background modes; Android asks for
+  `BLUETOOTH_SCAN`, `BLUETOOTH_ADVERTISE` and `BLUETOOTH_CONNECT`. The radio runs while
+  signed in and allowed to use the location, and stops when that permission is withdrawn:
+  only users who share their location can be found this way. The server enforces it too: it
+  only relays for users with a position of their own from the last day.
+- **Reporting.** Every 10 s a phone that is connected and has a GPS fix under 60 s old
+  sends `/app/sightings` `{ lat, lng, acc, beacons: [{ id, rssi }] }` with the beacons heard in
+  the last 15 s (strongest signal per id, each id at most every 20 s, at most 32). The
+  server accepts one report per phone per 4 s, like locations.
+- **Relaying.** For each id the server finds the owner (cached per replica for 10 min) and
+  runs one Lua script on `loc:{owner}`: the reporter's position replaces the owner's only if
+  the owner's own position is **older than 60 s** (an online phone saves one every 15 s), or
+  the current position is itself relayed and either older than **15 s** or reported by a
+  phone that heard the owner less strongly. The relayed position gets `src=ble`, the
+  signal strength, no battery, the server time, and an accuracy of the reporter's accuracy
+  plus a distance estimated from the signal (`10^((-59 - rssi) / 20)` m, 1–50 m). It then goes
+  to the owner's groups and the heatmap like any location. Updates and snapshots carry
+  `src: "ble"`, and the member list shows "via a phone nearby". The owner's next own fix
+  replaces the whole hash.
+- **Who reports.** Any signed-in phone, not only group members: strangers in the crowd
+  are the point. A reporter learns only that some WhereUAt phone is near, and can't see
+  whose.
+- **Limits.**
+  - Two iPhones that are both in the background barely see each other: iOS moves a
+    background advertisement into an "overflow area" that another iPhone only finds while
+    its screen is on. Android phones and iPhones in the foreground do much better. Android
+    can't see an iPhone advertising in the background at all.
+  - The id is fixed, so someone who records it can recognise that phone later (not who it
+    is), and could replay it elsewhere to place the owner wrongly. A later version should
+    rotate ids, e.g. a batch of hourly ids fetched while online.
+  - The phone without internet doesn't learn anything; it only becomes findable.
+
 ## 9. Capacity estimate
 
 ### 9.1 Assumptions (planning baseline)
@@ -649,6 +701,7 @@ These keep the 5 s interval affordable:
 | POST   | `/auth/forgot-password`            | `{ email }` → always `202`; emails a reset code |
 | POST   | `/auth/reset-password`             | `{ email, code, newPassword }` → revokes all sessions |
 | GET    | `/me`                              | Current user profile                     |
+| GET    | `/me/beacon`                       | `{ beaconId }`: the id the phone advertises over Bluetooth (§8.8) |
 | DELETE | `/me`                              | Delete account and all memberships       |
 | GET    | `/.well-known/jwks.json`           | Public key(s) for the QR Function        |
 | GET    | `/me/groups`                       | Groups of the current user               |
@@ -880,6 +933,7 @@ functions/qr/
 | QR rendered server-side by a Function     | Extra service and round trip; mitigated by HTTP caching and the persistent on-device cache (§7.3), so the Function is hit about once per group per device |
 | 5 s update interval at 100k users         | 20k msg/s inbound (free ingress); outbound kept to ~0.8 MB/s by receiving only while watching, coalescing, compact payloads and throttled Redis writes (§9.3) |
 | Receive only while watching               | Users see live positions only with the map open; when the map opens, the snapshot fills the gap instantly. Saves >10× egress |
+| Offline relay over Bluetooth (§8.8)       | Offline phones stay findable through strangers' phones; fixed beacon ids can be recognised or replayed (rotation is a follow-up), and two backgrounded iPhones rarely see each other |
 | 1 s coalescing tick                       | Adds up to 1 s of latency to location updates; acceptable against a 5 s update interval |
 | Single replica at launch, max 3           | No HA at the app tier; `maxReplicas: 3` caps cost. 100k connections at ~33k per replica must be confirmed by load testing |
 | Redis HA on, but no private networking or WAF | HA is required for RDB snapshots (~+€0.03–0.06/h); private networking and WAF are dropped for cost, acceptable for a 3–4 day deployment |

@@ -39,6 +39,15 @@ Rebuild the development client with `expo-camera` before testing on phones.
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
+## Finding friends without internet
+
+Every signed-in phone advertises a Bluetooth beacon id and listens for other WhereUAt phones.
+Phones that are online pass the ids they hear, with their own position, to the server, which
+uses that position for friends whose phones are offline (design §8.8). The radio is a local
+Expo module in [`modules/whereuat-beacon`](modules/whereuat-beacon) (Swift and Kotlin), so it
+needs a development build (`npx expo run:ios` / `run:android`) and a real phone: it does
+nothing in Expo Go, on the web or in the simulator, which has no Bluetooth.
+
 ## Get started
 
 1. Install dependencies

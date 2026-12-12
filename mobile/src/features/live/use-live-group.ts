@@ -83,6 +83,8 @@ export type MemberInfo = {
   stale: boolean;
   acc: number | null;
   bat: number | null;
+  /** Position relayed over Bluetooth by a phone nearby: the member's own phone is offline. */
+  relayed: boolean;
   /** Metres from us, when both positions are known. */
   distanceM: number | null;
 };
@@ -138,6 +140,7 @@ export function useGroupMembers(groupId: string | null): {
       stale: ageMs === null || ageMs > STALE_AFTER_MS,
       acc: position?.acc ?? null,
       bat: position?.bat ?? null,
+      relayed: position?.relayed ?? false,
       distanceM:
         position && mine ? distanceMetres(mine.lat, mine.lng, position.lat, position.lng) : null,
     };
@@ -159,6 +162,7 @@ export function useGroupMembers(groupId: string | null): {
       stale: false,
       acc: mine.acc,
       bat: null,
+      relayed: false,
       distanceM: null,
     });
   }

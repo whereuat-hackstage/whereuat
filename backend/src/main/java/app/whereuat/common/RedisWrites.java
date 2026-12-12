@@ -16,6 +16,11 @@ public final class RedisWrites {
     private static final RedisScript<Long> HSET_WITH_TTL = RedisScript.of(
             "redis.call('HSET', KEYS[1], unpack(ARGV, 2)); return redis.call('PEXPIRE', KEYS[1], ARGV[1])",
             Long.class);
+    private static final RedisScript<Long> REPLACE_HASH_WITH_TTL = RedisScript.of("""
+            redis.call('DEL', KEYS[1])
+            redis.call('HSET', KEYS[1], unpack(ARGV, 2))
+            return redis.call('PEXPIRE', KEYS[1], ARGV[1])
+            """, Long.class);
 
     private RedisWrites() {
     }
@@ -25,13 +30,24 @@ public final class RedisWrites {
      * never expires.
      */
     public static void hsetWithTtl(StringRedisTemplate redis, String key, Map<String, String> fields, Duration ttl) {
+        redis.execute(HSET_WITH_TTL, List.of(key), ttlAndFields(fields, ttl));
+    }
+
+    /** Like {@link #hsetWithTtl}, but fields that aren't in {@code fields} are removed. */
+    public static void replaceHashWithTtl(StringRedisTemplate redis, String key, Map<String, String> fields,
+                                          Duration ttl) {
+        redis.execute(REPLACE_HASH_WITH_TTL, List.of(key), ttlAndFields(fields, ttl));
+    }
+
+    /** {@code ttl} in ms, then field, value, field, value ... as script arguments. */
+    public static Object[] ttlAndFields(Map<String, String> fields, Duration ttl) {
         var args = new ArrayList<String>(fields.size() * 2 + 1);
         args.add(Long.toString(ttl.toMillis()));
         fields.forEach((field, value) -> {
             args.add(field);
             args.add(value);
         });
-        redis.execute(HSET_WITH_TTL, List.of(key), args.toArray());
+        return args.toArray();
     }
 
     /** Deletes {@code key} only if it still holds {@code expected}, so a newer owner's value is never removed. */

@@ -11,6 +11,8 @@ const locationUpdateSchema = z.object({
   bat: z.number().nullish(),
   /** Server time of the fix, epoch seconds. */
   ts: z.number(),
+  /** `ble`: relayed by a phone nearby that heard the member's Bluetooth beacon (design §8.8). */
+  src: z.string().nullish(),
 });
 
 const framesSchema = z.array(locationUpdateSchema);
@@ -23,6 +25,8 @@ export type LivePosition = {
   bat: number | null;
   /** Server time of the fix, epoch seconds. */
   ts: number;
+  /** The member's phone is offline; a phone nearby heard it over Bluetooth. */
+  relayed: boolean;
 };
 
 type LiveState = {
@@ -67,6 +71,7 @@ export const useLivePositions = create<LiveState>()((set, get) => ({
           acc: update.acc ?? null,
           bat: update.bat ?? null,
           ts: update.ts,
+          relayed: update.src === 'ble',
         };
       }
     }
