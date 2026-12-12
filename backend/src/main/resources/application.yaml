@@ -47,6 +47,10 @@ whereuat:
     rate-limits:
       login-per-minute: 10
       forgot-password-per-hour: 5
+  groups:
+    max-groups-per-user: 10
+    max-members: 50
+    joins-per-minute: 20
   email:
     # log | smtp | acs  (design §11.3); read by EmailSenderConfig. Required: no default, so production
     # can't silently write verification codes to the logs.
