@@ -111,11 +111,13 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - uses: Azure/setup-azd@413f112a14d9b57e38ed09d704c451124cd4ff08 # v2.4.1
       - name: Select the azd environment
+        # Only what `azd deploy` needs: services are found by their azd-service-name tags in the resource group.
+        # (`azd env refresh` would require every Bicep input, such as the budget alert email, just to read outputs.)
         run: |
           azd config set auth.useAzCliAuth true
           azd env new "$AZURE_ENV_NAME" --subscription "$AZURE_SUBSCRIPTION_ID" --location "$AZURE_LOCATION" --no-prompt
-          # Outputs of the last `azd provision` (registry, app names); nothing is provisioned here.
-          azd env refresh --no-prompt
+          azd env set AZURE_RESOURCE_GROUP rg-whereuat
+          azd env set AZURE_CONTAINER_REGISTRY_ENDPOINT "${{ vars.AZURE_CONTAINER_REGISTRY_ENDPOINT }}"
       - name: Deploy backend and QR Function
         run: azd deploy --all --no-prompt
       - name: Check the new backend revision is live and ready
@@ -124,7 +126,7 @@ jobs:
           # doesn't prove the deploy worked: wait for the latest revision to be ready with the image just pushed.
           rg=$(azd env get-value AZURE_RESOURCE_GROUP)
           image=$(azd env get-value SERVICE_BACKEND_IMAGE_NAME)
-          url=$(azd env get-value BACKEND_URL)
+          url="${{ vars.BACKEND_URL }}"
           app=$(az containerapp list -g "$rg" --query "[?tags.\"azd-service-name\"=='backend'].name | [0]" -o tsv)
           for _ in $(seq 1 30); do
             state=$(az containerapp show -g "$rg" -n "$app" -o json)
