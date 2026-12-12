@@ -1,6 +1,7 @@
 package app.whereuat.auth;
 
 import app.whereuat.common.ApiException;
+import app.whereuat.common.RedisWrites;
 import app.whereuat.user.User;
 import app.whereuat.user.UserStore;
 import lombok.RequiredArgsConstructor;
@@ -79,12 +80,10 @@ public class RefreshTokenService {
         var bytes = new byte[32];
         random.nextBytes(bytes);
         var token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        var key = key(token);
-        redis.opsForHash().putAll(key, Map.of(
+        RedisWrites.hsetWithTtl(redis, key(token), Map.of(
                 "userId", userId,
                 "familyId", familyId,
-                "issuedAt", clock.instant().toString()));
-        redis.expire(key, properties.refreshTokenTtl());
+                "issuedAt", clock.instant().toString()), properties.refreshTokenTtl());
         return token;
     }
 
