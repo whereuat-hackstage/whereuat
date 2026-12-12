@@ -14,7 +14,8 @@ import java.util.Optional;
 /**
  * Redis layout (design §11.4):
  * <pre>
- * user:{userId}         HASH    username, email, passwordHash, status, locale, createdAt, emailVerifiedAt, sessionsRevokedAt
+ * user:{userId}         HASH    username, email, passwordHash, status, locale, createdAt, emailVerifiedAt, sessionsRevokedAt,
+ *                               phone (optional)
  *                               (+ synthetic=true on load-test users)
  * username:{username}   STRING  userId
  * email:{email}         STRING  userId
@@ -88,6 +89,15 @@ public class RedisUserStore implements UserStore {
     }
 
     @Override
+    public void updatePhone(String userId, String phone) {
+        if (phone == null) {
+            redis.opsForHash().delete(userKey(userId), "phone");
+        } else {
+            redis.opsForHash().put(userKey(userId), "phone", phone);
+        }
+    }
+
+    @Override
     public void revokeSessions(String userId, Instant at) {
         redis.opsForHash().put(userKey(userId), "sessionsRevokedAt", at.toString());
     }
@@ -125,6 +135,9 @@ public class RedisUserStore implements UserStore {
         if (user.sessionsRevokedAt() != null) {
             hash.put("sessionsRevokedAt", user.sessionsRevokedAt().toString());
         }
+        if (user.phone() != null) {
+            hash.put("phone", user.phone());
+        }
         if (user.synthetic()) {
             hash.put("synthetic", "true");
         }
@@ -142,6 +155,7 @@ public class RedisUserStore implements UserStore {
                 .createdAt(parseInstant(hash.get("createdAt")))
                 .emailVerifiedAt(parseInstant(hash.get("emailVerifiedAt")))
                 .sessionsRevokedAt(parseInstant(hash.get("sessionsRevokedAt")))
+                .phone((String) hash.get("phone"))
                 .synthetic("true".equals(hash.get("synthetic")))
                 .build();
     }

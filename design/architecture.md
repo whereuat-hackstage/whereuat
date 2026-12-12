@@ -225,7 +225,7 @@ persistence on HA caches.
 ### 6.2 Key schema
 
 ```
-user:{userId}             HASH    username, email, passwordHash, status, locale, emailVerifiedAt, createdAt, sessionsRevokedAt  (all fields: §11.4)
+user:{userId}             HASH    username, email, passwordHash, status, locale, emailVerifiedAt, createdAt, sessionsRevokedAt, phone  (all fields: §11.4)
 user:{userId}:groups      SET     groupIds                 (derived index)
 group:{groupId}           HASH    name, ownerId, joinCode, createdAt
 group:{groupId}:members   ZSET    userId → joinedAt (epoch ms)   (source of truth; member count = ZCARD)
@@ -650,10 +650,12 @@ These keep the 5 s interval affordable:
 | POST   | `/auth/reset-password`             | `{ email, code, newPassword }` → revokes all sessions |
 | GET    | `/me`                              | Current user profile                     |
 | DELETE | `/me`                              | Delete account and all memberships       |
+| PUT    | `/me/phone`                        | `{ phone }` → stored as E.164 (`+40712345678`; spaces, dashes and a `00` prefix accepted), `400 INVALID_PHONE` otherwise. Shown to members of the user's groups for location by SMS |
+| DELETE | `/me/phone`                        | Remove the phone number                  |
 | GET    | `/.well-known/jwks.json`           | Public key(s) for the QR Function        |
 | GET    | `/me/groups`                       | Groups of the current user               |
 | POST   | `/groups`                          | Create group → `{ id, name, joinCode }`  |
-| GET    | `/groups/{id}`                     | Members + latest locations               |
+| GET    | `/groups/{id}`                     | Members (with `phone`, or `null`) + latest locations |
 | POST   | `/groups/join/{joinCode}`          | Join via scanned QR                      |
 | DELETE | `/groups/{id}/members/{userId}`    | Leave (self) or remove (owner)           |
 | POST   | `/groups/{id}/join-code`           | Rotate join code (owner)                 |
@@ -789,7 +791,8 @@ Rules:
 
 ```
 user:{userId}             HASH    username, email, passwordHash, status (PENDING|ACTIVE), locale,
-                                  emailVerifiedAt, createdAt, sessionsRevokedAt  (EX 24 h while PENDING)
+                                  emailVerifiedAt, createdAt, sessionsRevokedAt,
+                                  phone (optional, E.164)              (EX 24 h while PENDING)
 username:{username}       STRING  userId                               (EX 24 h while PENDING)
 email:{email}             STRING  userId                               (EX 24 h while PENDING)
 verify:{userId}           HASH    codeHash, attempts, sentAt (epoch ms) EX 600

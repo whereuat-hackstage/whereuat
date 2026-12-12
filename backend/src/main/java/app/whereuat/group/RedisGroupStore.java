@@ -139,15 +139,17 @@ public class RedisGroupStore implements GroupStore {
         }
         var ordered = new ArrayList<>(entries);
         var results = pipelined(ops -> ordered.forEach(entry -> {
-            ops.opsForHash().get("user:" + entry.getValue(), "username");
+            ops.opsForHash().multiGet("user:" + entry.getValue(), List.of("username", "phone"));
             ops.opsForHash().entries("loc:" + entry.getValue());
         }));
         var members = new ArrayList<Member>(ordered.size());
         for (int i = 0; i < ordered.size(); i++) {
             var entry = ordered.get(i);
+            var user = (List<Object>) results.get(2 * i);
             members.add(new Member(
                     entry.getValue(),
-                    (String) results.get(2 * i),
+                    (String) user.get(0),
+                    (String) user.get(1),
                     Instant.ofEpochMilli(entry.getScore().longValue()),
                     toLocation((Map<Object, Object>) results.get(2 * i + 1))));
         }
