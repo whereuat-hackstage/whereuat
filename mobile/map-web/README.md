@@ -20,18 +20,20 @@ Types live in [`src/features/map/protocol.ts`](../src/features/map/protocol.ts),
 
 Page → app (`window.ReactNativeWebView.postMessage(JSON.stringify(message))`):
 
-| Message                          | When                                                 |
-| -------------------------------- | ---------------------------------------------------- |
-| `{ type: 'ready' }`              | The base map and the festival places have loaded     |
-| `{ type: 'error', message }`     | A map or script error                                |
-| `{ type: 'placeTapped', place }` | A place was tapped: `{ id, name, category, center }` |
-| `{ type: 'selectionCleared' }`   | Empty ground was tapped while a place was selected   |
+| Message                             | When                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------ |
+| `{ type: 'ready' }`                 | The base map and the festival places have loaded                         |
+| `{ type: 'error', message }`        | A map or script error                                                    |
+| `{ type: 'placeTapped', place }`    | A place was tapped: `{ id, name, category, center }`                     |
+| `{ type: 'selectionCleared' }`      | Empty ground was tapped while a place was selected                       |
+| `{ type: 'viewModeChanged', mode }` | The map went flat (`2d`) or tilted past 15° (`3d`), by button or gesture |
 
 App → page (`injectJavaScript(toPageScript(message))`, which calls `window.whereuat.receive`):
 
-| Message                      | Effect                                 |
-| ---------------------------- | -------------------------------------- |
-| `{ type: 'clearSelection' }` | Removes the selected place's highlight |
+| Message                         | Effect                                   |
+| ------------------------------- | ---------------------------------------- |
+| `{ type: 'clearSelection' }`    | Removes the selected place's highlight   |
+| `{ type: 'setViewMode', mode }` | `3d`: tilts to 60°. `2d`: flat, north up |
 
 ## Festival places
 

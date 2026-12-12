@@ -5,7 +5,8 @@ import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import mapPage from './mapPage.generated';
 import { PlaceCard } from './PlaceCard';
 import { type Place } from './places';
-import { type AppMessage, parsePageMessage, toPageScript } from './protocol';
+import { type AppMessage, parsePageMessage, toPageScript, type ViewMode } from './protocol';
+import { ViewModeButton } from './ViewModeButton';
 
 type Status = { kind: 'loading' } | { kind: 'ready' } | { kind: 'failed'; message: string };
 
@@ -17,6 +18,8 @@ export function FestivalMap() {
   const webView = useRef<Pick<WebView, 'injectJavaScript'> | null>(null);
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
   const [selected, setSelected] = useState<Place | null>(null);
+  // Follows the page: it reports every change, including tilting with two fingers.
+  const [viewMode, setViewMode] = useState<ViewMode>('2d');
 
   function sendToPage(message: AppMessage) {
     webView.current?.injectJavaScript(toPageScript(message));
@@ -40,6 +43,9 @@ export function FestivalMap() {
         break;
       case 'selectionCleared':
         setSelected(null);
+        break;
+      case 'viewModeChanged':
+        setViewMode(message.mode);
         break;
     }
   }
@@ -72,6 +78,12 @@ export function FestivalMap() {
             <Text style={styles.error}>Map failed to load: {status.message}</Text>
           )}
         </View>
+      )}
+      {status.kind === 'ready' && (
+        <ViewModeButton
+          mode={viewMode}
+          onPress={() => sendToPage({ type: 'setViewMode', mode: viewMode === '2d' ? '3d' : '2d' })}
+        />
       )}
       {selected && <PlaceCard place={selected} onClose={closePlace} />}
     </View>

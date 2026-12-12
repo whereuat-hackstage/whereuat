@@ -7,6 +7,7 @@ import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw';
 import { onAppMessage, send } from './bridge';
 import { FESTIVAL_CENTER } from './festival';
 import { addPlaces, clearSelection } from './places';
+import { addViewControls, setViewMode } from './view';
 
 // The page is a single HTML string inside the app, so there is no worker file next to it to load.
 setWorkerUrl(URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' })));
@@ -21,15 +22,20 @@ const map = new Map({
   style: STYLE_URL,
   center: FESTIVAL_CENTER,
   zoom: 15.5,
+  maxPitch: 70,
   attributionControl: { compact: true },
 });
 
 map.once('load', () => {
   addPlaces(map);
+  addViewControls(map);
   onAppMessage((message) => {
     switch (message.type) {
       case 'clearSelection':
         clearSelection(map);
+        break;
+      case 'setViewMode':
+        setViewMode(map, message.mode);
         break;
     }
   });

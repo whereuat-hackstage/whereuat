@@ -3,15 +3,19 @@
 
 import { type Place } from './places';
 
+/** `2d`: flat, north up. `3d`: tilted. */
+export type ViewMode = '2d' | '3d';
+
 /** Sent by the page with `window.ReactNativeWebView.postMessage`. */
 export type PageMessage =
   | { type: 'ready' }
   | { type: 'error'; message: string }
   | { type: 'placeTapped'; place: Place }
-  | { type: 'selectionCleared' };
+  | { type: 'selectionCleared' }
+  | { type: 'viewModeChanged'; mode: ViewMode };
 
 /** Sent by the app with `injectJavaScript`, received by `window.whereuat.receive`. */
-export type AppMessage = { type: 'clearSelection' };
+export type AppMessage = { type: 'clearSelection' } | { type: 'setViewMode'; mode: ViewMode };
 
 export function parsePageMessage(data: string): PageMessage | null {
   try {
