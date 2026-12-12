@@ -23,6 +23,15 @@ public record LoadgenConfig(
     static final String DEFAULT_PASSWORD_HASH =
             "$argon2id$v=19$m=19456,t=2,p=1$OJac+0L4LBcVkVcB/ZsFcQ$jeBme8v3d8lyYOCzKNjNw7Kj/ZL/IMaKArI3vhQVcew";
 
+    /** Ids are {@code synth-NNNNNN}; a 7th digit would escape cleanup's rate-limit pattern. */
+    static final int MAX_USERS = 999_999;
+
+    public LoadgenConfig {
+        if (users > MAX_USERS) {
+            throw new IllegalArgumentException("SEED_USERS must be at most " + MAX_USERS);
+        }
+    }
+
     public static LoadgenConfig fromEnv(Map<String, String> env) {
         return new LoadgenConfig(
                 env.getOrDefault("REDIS_HOST", "localhost"),
