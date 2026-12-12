@@ -208,16 +208,19 @@ persistence on HA caches.
 ```
 user:{userId}             HASH    username, email, passwordHash, status, avatarUrl, createdAt  (auth keys: §11.4)
 user:{userId}:groups      SET     groupIds                 (derived index)
-group:{groupId}           HASH    name, ownerId, joinCode, createdAt, memberCount
-group:{groupId}:members   SET     userIds                  (source of truth)
+group:{groupId}           HASH    name, ownerId, joinCode, createdAt
+group:{groupId}:members   ZSET    userId → joinedAt (epoch ms)   (source of truth; member count = ZCARD)
 joincode:{joinCode}       STRING  groupId
-loc:{userId}              HASH    lat, lng, accuracy, battery, ts      EX 86400
+loc:{userId}              HASH    lat, lng, accuracy, battery, ts (epoch s)  EX 86400
 presence:{userId}         STRING  replicaId                            EX 60
 watch:{groupId}           STRING  1  (group has ≥ 1 active watcher)    EX 30
 ratelimit:{scope}:{id}    STRING  counter                              EX window
 ```
 
 IDs are random (UUIDv7 or 128-bit base64url), so keys spread evenly across cluster slots.
+The braces in `group:{groupId}` and `group:{groupId}:members` are real **Redis Cluster hash
+tags**: a group's hash and member set share a slot, so every group-side change is a single
+Lua script. Other keys (`user:…`, `joincode:…`) are on other slots.
 
 ### 6.3 Consistency rules (cluster-safe)
 
@@ -225,14 +228,27 @@ IDs are random (UUIDv7 or 128-bit base64url), so keys spread evenly across clust
 transaction is not possible. Instead:
 
 - `group:{id}:members` is the **source of truth**; `user:{id}:groups` is a derived index.
-- **Join:** `SADD group:{g}:members u` → `SADD user:{u}:groups g` → `HINCRBY memberCount`
-  only if the first `SADD` returned 1. Both `SADD`s are idempotent, so retries are safe.
-- **Leave:** remove from `user:{u}:groups` first, then from `group:{g}:members`.
+- **Join:** (1) reserve the group in `user:{u}:groups` with a Lua script that only adds it
+  while the user is in fewer than 10 groups, so the limit holds under concurrent joins;
+  (2) a Lua script on the group slot checks the group exists, the user isn't a member and
+  `ZCARD < 50`, then `ZADD`s; (3) if the group is full or gone, the reservation is removed.
+  Joining a group you're already in is a no-op.
+- **Leave / remove:** remove from `user:{u}:groups` first, then a Lua script on the group
+  slot `ZREM`s the member and applies the rules below. If the second step fails,
+  membership is intact and a retry (or the reconciliation job) repairs the index.
+- **Ownership and deletion:** when the owner leaves, the **longest-standing member**
+  (lowest `joinedAt`) becomes owner. When the **last member leaves**, the group hash, its
+  member set and `joincode:{code}` are deleted (`group.deleted`). Account deletion
+  (`DELETE /me`) leaves every group the same way.
+- **Join code rotation:** claim the new `joincode:` key (`SET NX`), swap it into the group
+  hash with an owner check (Lua), then delete the old key only if it still points to the
+  group.
 - A periodic **reconciliation job** (one replica, elected with a Redis lock
   `SET lock:reconcile NX EX`) repairs any drift between the two sets.
 - **Limits:** max **10 groups per user** (product requirement) and max **50 members per
-  group** (configurable). Enforced in the backend before writing; joining an 11th group
-  returns `409 GROUP_LIMIT_REACHED`.
+  group** (configurable). Enforced atomically as above; joining or creating an 11th group
+  returns `409 GROUP_LIMIT_REACHED`, joining a full group `409 GROUP_FULL`. Non-members
+  get `404 GROUP_NOT_FOUND` for a group, so group IDs can't be probed.
 
 ### 6.4 Snapshots and backups (hourly)
 
@@ -355,8 +371,9 @@ sequenceDiagram
     S-->>B: snapshot of members' latest locations
 ```
 
-Rules: joining twice is a no-op; join is rate-limited per user and per IP (Redis counters,
-shared across replicas); only the owner can remove members or rotate the join code.
+Rules: joining twice is a no-op; join is rate-limited **per user** (Redis counters, shared
+across replicas; per-IP throttling is at the edge, §11.5); only the owner can remove
+members or rotate the join code.
 
 ## 8. Real-time architecture
 

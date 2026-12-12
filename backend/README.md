@@ -1,9 +1,14 @@
 # WhereUAt backend
 
-Spring Boot 4.2 / Java 25 service. This first slice contains **authentication and email only**
-(design doc [§11](../design/architecture.md#11-user-authentication-and-security)): sign-up with username,
-email and password, 6-digit email verification, login, rotating refresh tokens, password reset, and the
-email outbox. All state lives in Redis; there is no relational database.
+Spring Boot 4.2 / Java 25 service. It contains:
+
+- **Authentication and email** (design doc [§11](../design/architecture.md#11-user-authentication-and-security)):
+  sign-up with username, email and password, 6-digit email verification, login, rotating refresh tokens,
+  password reset, and the email outbox.
+- **Groups** (design doc [§6.3, §7](../design/architecture.md#7-groups-and-qr-codes)): create, join by QR
+  code, leave or remove members, rotate the join code, at most 10 groups per user and 50 members per group.
+
+All state lives in Redis; there is no relational database.
 
 ## Run locally
 
@@ -31,7 +36,13 @@ Stop everything with `docker compose --profile app down` (add `-v` to also delet
 | POST | `/auth/logout` | `{refreshToken}` |
 | POST | `/auth/forgot-password` | `{email}` → always `202`; sends a reset code |
 | POST | `/auth/reset-password` | `{email, code, newPassword}`; revokes all sessions |
-| GET / DELETE | `/me` | Bearer token required |
+| GET / DELETE | `/me` | Bearer token required. `DELETE` also leaves every group |
+| POST | `/groups` | `{name}` → `201` with `{id, name, joinCode, ownerId, memberCount, createdAt}`; `409 GROUP_LIMIT_REACHED` past 10 groups |
+| GET | `/me/groups` | The user's groups, with the current `joinCode` |
+| GET | `/groups/{id}` | Members (oldest first) with username, `joinedAt` and latest location; `404 GROUP_NOT_FOUND` for non-members |
+| POST | `/groups/join/{joinCode}` | Join by scanned QR; no-op if already a member. `404 JOIN_CODE_NOT_FOUND`, `409 GROUP_FULL` / `GROUP_LIMIT_REACHED` |
+| DELETE | `/groups/{id}/members/{userId}` | Leave (yourself) or remove a member (owner only, `403 NOT_GROUP_OWNER`) |
+| POST | `/groups/{id}/join-code` | Rotate the join code (owner only); the old QR stops working |
 | GET | `/.well-known/jwks.json` | Public ES256 key (for the QR Function) |
 | GET | `/actuator/health/{liveness,readiness}` | Probes |
 
@@ -69,6 +80,7 @@ src/main/java/app/whereuat/
 ├── auth/       controllers, AuthService, JWT keys/tokens, refresh tokens, codes, Argon2id, security config
 ├── email/      Redis-stream outbox, single-leader MailerWorker, Thymeleaf renderer, log/smtp/acs senders
 ├── user/       User model, RedisUserStore, /me
+├── group/      Groups, join codes, membership (RedisGroupStore Lua scripts), GroupController
 ├── ratelimit/  Redis fixed-window rate limiter
 └── common/     response envelope, errors, clock
 ```
