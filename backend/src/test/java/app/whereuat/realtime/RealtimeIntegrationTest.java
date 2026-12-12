@@ -198,7 +198,9 @@ class RealtimeIntegrationTest {
         bobClient.session().send(headers, "{\"type\":\"group.deleted\"}".getBytes(StandardCharsets.UTF_8));
 
         assertThat(next(bobClient.errors())).contains("FORBIDDEN");
-        assertThat(aliceTopic.poll(500, TimeUnit.MILLISECONDS)).isNull();
+        // The server's own events (Bob going offline after the ERROR) are fine; the forged one must not arrive.
+        Thread.sleep(500);
+        assertThat(aliceTopic).noneMatch(frame -> frame.contains("group.deleted"));
     }
 
     @Test
