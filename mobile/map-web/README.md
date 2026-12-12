@@ -1,18 +1,20 @@
 # map-web: the festival map page
 
 The page shown in the app's map screen (issues #29, #30). It is a small Vite + TypeScript project
-with MapLibre GL JS (and, later, three.js for the 3D model). It is built into **one HTML file** and
-embedded in the app as a string, so it needs no server and works in Expo Go and in dev builds.
+with MapLibre GL JS and three.js (the 3D model). It is built into **one HTML file**,
+`assets/map/index.html`, which the app loads as an asset (`src/features/map/mapPage.ts`): no
+server needed, works in Expo Go and in dev builds. Being an asset rather than JS, the ~6 MB page
+stays out of the JS bundle and is cached by hash on the phone.
 
 ## Commands (run from `mobile/`)
 
-| Command             | What it does                                                                             |
-| ------------------- | ---------------------------------------------------------------------------------------- |
-| `npm run map:dev`   | Serves the page at `http://localhost:5173` for working on it in a desktop browser        |
-| `npm run map:build` | Builds `map-web/dist/index.html` and regenerates `src/features/map/mapPage.generated.ts` |
+| Command             | What it does                                                                      |
+| ------------------- | --------------------------------------------------------------------------------- |
+| `npm run map:dev`   | Serves the page at `http://localhost:5173` for working on it in a desktop browser |
+| `npm run map:build` | Builds `assets/map/index.html`                                                    |
 
-After changing anything in `map-web/`, run `npm run map:build` and commit the regenerated
-`mapPage.generated.ts` with your change. The app only sees the generated file.
+After changing anything in `map-web/`, run `npm run map:build` and commit the rebuilt
+`assets/map/index.html` with your change. The app only sees the built file.
 
 ## Messages between the app and the page
 
@@ -57,8 +59,9 @@ To update the model, export from Blender with the same conventions and replace t
 
 ## Notes
 
-- Base map: whole world from OpenFreeMap (online tiles) for now. It will be restricted to the
-  festival and switched to the offline `basemap.png` later.
+- Base map: OpenFreeMap's `dark` style (Dark Matter), whole world, online tiles, no API key. It
+  will be restricted to the festival and made to work offline later. Changing the style is one
+  line (`STYLE_URL` in `src/main.ts`); the place label font must exist in the new style's glyphs.
 - MapLibre runs its tile parsing in a Web Worker. The worker script is inlined in the page and
   started from a blob URL (`setWorkerUrl` in `src/main.ts`), which is why the WebView gets an https
   `baseUrl` instead of `about:blank`.
