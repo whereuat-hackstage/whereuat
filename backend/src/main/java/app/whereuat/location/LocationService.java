@@ -5,6 +5,7 @@ import app.whereuat.group.GroupStore;
 import app.whereuat.group.Member;
 import app.whereuat.realtime.StompGuard;
 import app.whereuat.realtime.Watchers;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -36,6 +37,7 @@ public class LocationService {
     private final Watchers watchers;
     private final SimpMessagingTemplate messaging;
     private final Clock clock;
+    private final MeterRegistry meters;
     private final Map<String, Throttle> throttles = new ConcurrentHashMap<>();
 
     /** Last accepted and last saved time per user; {@code admitted}/{@code save} describe the latest message. */
@@ -53,6 +55,8 @@ public class LocationService {
             return new Throttle(now, save ? now : last.written(), true, save);
         });
         if (!throttle.admitted()) {
+            // Dropped silently; the count shows how often clients send faster than MIN_INTERVAL.
+            meters.counter("whereuat.location.throttled").increment();
             return;
         }
 

@@ -6,6 +6,7 @@ import app.whereuat.user.User;
 import app.whereuat.user.UserStatus;
 import app.whereuat.user.UserStore;
 import com.jayway.jsonpath.JsonPath;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -69,6 +70,9 @@ class RealtimeIntegrationTest {
     @Autowired
     StringRedisTemplate redis;
 
+    @Autowired
+    MeterRegistry meters;
+
     private final WebSocketStompClient client = stompClient();
 
     private record TestUser(String id, String token) {
@@ -128,6 +132,7 @@ class RealtimeIntegrationTest {
         var aliceClient = connect(alice);
         var bobClient = connect(bob);
         watch(aliceClient, groupId);
+        var throttled = meters.counter("whereuat.location.throttled").count();
 
         sendLocation(bobClient, "{\"lat\":10,\"lng\":10}");
         sendLocation(bobClient, "{\"lat\":20,\"lng\":20}");
@@ -137,6 +142,7 @@ class RealtimeIntegrationTest {
         assertThat(delivered).isIn(10.0, 20.0);
         assertThat(aliceClient.locations().poll(1, TimeUnit.SECONDS)).isNull();
         assertThat(redis.opsForHash().get("loc:" + bob.id(), "lat")).isEqualTo(delivered.toString());
+        assertThat(meters.counter("whereuat.location.throttled").count()).isEqualTo(throttled + 1);
     }
 
     @Test

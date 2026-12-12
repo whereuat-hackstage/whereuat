@@ -16,7 +16,7 @@ import java.util.Set;
 /** Who has which group's map open on this replica: subscribing to {@code /topic/group.{id}} means watching (§8.1). */
 @Component
 public class Watchers {
-    // ponytail: one lock per replica; shard it if fan-out shows up in profiles.
+    // One lock per replica; shard it if fan-out shows up in profiles.
     private final Map<String, Map<String, String>> watchersByGroup = new HashMap<>(); // groupId -> sessionId -> userId
     private final Map<String, Map<String, String>> groupsBySession = new HashMap<>(); // sessionId -> subscriptionId -> groupId
 
