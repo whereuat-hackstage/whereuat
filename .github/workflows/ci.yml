@@ -66,16 +66,28 @@ jobs:
       - run: npm run test:groups
       - run: npm run test:invite
 
+  loadgen:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: loadgen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: loadgen/pom.xml
+      - run: ./mvnw -B test
+
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # A push to main, or a manual run on main (e.g. to redeploy without a new commit).
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [backend, functions]
     runs-on: ubuntu-latest
     # The deploy identity's federated credential only trusts this environment (infra/resources.bicep).
     environment: production
-    # One deployment at a time; a newer push waits instead of racing.
-    concurrency:
-      group: deploy-production
-      cancel-in-progress: false
     permissions:
       contents: read
       id-token: write
@@ -91,12 +103,13 @@ jobs:
           java-version: '25'
           cache: maven
           cache-dependency-path: functions/qr/pom.xml
-      - uses: azure/login@v2
+      # Pinned to commits: these two actions handle the OIDC token of the deploy identity.
+      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2.3.1
         with:
           client-id: ${{ vars.AZURE_DEPLOY_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      - uses: Azure/setup-azd@v2
+      - uses: Azure/setup-azd@413f112a14d9b57e38ed09d704c451124cd4ff08 # v2.4.1
       - name: Select the azd environment
         run: |
           azd config set auth.useAzCliAuth true
@@ -105,12 +118,27 @@ jobs:
           azd env refresh --no-prompt
       - name: Deploy backend and QR Function
         run: azd deploy --all --no-prompt
-      - name: Check the backend is ready
+      - name: Check the new backend revision is live and ready
         run: |
+          # Single revision mode keeps the old revision serving until the new one is ready, so a healthy URL alone
+          # doesn't prove the deploy worked: wait for the latest revision to be ready with the image just pushed.
+          rg=$(azd env get-value AZURE_RESOURCE_GROUP)
+          image=$(azd env get-value SERVICE_BACKEND_IMAGE_NAME)
           url=$(azd env get-value BACKEND_URL)
+          app=$(az containerapp list -g "$rg" --query "[?tags.\"azd-service-name\"=='backend'].name | [0]" -o tsv)
           for _ in $(seq 1 30); do
-            if [[ "$(curl -fsS "$url/actuator/health/readiness" || true)" == *'"UP"'* ]]; then echo "Ready: $url"; exit 0; fi
+            state=$(az containerapp show -g "$rg" -n "$app" -o json)
+            latest=$(jq -r .properties.latestRevisionName <<<"$state")
+            ready=$(jq -r .properties.latestReadyRevisionName <<<"$state")
+            live=$(az containerapp revision show -g "$rg" -n "$app" --revision "$ready" \
+              --query "properties.template.containers[0].image" -o tsv)
+            if [ "$latest" = "$ready" ] && [ "$live" = "$image" ] \
+              && [[ "$(curl -fsS "$url/actuator/health/readiness" || true)" == *'"UP"'* ]]; then
+              echo "Live: $ready ($image) at $url"
+              exit 0
+            fi
+            echo "Waiting: latest=$latest ready=$ready image=$live"
             sleep 10
           done
-          echo "Backend not ready after deploy" >&2
+          echo "The new revision did not become ready with $image" >&2
           exit 1
