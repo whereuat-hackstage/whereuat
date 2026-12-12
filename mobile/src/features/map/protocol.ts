@@ -27,12 +27,24 @@ export type MemberPin = {
   stale: boolean;
 };
 
+/**
+ * A festival heatmap cell from `GET /festival/heatmap` (#28): an H3 cell (resolution 11), its
+ * centre and how many people were in it in the last 5 minutes (at least 3).
+ */
+export type HeatCell = {
+  h3: string;
+  lat: number;
+  lng: number;
+  people: number;
+};
+
 /** Sent by the app with `injectJavaScript`, received by `window.whereuat.receive`. */
 export type AppMessage =
   | { type: 'clearSelection' }
   | { type: 'setViewMode'; mode: ViewMode }
   | { type: 'setMembers'; members: MemberPin[] }
-  | { type: 'focus'; lat: number; lng: number };
+  | { type: 'focus'; lat: number; lng: number }
+  | { type: 'setHeatmap'; cells: HeatCell[] };
 
 export function parsePageMessage(data: string): PageMessage | null {
   try {

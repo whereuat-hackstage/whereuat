@@ -4,8 +4,10 @@ import './style.css';
 import { Map, setWorkerUrl } from 'maplibre-gl';
 import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw';
 
+import { addBoard } from './board';
 import { onAppMessage, send } from './bridge';
 import { FESTIVAL_CENTER } from './festival';
+import { addHeatmap, setHeatmap } from './heatmap';
 import { addMembers, focusOn, setMembers } from './members';
 import { addModel } from './model';
 import { addPlaces, clearSelection, LABEL_LAYER } from './places';
@@ -30,9 +32,12 @@ const map = new Map({
   canvasContextAttributes: { antialias: true },
 });
 
+// Bottom to top (#30): base map, festival board, places, heatmap, 3D model, place names, people.
 map.once('load', () => {
+  addBoard(map);
   addPlaces(map);
-  // Above the place polygons, below their names.
+  // Above the place polygons, under the model: crowds show on the ground between buildings.
+  addHeatmap(map, LABEL_LAYER);
   addModel(map, LABEL_LAYER);
   addViewControls(map);
   addMembers(map);
@@ -49,6 +54,9 @@ map.once('load', () => {
         break;
       case 'focus':
         focusOn(map, message.lat, message.lng);
+        break;
+      case 'setHeatmap':
+        setHeatmap(map, message.cells);
         break;
     }
   });

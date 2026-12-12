@@ -6,6 +6,7 @@ import { GroupPicker } from '@/features/live/group-picker';
 import { MemberList } from '@/features/live/member-list';
 import { useGroupMembers } from '@/features/live/use-live-group';
 import { FestivalMap } from '@/features/map/FestivalMap';
+import { useFestivalHeatmap } from '@/features/map/heatmap';
 import { useGroups } from '@/groups/store';
 
 /**
@@ -21,6 +22,7 @@ export default function MapScreen() {
   const groupId = groups.some((g) => g.id === picked) ? picked : null;
 
   const { groupName, members, pins } = useGroupMembers(groupId);
+  const heatmap = useFestivalHeatmap();
   const [focus, setFocus] = useState<{ lat: number; lng: number } | null>(null);
 
   // Centre on us once, when our first position is known: the festival may be far away.
@@ -43,7 +45,7 @@ export default function MapScreen() {
           headerTintColor: colors.text,
         }}
       />
-      <FestivalMap members={pins} focus={focus}>
+      <FestivalMap members={pins} heatmap={heatmap} focus={focus}>
         <GroupPicker groups={groups} selected={groupId} onSelect={setPicked} />
         {groupId !== null && (
           <MemberList
