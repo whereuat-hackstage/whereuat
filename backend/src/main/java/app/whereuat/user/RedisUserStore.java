@@ -15,6 +15,7 @@ import java.util.Optional;
  * Redis layout (design §11.4):
  * <pre>
  * user:{userId}         HASH    username, email, passwordHash, status, locale, createdAt, emailVerifiedAt, sessionsRevokedAt
+ *                               (+ synthetic=true on load-test users)
  * username:{username}   STRING  userId
  * email:{email}         STRING  userId
  * </pre>
@@ -124,6 +125,9 @@ public class RedisUserStore implements UserStore {
         if (user.sessionsRevokedAt() != null) {
             hash.put("sessionsRevokedAt", user.sessionsRevokedAt().toString());
         }
+        if (user.synthetic()) {
+            hash.put("synthetic", "true");
+        }
         return hash;
     }
 
@@ -138,6 +142,7 @@ public class RedisUserStore implements UserStore {
                 .createdAt(parseInstant(hash.get("createdAt")))
                 .emailVerifiedAt(parseInstant(hash.get("emailVerifiedAt")))
                 .sessionsRevokedAt(parseInstant(hash.get("sessionsRevokedAt")))
+                .synthetic("true".equals(hash.get("synthetic")))
                 .build();
     }
 

@@ -1,5 +1,7 @@
 package app.whereuat.auth;
 
+import app.whereuat.loadtest.LoadTestTokenController;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -17,7 +19,13 @@ import java.io.IOException;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http,
+            @Value("${whereuat.loadtest.enabled:false}") String loadTestEnabled) throws Exception {
+        // Same rule as @ConditionalOnProperty(havingValue = "true"); the endpoint checks its own secret.
+        if ("true".equalsIgnoreCase(loadTestEnabled)) {
+            http.authorizeHttpRequests(authorize -> authorize
+                    .requestMatchers(HttpMethod.POST, LoadTestTokenController.PATH).permitAll());
+        }
         http.csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
@@ -26,6 +34,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/.well-known/jwks.json").permitAll()
                         .requestMatchers("/actuator/health/**", "/error").permitAll()
+                        // WebSocket handshake; the JWT is checked on STOMP CONNECT (realtime/StompGuard)
+                        .requestMatchers(HttpMethod.GET, "/ws").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> { })
