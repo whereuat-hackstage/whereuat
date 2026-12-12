@@ -23,7 +23,13 @@ export default function AppLayout() {
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.background },
+        // Screens that show a header (e.g. the map) get a plain back chevron: iOS would otherwise label it with the
+        // previous screen's title, which falls back to the route name ("index").
+        headerBackButtonDisplayMode: 'minimal',
       }}
-    />
+    >
+      {/* Read by VoiceOver for the back button. */}
+      <Stack.Screen name="index" options={{ title: 'Groups' }} />
+    </Stack>
   );
 }
