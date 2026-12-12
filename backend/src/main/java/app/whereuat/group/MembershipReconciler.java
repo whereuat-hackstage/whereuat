@@ -98,7 +98,7 @@ class MembershipReconciler {
                 return 0;
             }
         } catch (ApiException busy) {
-            return 0; // the user's lock is held; the next run gets it
+            return 0; // lock still held after MembershipLock's 3 s wait; the next run retries
         }
         log.info("Repaired group index of user {} for group {}", userId, groupId);
         events.publishEvent(new GroupEvent(GroupEvent.Type.INDEX_REPAIRED, groupId, userId));

@@ -1,6 +1,7 @@
 package app.whereuat.group;
 
 import app.whereuat.common.RedisClusterContainer;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -41,6 +42,14 @@ class MembershipReconcilerIntegrationTest {
     @Autowired
     StringRedisTemplate redis;
 
+    @BeforeEach
+    void emptyRedis() {
+        redis.execute((org.springframework.data.redis.core.RedisCallback<Void>) connection -> {
+            connection.serverCommands().flushAll();
+            return null;
+        });
+    }
+
     @Test
     void oneRunRepairsMissingAndStaleIndexEntries() {
         store.create(new Group("g1", "Festival", "owner", "code-g1-0000000000", Instant.now(), 1));
@@ -58,6 +67,16 @@ class MembershipReconcilerIntegrationTest {
         assertThat(index("member")).containsExactly("g1");
         assertThat(index("stranger")).isEmpty();
         assertThat(reconciler.run()).isZero();
+    }
+
+    @Test
+    void anInFlightJoinIsNotRepaired() {
+        store.reserveIndexSlot("joining", "g2", 10);
+        // Another replica holds the user's lock mid-join: index reserved, member not yet added.
+        redis.opsForValue().set("lock:membership:joining", "another-replica", java.time.Duration.ofSeconds(10));
+
+        assertThat(reconciler.run()).isZero();
+        assertThat(index("joining")).containsExactly("g2");
     }
 
     private java.util.Set<String> index(String userId) {
