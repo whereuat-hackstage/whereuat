@@ -2,12 +2,14 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
+import { isApiError } from '@/api/errors';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { colors, spacing, radius } from '@/components/ui/theme';
 import { useAuthStore } from '@/features/auth/store';
 import { groupsApi } from '@/groups/api';
+import { createGroupError, MAX_GROUPS } from '@/groups/create';
 import { refreshGroups, saveGroup, useGroups } from '@/groups/store';
 
 function open(id: string) {
@@ -15,6 +17,7 @@ function open(id: string) {
 }
 export default function GroupsScreen() {
   const groups = useGroups((s) => s.groups);
+  const atLimit = groups.length >= MAX_GROUPS;
   const account = useGroups((s) => s.account);
   const user = useAuthStore((s) => s.user);
   const signOut = useAuthStore((s) => s.signOut);
@@ -40,6 +43,9 @@ export default function GroupsScreen() {
   );
   const create = useMutation({
     mutationFn: () => saveGroup(groupsApi.create(name.trim())),
+    onError: (error) => {
+      if (isApiError(error, 'GROUP_LIMIT_REACHED')) void refetch();
+    },
     onSuccess: (group) => {
       setName('');
       setCreating(false);
@@ -93,17 +99,20 @@ export default function GroupsScreen() {
             placeholder="Festival crew"
             maxLength={40}
             value={name}
-            onChangeText={setName}
+            onChangeText={(text) => {
+              setName(text);
+              if (create.isError && !atLimit) create.reset();
+            }}
           />
           {create.isError && (
             <Text style={{ color: colors.danger }}>
-              Couldn’t create the group. Check your connection and try again.
+              {createGroupError(isApiError(create.error) ? create.error : undefined)}
             </Text>
           )}
           <Button
             title="Create group"
             loading={create.isPending}
-            disabled={!name.trim()}
+            disabled={!name.trim() || atLimit}
             onPress={() => create.mutate()}
           />
           <Button
@@ -118,8 +127,8 @@ export default function GroupsScreen() {
         </>
       ) : (
         <Button
-          title={groups.length >= 10 ? 'Group limit reached (10)' : '＋  New group'}
-          disabled={!account || groups.length >= 10}
+          title={atLimit ? `Group limit reached (${MAX_GROUPS})` : '＋  New group'}
+          disabled={!account || atLimit}
           onPress={() => setCreating(true)}
         />
       )}
