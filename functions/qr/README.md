@@ -41,3 +41,21 @@ to the trusted HTTPS backend endpoint and match WHEREUAT_JWT_ISSUER (default
 `whereuat`). Use shared backend signing keys across replicas. Keep request URL
 collection disabled on the host, proxies and telemetry exporters. Verify with a
 synthetic code before enabling production traffic. The path contains a secret.
+
+### Application Insights release check
+
+On the deployed app, send an authenticated GET with a fresh synthetic code
+and confirm HTTP 200. Record the UTC time. In the application's Logs blade,
+replace the marker below with that synthetic code and run the query after
+ingestion. Never use a real group code.
+
+```kusto
+union withsource=Table requests, traces, exceptions, dependencies, customEvents
+| where timestamp > ago(15m)
+| extend eventText = tostring(pack_all())
+| summarize events=count(), exposed=countif(eventText contains "REPLACE_WITH_SYNTHETIC_CODE") by Table
+```
+
+Confirm the telemetry pipeline is active in the same time window. Investigate
+any nonzero exposure before rollout. An empty result alone is inconclusive.
+Check any edge logs separately.
