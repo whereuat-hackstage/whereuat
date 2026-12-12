@@ -41,6 +41,20 @@ App → page (`injectJavaScript(toPageScript(message))`, which calls `window.whe
 object, with the same ids as the objects in the 3D model (e.g. `Stage_A`). Categories, their labels
 and colours are in [`src/features/map/places.ts`](../src/features/map/places.ts).
 
+## 3D model
+
+`data/models/beach-please.glb` is drawn by a three.js custom layer (`src/model.ts`) from zoom 15,
+inside MapLibre's WebGL context. `beach-please-boxes.glb` is the same layout as plain boxes, useful
+to check placement: switch the import at the top of `src/model.ts`.
+
+To update the model, export from Blender with the same conventions and replace the file, then run
+`npm run map:build`:
+
+- 1 unit = 1 m, origin at corner A (43.964127, 28.639494), Blender Z up, +Y north
+- glTF binary (`.glb`), Draco off, no lights or cameras (the page has its own lights)
+- keep object names: they are the place ids. If objects move, `beach-please.geojson` must be
+  regenerated too, or the tap polygons no longer match the buildings
+
 ## Notes
 
 - Base map: whole world from OpenFreeMap (online tiles) for now. It will be restricted to the
