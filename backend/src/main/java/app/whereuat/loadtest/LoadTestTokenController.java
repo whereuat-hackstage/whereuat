@@ -8,20 +8,22 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Load tests only. Must also be reachable on internal ingress only (infra, #15). */
+/**
+ * Load tests only. Enable it only on an internal-ingress app, never on the public backend (#15).
+ * The shared secret is checked by {@link LoadTestSecretCheck} before the body is read.
+ */
 @RestController
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "whereuat.loadtest.enabled", havingValue = "true")
 public class LoadTestTokenController {
+    public static final String PATH = "/internal/test/tokens";
+
     private final LoadTestTokenService tokenService;
 
-    @PostMapping("/internal/test/tokens")
-    public BaseResponse<LoadTestTokenResponse> mint(
-            @RequestHeader(name = "X-Loadtest-Secret", required = false) String secret,
-            @Valid @RequestBody LoadTestTokenRequest request) {
-        return BaseResponse.ok(tokenService.mint(secret, request.userIds()));
+    @PostMapping(PATH)
+    public BaseResponse<LoadTestTokenResponse> mint(@Valid @RequestBody LoadTestTokenRequest request) {
+        return BaseResponse.ok(tokenService.mint(request.userIds()));
     }
 }

@@ -53,11 +53,14 @@ public class LoadTestTokenService {
         log.warn("Load-test token endpoint is ENABLED; disable it after the test run");
     }
 
-    public LoadTestTokenResponse mint(String providedSecret, List<String> userIds) {
+    public void checkSecret(String providedSecret) {
         if (providedSecret == null
                 || !MessageDigest.isEqual(secret, providedSecret.getBytes(StandardCharsets.UTF_8))) {
             throw ApiException.unauthorized("UNAUTHORIZED");
         }
+    }
+
+    public LoadTestTokenResponse mint(List<String> userIds) {
         // Resolve every user before minting any token, so one bad id refuses the whole batch.
         var users = userIds.stream().distinct().map(this::requireSyntheticUser).toList();
         var tokens = new LinkedHashMap<String, String>();

@@ -1,5 +1,7 @@
 package app.whereuat.auth;
 
+import app.whereuat.loadtest.LoadTestTokenController;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -17,7 +19,13 @@ import java.io.IOException;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http,
+            @Value("${whereuat.loadtest.enabled:false}") String loadTestEnabled) throws Exception {
+        // Same rule as @ConditionalOnProperty(havingValue = "true"); the endpoint checks its own secret.
+        if ("true".equalsIgnoreCase(loadTestEnabled)) {
+            http.authorizeHttpRequests(authorize -> authorize
+                    .requestMatchers(HttpMethod.POST, LoadTestTokenController.PATH).permitAll());
+        }
         http.csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
@@ -25,8 +33,6 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/.well-known/jwks.json").permitAll()
-                        // Checks its own shared secret, and doesn't exist unless LOADTEST_ENABLED=true (404).
-                        .requestMatchers(HttpMethod.POST, "/internal/test/tokens").permitAll()
                         .requestMatchers("/actuator/health/**", "/error").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer

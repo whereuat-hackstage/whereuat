@@ -37,13 +37,14 @@ class LoadTestTokensDisabledIntegrationTest {
     ApplicationContext context;
 
     @Test
-    void endpointReturns404WhenTheFlagIsOff() throws Exception {
+    void endpointIsNotExposedWhenTheFlagIsOff() throws Exception {
         assertThat(context.getBeansOfType(LoadTestTokenService.class)).isEmpty();
 
         mvc.perform(post("/internal/test/tokens")
                         .header("X-Loadtest-Secret", "anything")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"userIds\":[\"synth-000001\"]}"))
-                .andExpect(status().isNotFound());
+                // Same as any unknown path without a token: the public chain isn't opened for it.
+                .andExpect(status().isUnauthorized());
     }
 }

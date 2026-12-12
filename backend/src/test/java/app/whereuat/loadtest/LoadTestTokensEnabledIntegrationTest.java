@@ -95,6 +95,17 @@ class LoadTestTokensEnabledIntegrationTest {
     }
 
     @Test
+    void checksTheSecretBeforeTheBody() throws Exception {
+        mint(SECRET + "x").andExpect(status().isUnauthorized()).andExpect(jsonPath("$.error").value("UNAUTHORIZED"));
+        mvc.perform(post("/internal/test/tokens")
+                        .header("X-Loadtest-Secret", SECRET + "x")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{not json"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("UNAUTHORIZED"));
+    }
+
+    @Test
     void rejectsAnEmptyBatch() throws Exception {
         mint(SECRET).andExpect(status().isBadRequest());
     }
