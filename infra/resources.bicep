@@ -14,6 +14,8 @@ param redisSku string
 param budgetStartDate string
 @description('GitHub repository (owner/name) whose `main` branch may deploy and tear down (#16, #17)')
 param githubRepository string
+@description('The same repository as GitHub identifies it with ids (owner@ownerId/name@repoId), for OIDC subjects')
+param githubRepositoryIds string
 
 var suffix = take(uniqueString(subscription().id, environmentName), 8)
 var roles = {
@@ -481,12 +483,27 @@ resource github 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = 
   tags: tags
 }]
 
-resource githubCredential 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2023-01-31' = [for (item, i) in items(githubIdentities): {
-  parent: github[i]
-  name: 'github-${item.value}'
+// GitHub sends either subject format depending on the repository's settings: by name, or by owner/repository ids
+// (`repo:owner@id/name@id:...`, what this repository sends today). Each identity trusts both.
+var githubSubjectFormats = [
+  { repository: githubRepository, suffix: '' }
+  { repository: githubRepositoryIds, suffix: '-ids' }
+]
+// One credential per identity and subject format.
+var githubCredentials = flatten(map(range(0, length(githubIdentities)), i => map(githubSubjectFormats, format => {
+  identity: i
+  environment: items(githubIdentities)[i].value
+  repository: format.repository
+  suffix: format.suffix
+})))
+
+@batchSize(1) // Azure rejects concurrent writes of federated credentials on one identity.
+resource githubCredential 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2023-01-31' = [for credential in githubCredentials: {
+  parent: github[credential.identity]
+  name: 'github-${credential.environment}${credential.suffix}'
   properties: {
     issuer: 'https://token.actions.githubusercontent.com'
-    subject: 'repo:${githubRepository}:environment:${item.value}'
+    subject: 'repo:${credential.repository}:environment:${credential.environment}'
     audiences: ['api://AzureADTokenExchange']
   }
 }]

@@ -26,7 +26,7 @@ concurrency:
 jobs:
   teardown:
     runs-on: ubuntu-latest
-    # The teardown identity's federated credential only trusts this environment (infra/resources.bicep).
+    # The teardown identity's federated credentials (by name and by ids) only trust this environment (infra/resources.bicep).
     environment: teardown
     env:
       AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME }}

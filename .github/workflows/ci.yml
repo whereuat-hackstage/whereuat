@@ -86,7 +86,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [backend, functions]
     runs-on: ubuntu-latest
-    # The deploy identity's federated credential only trusts this environment (infra/resources.bicep).
+    # The deploy identity's federated credentials (by name and by ids) only trust this environment (infra/resources.bicep).
     environment: production
     permissions:
       contents: read
