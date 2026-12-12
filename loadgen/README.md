@@ -43,7 +43,7 @@ Each user's groups come from the same deterministic plan as the seeder, so **`SE
 - lost updates (not received within 10 s) and out-of-order ones;
 - connect time, failed connects, send errors and STOMP `ERROR` frames, with the most common failure reasons.
 
-With several instances, only senders and watchers on the same instance are measured, so the numbers are a sample. It prints a line every 10 s and a summary against the client-side targets of §17.6 (latency p95 ≤ 1.5 s and p99 ≤ 3 s, failed connects, message errors and lost updates each < 0.1 %; lost is a share of expected deliveries). The exit code is 1 when a target is missed.
+With several instances, only senders and watchers on the same instance are measured, so the numbers are a sample. It prints a line every 10 s and a summary against the client-side targets of §17.6 (latency p95 ≤ 1.5 s and p99 ≤ 3 s, failed connects, message errors and lost updates each < 0.1 %; lost is a share of expected deliveries). The exit code is 1 when a target is missed, or when nothing was measured (no watcher on this instance received a tracked location, e.g. `SIM_WATCHER_SHARE=0`).
 
 **Capacity.** A user costs about 25 KB of heap. The JDK HTTP client's 16 KB socket and WebSocket buffers are set to 2 KB, because frames are under 2 KB. One instance with 1 vCPU / 2 GiB and `-XX:MaxRAMPercentage=75` (set in the image) held 25k connected users in a local test, at about 75 % CPU and 1.6 GiB. In that test the single local backend replica (main before #42) was the limit: its latency stayed under 300 ms up to about 20k users, then it saturated at about 16 cores.
 

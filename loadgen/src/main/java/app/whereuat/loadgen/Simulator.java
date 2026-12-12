@@ -289,7 +289,9 @@ final class Simulator {
         double lostRate = expected == 0 ? 0 : 100.0 * lost.sum() / expected;
         long p95 = latencyMs.percentile(95);
         long p99 = latencyMs.percentile(99);
-        boolean pass = p95 <= 1_500 && p99 <= 3_000 && connectFailRate < 0.1 && errorRate < 0.1 && lostRate < 0.1;
+        // No measured delivery means nothing was checked, which isn't a pass.
+        boolean pass = delivered.sum() > 0 && p95 <= 1_500 && p99 <= 3_000 && connectFailRate < 0.1 && errorRate < 0.1
+                && lostRate < 0.1;
         System.out.printf("""
 
                         === Summary (%d users, %s) ===
