@@ -6,7 +6,8 @@ param principalId string
 param principalType string
 param alertEmail string
 param keyVaultName string
-param backendImage string
+@description('Whether the backend container app exists already (azd sets SERVICE_BACKEND_RESOURCE_EXISTS)')
+param backendExists bool
 param backendCpu int
 param backendMaxReplicas int
 param redisSku string
@@ -24,9 +25,9 @@ var roles = {
   contributor: 'b24988ac-6180-42a0-ab88-20f7382dd24c'
   acrPush: '8311e382-0749-4cb8-b61a-304f252e45ec'
 }
-// azd needs the placeholder until the first `azd deploy` (it listens on 80 and has no health endpoints).
+// Until the first `azd deploy` the app runs a placeholder (it listens on 80 and has no health endpoints).
 var placeholderImage = 'mcr.microsoft.com/k8se/quickstart:latest'
-var hasBackendImage = !empty(backendImage)
+var backendName = 'ca-backend-${suffix}'
 
 resource vault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: keyVaultName
@@ -221,8 +222,17 @@ var secretNames = {
 }
 var secretEnv = [for secret in items(secretNames): { name: secret.key, secretRef: secret.value }]
 
+// Provisioning keeps whatever image runs now: images are shipped by `azd deploy` (locally or from CI, #16).
+module currentImage 'modules/current-image.bicep' = if (backendExists) {
+  name: 'backend-current-image'
+  params: { containerAppName: backendName }
+}
+
+var backendImage = backendExists ? currentImage!.outputs.image : placeholderImage
+var hasBackendImage = backendImage != placeholderImage
+
 resource backend 'Microsoft.App/containerApps@2025-01-01' = {
-  name: 'ca-backend-${suffix}'
+  name: backendName
   location: location
   tags: union(tags, { 'azd-service-name': 'backend' })
   identity: {
@@ -259,7 +269,7 @@ resource backend 'Microsoft.App/containerApps@2025-01-01' = {
       containers: [
         {
           name: 'backend'
-          image: hasBackendImage ? backendImage : placeholderImage
+          image: backendImage
           resources: {
             cpu: json(string(backendCpu))
             memory: '${backendCpu * 2}Gi'

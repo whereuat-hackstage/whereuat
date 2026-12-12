@@ -19,8 +19,8 @@ param principalType string = 'User'
 @description('Receives the budget alerts')
 param alertEmail string
 
-@description('Backend image in ACR; empty on the first provision, set by `azd deploy` afterwards')
-param backendImage string = ''
+@description('Set by azd: whether the backend container app exists (then its current image is kept)')
+param backendExists bool = false
 
 @description('Backend replica size: 1 vCPU / 2 GiB idle, 2 vCPU / 4 GiB for the 100k-user peak (design §9.4)')
 @allowed([1, 2])
@@ -73,7 +73,7 @@ module resources 'resources.bicep' = {
     principalType: principalType
     alertEmail: alertEmail
     keyVaultName: core.outputs.keyVaultName
-    backendImage: backendImage
+    backendExists: backendExists
     backendCpu: backendCpu
     backendMaxReplicas: backendMaxReplicas
     redisSku: redisSku

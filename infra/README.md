@@ -51,7 +51,9 @@ azd env set WHEREUAT_ALERT_EMAIL <you@example.com>
 azd up            # provision (runs the bootstrap hook) + build and deploy backend and Function
 ```
 
-`azd provision` alone applies template changes; `azd deploy backend` or `azd deploy qr` ship code only. Outputs
+`azd provision` alone applies template changes and keeps the image the backend runs now (images are only shipped by
+`azd deploy`, locally or from CI), so provisioning from an old checkout can't roll the app back. `azd deploy backend`
+or `azd deploy qr` ship code only. Outputs
 (`azd env get-values`): `BACKEND_URL`, `QR_URL`, `REDIS_HOST`, `AZURE_CONTAINER_REGISTRY_ENDPOINT`.
 
 Point the app at it with `EXPO_PUBLIC_API_URL=$BACKEND_URL`, `EXPO_PUBLIC_WS_URL=wss://<backend host>/ws` and

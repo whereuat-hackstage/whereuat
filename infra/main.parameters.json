@@ -7,7 +7,7 @@
     "principalId": { "value": "${AZURE_PRINCIPAL_ID}" },
     "principalType": { "value": "${AZURE_PRINCIPAL_TYPE=User}" },
     "alertEmail": { "value": "${WHEREUAT_ALERT_EMAIL}" },
-    "backendImage": { "value": "${SERVICE_BACKEND_IMAGE_NAME=}" },
+    "backendExists": { "value": "${SERVICE_BACKEND_RESOURCE_EXISTS=false}" },
     "backendCpu": { "value": "${WHEREUAT_BACKEND_CPU=1}" },
     "backendMaxReplicas": { "value": "${WHEREUAT_BACKEND_MAX_REPLICAS=3}" },
     "redisSku": { "value": "${WHEREUAT_REDIS_SKU=Balanced_B1}" }
