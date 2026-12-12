@@ -8,8 +8,9 @@ import { z } from 'zod';
  */
 const envSchema = z.object({
   apiUrl: z.url(),
-  wsUrl: z.url(),
-  qrUrl: z.url(),
+  // Optional until the realtime (#13) and QR (#11) features read them.
+  wsUrl: z.url().optional(),
+  qrUrl: z.url().optional(),
   useMocks: z
     .enum(['true', 'false'])
     .default('false')

@@ -1,3 +1,5 @@
+import { getLocales } from 'expo-localization';
+
 import { env } from '@/lib/env';
 
 import { ApiError } from './errors';
@@ -47,9 +49,13 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   try {
     return await send<T>(path, options, token);
   } catch (error) {
-    // The token can still be rejected (e.g. revoked by a password reset): refresh once and retry.
+    // The token can still be rejected (e.g. revoked by a password reset): retry once.
     if (error instanceof ApiError && error.status === 401) {
-      return send<T>(path, options, await refreshTokens());
+      // If a concurrent request already rotated the tokens, reuse the new access token
+      // instead of rotating again.
+      const current = tokenStore.getValidAccessToken();
+      const retryToken = current && current !== token ? current : await refreshTokens();
+      return send<T>(path, options, retryToken);
     }
     throw error;
   }
@@ -90,13 +96,23 @@ async function doRefresh(): Promise<string> {
     await tokenStore.save(tokens);
     return tokens.accessToken;
   } catch (error) {
-    // Network problems keep the session: the user is just offline.
-    if (error instanceof ApiError && error.status === 0) {
-      throw error;
+    // Only a rejected refresh token ends the session. Anything else (offline, 5xx,
+    // RATE_LIMITED, TRY_AGAIN, a proxy's HTML error page) keeps it: the refresh token
+    // is still valid and the next request will try again.
+    if (isSessionRejected(error)) {
+      throw await endSession();
     }
-    // INVALID_REFRESH_TOKEN, REFRESH_TOKEN_REUSED, expired...: the session is over.
-    throw await endSession();
+    throw error;
   }
+}
+
+function isSessionRejected(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    (error.code === 'INVALID_REFRESH_TOKEN' ||
+      error.code === 'REFRESH_TOKEN_REUSED' ||
+      error.status === 401)
+  );
 }
 
 async function endSession(): Promise<ApiError> {
@@ -109,16 +125,13 @@ async function endSession(): Promise<ApiError> {
 // Low-level fetch
 // ---------------------------------------------------------------------------
 
-/** Backend messages are localised from Accept-Language (en, ro). */
-function preferredLanguage(): 'ro' | 'en' {
-  const locale = Intl.DateTimeFormat().resolvedOptions().locale;
-  return locale.toLowerCase().startsWith('ro') ? 'ro' : 'en';
-}
+/** Backend emails are localised from Accept-Language (en, ro). Read once from the device. */
+const LANGUAGE = getLocales()[0]?.languageCode === 'ro' ? 'ro' : 'en';
 
 async function send<T>(path: string, options: RequestOptions, token: string | null): Promise<T> {
   const headers: Record<string, string> = {
     Accept: 'application/json',
-    'Accept-Language': preferredLanguage(),
+    'Accept-Language': LANGUAGE,
   };
   if (options.body !== undefined) {
     headers['Content-Type'] = 'application/json';
