@@ -13,7 +13,7 @@ import { errorMessage } from '@/features/auth/error-messages';
 import { type SignUpValues, signUpSchema } from '@/features/auth/schemas';
 
 export default function SignUpScreen() {
-  const { control, handleSubmit, formState, getValues } = useForm<SignUpValues>({
+  const { control, handleSubmit, formState } = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
     defaultValues: { username: '', email: '', password: '', confirmPassword: '' },
   });
@@ -28,13 +28,20 @@ export default function SignUpScreen() {
   });
 
   // EMAIL_TAKEN may be the user's own unverified account: let them ask for a new code.
+  // `email` is the submitted value after zod's trim + lowercase, not the raw input.
   const resend = useMutation({
-    mutationFn: () => authApi.resendVerification(getValues('email')),
-    onSuccess: () => goToVerify(getValues('email')),
+    mutationFn: (email: string) => authApi.resendVerification(email),
+    onSuccess: (_data, email) => goToVerify(email),
   });
 
   const onSubmit = () => void handleSubmit((values) => register.mutate(values))();
   const emailTaken = isApiError(register.error, 'EMAIL_TAKEN');
+  const submittedEmail = register.variables?.email;
+  const serverError = emailTaken
+    ? 'This email is already registered. If you never confirmed it, we can send a new code.'
+    : register.error
+      ? errorMessage(register.error)
+      : null;
 
   return (
     <Screen title="Create account" subtitle="We'll email you a 6-digit code to confirm it.">
@@ -60,7 +67,12 @@ export default function SignUpScreen() {
           <TextField
             label="Email"
             value={field.value}
-            onChangeText={field.onChange}
+            onChangeText={(text) => {
+              field.onChange(text);
+              // A new email invalidates the previous EMAIL_TAKEN answer.
+              register.reset();
+              resend.reset();
+            }}
             onBlur={field.onBlur}
             keyboardType="email-address"
             autoComplete="email"
@@ -103,17 +115,14 @@ export default function SignUpScreen() {
           />
         )}
       />
-      <Message
-        text={
-          emailTaken
-            ? 'This email is already registered. If you never confirmed it, we can send a new code.'
-            : register.error
-              ? errorMessage(register.error)
-              : null
-        }
-      />
-      {emailTaken ? (
-        <Button title="Resend code" onPress={() => resend.mutate()} loading={resend.isPending} />
+      <Message text={serverError} />
+      <Message text={resend.error ? errorMessage(resend.error) : null} />
+      {emailTaken && submittedEmail ? (
+        <Button
+          title="Resend code"
+          onPress={() => resend.mutate(submittedEmail)}
+          loading={resend.isPending}
+        />
       ) : (
         <Button title="Sign up" onPress={onSubmit} loading={register.isPending} />
       )}

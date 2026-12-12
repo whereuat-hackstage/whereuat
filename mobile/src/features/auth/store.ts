@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import { create } from 'zustand';
 
 import { authApi } from '@/api/auth';
@@ -15,35 +17,45 @@ type AuthState = {
   bootstrap: () => Promise<void>;
   /** Called after login or email verification stored the tokens. */
   signedIn: () => Promise<void>;
+  /** Loads /me; failures are ignored and retried later (see useEnsureProfile). */
+  loadProfile: () => Promise<void>;
   signOut: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
 };
 
-export const useAuthStore = create<AuthState>()((set) => ({
+const SIGNED_OUT = { status: 'signedOut', user: null } as const;
+
+export const useAuthStore = create<AuthState>()((set, get) => ({
   status: 'loading',
   user: null,
 
   async bootstrap() {
-    if (!(await authApi.hasStoredSession())) {
-      set({ status: 'signedOut', user: null });
-      return;
-    }
     try {
+      if (!(await authApi.hasStoredSession())) {
+        set(SIGNED_OUT);
+        return;
+      }
       // Uses the stored refresh token to get a fresh access token, then loads the profile.
       set({ status: 'signedIn', user: await authApi.getMe() });
     } catch (error) {
-      // Offline at startup: keep the session, the profile loads later.
-      // Any other failure has already cleared the tokens in the API layer.
-      const offline = isApiError(error) && error.status === 0;
-      set({ status: offline ? 'signedIn' : 'signedOut', user: null });
+      // Offline or server trouble at startup: keep the session, the profile loads later.
+      // A rejected session has already been cleared by the API layer, and a SecureStore
+      // read failure (e.g. Android Keystore reset) means we can't use the stored token.
+      const keepSession = isApiError(error) && error.status !== 401;
+      set(keepSession ? { status: 'signedIn', user: null } : SIGNED_OUT);
     }
   },
 
   async signedIn() {
     set({ status: 'signedIn' });
+    await get().loadProfile();
+  },
+
+  async loadProfile() {
     try {
       set({ user: await authApi.getMe() });
     } catch {
-      // Not fatal: the tokens are valid, the profile can be fetched again later.
+      // Not fatal: the session is still valid; useEnsureProfile retries later.
     }
   },
 
@@ -51,13 +63,40 @@ export const useAuthStore = create<AuthState>()((set) => ({
     try {
       await authApi.logout();
     } finally {
-      set({ status: 'signedOut', user: null });
+      set(SIGNED_OUT);
     }
   },
+
+  async deleteAccount() {
+    await authApi.deleteMe();
+    set(SIGNED_OUT);
+  },
 }));
+
+/**
+ * Keeps retrying /me while signed in without a profile: on mount and every time the app
+ * comes back to the foreground. Covers starting the app offline.
+ */
+export function useEnsureProfile(): void {
+  const missing = useAuthStore((state) => state.status === 'signedIn' && state.user === null);
+  const loadProfile = useAuthStore((state) => state.loadProfile);
+
+  useEffect(() => {
+    if (!missing) {
+      return;
+    }
+    void loadProfile();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        void loadProfile();
+      }
+    });
+    return () => subscription.remove();
+  }, [missing, loadProfile]);
+}
 
 // When the API layer finds the session is over (refresh token revoked or expired),
 // switch to signed-out; the router guard then shows the sign-in screen.
 setSessionExpiredHandler(() => {
-  useAuthStore.setState({ status: 'signedOut', user: null });
+  useAuthStore.setState(SIGNED_OUT);
 });
