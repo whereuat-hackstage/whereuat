@@ -37,7 +37,9 @@ jobs:
         id: decide
         run: |
           if [ "${{ github.event_name }}" = schedule ]; then
-            if [ "$(date -u +%Y-%m-%d)" = 2026-12-16 ]; then destroy=true; else destroy=false; fi
+            # From the 16th on (a delayed run may start after midnight UTC), but only in December 2026.
+            today=$(date -u +%Y-%m-%d)
+            if [[ "$today" > 2026-12-15 && "$today" < 2027-01-01 ]]; then destroy=true; else destroy=false; fi
           else
             [ "${{ inputs.mode }}" = destroy ] && destroy=true || destroy=false
           fi
@@ -57,6 +59,17 @@ jobs:
             az resource list -g rg-whereuat --query "[].{name:name, type:type}" -o table
           else
             echo "rg-whereuat does not exist"
+          fi
+      - name: Delete and purge the Key Vault first
+        if: steps.decide.outputs.destroy == 'true'
+        run: |
+          # This workflow's identity lives in rg-whereuat; purge while it still exists instead of after the group
+          # (and the identity with it) is gone.
+          if [ "$(az group exists -n rg-whereuat)" = true ]; then
+            for vault in $(az keyvault list -g rg-whereuat --query "[].name" -o tsv); do
+              az keyvault delete --name "$vault"
+              az keyvault purge --name "$vault"
+            done
           fi
       - name: Delete everything
         if: steps.decide.outputs.destroy == 'true'
