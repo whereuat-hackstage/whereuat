@@ -40,7 +40,11 @@ public class Backplane {
         switch (factory.getNativeClient()) {
             case RedisClusterClient cluster -> {
                 var connection = cluster.connect(StringCodec.UTF8);
-                this.subscriber = cluster.connectPubSub(StringCodec.UTF8);
+                var pubSub = cluster.connectPubSub(StringCodec.UTF8);
+                // SSUBSCRIBE goes to the shard that owns the channel's slot; without propagation the messages
+                // that shard delivers never reach the listener registered here.
+                pubSub.setNodeMessagePropagation(true);
+                this.subscriber = pubSub;
                 this.publisherConnection = connection;
                 this.publisher = connection.async();
             }

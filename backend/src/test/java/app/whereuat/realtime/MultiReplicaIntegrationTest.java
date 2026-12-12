@@ -7,6 +7,9 @@ import app.whereuat.user.User;
 import app.whereuat.user.UserStatus;
 import app.whereuat.user.UserStore;
 import com.jayway.jsonpath.JsonPath;
+import com.github.dockerjava.api.model.ExposedPort;
+import com.github.dockerjava.api.model.PortBinding;
+import com.github.dockerjava.api.model.Ports;
 import io.lettuce.core.RedisClient;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.AfterAll;
@@ -52,14 +55,25 @@ import java.util.function.BooleanSupplier;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Two backend replicas (two application contexts on their own ports) sharing one Redis, with sharded pub/sub:
+ * Two backend replicas (two application contexts on their own ports) sharing one Redis in cluster mode, with sharded
+ * pub/sub as on Azure:
  * a client on each replica must see what happens on the other (design §8.2–§8.5).
  */
 @Testcontainers
 class MultiReplicaIntegrationTest {
 
+    /** Cluster nodes announce their own address, so the host must reach them on the same port. */
+    private static final int PORT = freePort();
+
+    /** Cluster mode with sharded pub/sub, as on Azure Managed Redis (OSS cluster policy). */
     @Container
-    static final GenericContainer<?> REDIS = new GenericContainer<>("redis:8").withExposedPorts(6379);
+    static final GenericContainer<?> REDIS = new GenericContainer<>("redis:8")
+            .withCommand("redis-server", "--port", Integer.toString(PORT), "--cluster-enabled", "yes",
+                    "--cluster-announce-ip", "127.0.0.1", "--appendonly", "no",
+                    "--cluster-port", "16379", "--cluster-bus-port-protected-mode", "no")
+            .withExposedPorts(PORT)
+            .withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withPortBindings(
+                    new PortBinding(Ports.Binding.bindPort(PORT), new ExposedPort(PORT))));
 
     static Replica one;
     static Replica two;
@@ -85,6 +99,13 @@ class MultiReplicaIntegrationTest {
 
     @BeforeAll
     static void startReplicas() throws Exception {
+        var assigned = REDIS.execInContainer("redis-cli", "-p", Integer.toString(PORT),
+                "CLUSTER", "ADDSLOTSRANGE", "0", "16383");
+        assertThat(assigned.getStdout()).contains("OK");
+        while (!REDIS.execInContainer("redis-cli", "-p", Integer.toString(PORT), "CLUSTER", "INFO")
+                .getStdout().contains("cluster_state:ok")) {
+            Thread.sleep(100);
+        }
         var generator = KeyPairGenerator.getInstance("EC");
         generator.initialize(new ECGenParameterSpec("secp256r1"));
         var keys = generator.generateKeyPair();
@@ -92,8 +113,7 @@ class MultiReplicaIntegrationTest {
         Map<String, Object> properties = Map.of(
                 "server.port", "0",
                 "spring.docker.compose.enabled", "false",
-                "spring.data.redis.host", REDIS.getHost(),
-                "spring.data.redis.port", REDIS.getMappedPort(6379).toString(),
+                "spring.data.redis.cluster.nodes", "127.0.0.1:" + PORT,
                 "whereuat.auth.code-secret", "test-secret",
                 "whereuat.auth.jwt.private-key", pem("PRIVATE KEY", keys.getPrivate().getEncoded()),
                 "whereuat.auth.jwt.public-key", pem("PUBLIC KEY", keys.getPublic().getEncoded()),
@@ -291,6 +311,14 @@ class MultiReplicaIntegrationTest {
         return MessageBuilder.createMessage(new byte[0], accessor.getMessageHeaders());
     }
 
+    private static int freePort() {
+        try (var socket = new java.net.ServerSocket(0)) {
+            return socket.getLocalPort();
+        } catch (java.io.IOException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
     private static WebSocketStompClient stompClient() {
         var stomp = new WebSocketStompClient(new StandardWebSocketClient());
         stomp.setDefaultHeartbeat(new long[] {0, 0});
@@ -315,7 +343,7 @@ class MultiReplicaIntegrationTest {
     }
 
     private static long channelSubscribers(String groupId) {
-        var client = RedisClient.create("redis://" + REDIS.getHost() + ":" + REDIS.getMappedPort(6379));
+        var client = RedisClient.create("redis://127.0.0.1:" + PORT);
         try (var connection = client.connect()) {
             return connection.sync().pubsubShardNumsub(GroupChannel.of(groupId)).get(GroupChannel.of(groupId));
         } finally {
