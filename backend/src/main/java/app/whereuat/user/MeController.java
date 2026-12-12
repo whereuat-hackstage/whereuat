@@ -1,0 +1,44 @@
+package app.whereuat.user;
+
+import app.whereuat.common.ApiException;
+import app.whereuat.common.BaseResponse;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.Instant;
+
+@Slf4j
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/me")
+public class MeController {
+    private final UserStore userStore;
+
+    public record UserProfile(String id, String username, String email, Instant createdAt, Instant emailVerifiedAt) {
+    }
+
+    @GetMapping
+    public BaseResponse<UserProfile> me(@AuthenticationPrincipal Jwt jwt) {
+        var user = currentUser(jwt);
+        return BaseResponse.ok(new UserProfile(user.id(), user.username(), user.email(), user.createdAt(),
+                user.emailVerifiedAt()));
+    }
+
+    @DeleteMapping
+    public BaseResponse<Void> delete(@AuthenticationPrincipal Jwt jwt) {
+        var user = currentUser(jwt);
+        userStore.delete(user);
+        log.info("Deleted user {}", user.id());
+        return BaseResponse.ok();
+    }
+
+    private User currentUser(Jwt jwt) {
+        return userStore.findById(jwt.getSubject()).orElseThrow(() -> ApiException.notFound("USER_NOT_FOUND"));
+    }
+}
