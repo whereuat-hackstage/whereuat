@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+# Production infrastructure and deployment (design §1, §3, §16). See infra/README.md.
+name: whereuat
+infra:
+  provider: bicep
+  path: infra
+  module: main
+hooks:
+  # Resource group + Key Vault first, then the secret values, so the backend can reference them.
+  preprovision:
+    posix:
+      shell: sh
+      run: ./infra/scripts/bootstrap.sh
+      continueOnError: false
+services:
+  backend:
+    project: ./backend
+    language: java
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+      platform: linux/amd64
+  qr:
+    project: ./functions/qr
+    language: java
+    host: function
+    dist: target/azure-functions/whereuat-qr
