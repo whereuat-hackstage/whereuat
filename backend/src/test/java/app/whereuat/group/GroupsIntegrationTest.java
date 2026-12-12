@@ -66,6 +66,9 @@ class GroupsIntegrationTest {
     @Autowired
     StringRedisTemplate redis;
 
+    @Autowired
+    GroupStore groupStore;
+
     private record TestUser(String id, String username, String token) {
     }
 
@@ -167,6 +170,44 @@ class GroupsIntegrationTest {
     }
 
     @Test
+    void aJoinCannotUseACodeThatWasRotatedAfterItWasLookedUp() throws Exception {
+        var owner = newUser();
+        var joiner = newUser();
+        var group = createGroup(owner, "Rotating race");
+        // The join looked the old code up just before the owner rotated it.
+        var groupId = groupStore.findGroupIdByJoinCode(group.joinCode()).orElseThrow();
+        var newCode = read(as(owner, post("/groups/" + groupId + "/join-code")), "$.data.joinCode");
+
+        assertThat(groupStore.addMember(groupId, group.joinCode(), joiner.id(), Instant.now(), 50))
+                .isEqualTo(GroupStore.JoinResult.GROUP_NOT_FOUND);
+        assertThat(groupStore.addMember(groupId, newCode, joiner.id(), Instant.now(), 50))
+                .isEqualTo(GroupStore.JoinResult.JOINED);
+    }
+
+    /**
+     * Join and leave each write the user's index and the group's member set (different cluster slots), so both
+     * must wait while another replica is changing the same user's memberships; otherwise they can interleave and
+     * leave the two out of sync.
+     */
+    @Test
+    void joinAndLeaveWaitForTheSameUsersMembershipChangeInProgress() throws Exception {
+        var group = createGroup(newUser(), "Locked");
+        var user = newUser();
+
+        holdMembershipLock(user, Duration.ofMillis(300));
+        var joinStarted = System.nanoTime();
+        join(user, group.joinCode()).andExpect(status().isOk());
+        assertThat(Duration.ofNanos(System.nanoTime() - joinStarted)).isGreaterThanOrEqualTo(Duration.ofMillis(250));
+
+        holdMembershipLock(user, Duration.ofMillis(300));
+        var leaveStarted = System.nanoTime();
+        leave(user, group.id(), user.id()).andExpect(status().isOk());
+        assertThat(Duration.ofNanos(System.nanoTime() - leaveStarted)).isGreaterThanOrEqualTo(Duration.ofMillis(250));
+
+        assertThat(redis.opsForSet().isMember("user:" + user.id() + ":groups", group.id())).isFalse();
+    }
+
+    @Test
     void whenTheOwnerLeavesTheLongestStandingMemberTakesOver() throws Exception {
         var owner = newUser();
         var first = newUser();
@@ -243,6 +284,11 @@ class GroupsIntegrationTest {
                 .andExpect(jsonPath("$.data.members.length()").value(1));
         assertThat(redis.hasKey("group:{" + solo.id() + "}")).isFalse();
         assertThat(redis.hasKey("user:" + owner.id() + ":groups")).isFalse();
+    }
+
+    /** Simulates another replica in the middle of changing this user's memberships. */
+    private void holdMembershipLock(TestUser user, Duration duration) {
+        redis.opsForValue().set("lock:membership:" + user.id(), "another-replica", duration);
     }
 
     private TestUser newUser() {
