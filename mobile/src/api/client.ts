@@ -45,9 +45,13 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     return send<T>(path, options, null);
   }
 
+  return withAccessToken((token) => send<T>(path, options, token));
+}
+
+export async function withAccessToken<T>(run: (token: string) => Promise<T>): Promise<T> {
   const token = tokenStore.getValidAccessToken() ?? (await refreshTokens());
   try {
-    return await send<T>(path, options, token);
+    return await run(token);
   } catch (error) {
     // The token can still be rejected (e.g. revoked by a password reset): retry once.
     if (error instanceof ApiError && error.status === 401) {
@@ -55,7 +59,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       // instead of rotating again.
       const current = tokenStore.getValidAccessToken();
       const retryToken = current && current !== token ? current : await refreshTokens();
-      return send<T>(path, options, retryToken);
+      return run(retryToken);
     }
     throw error;
   }
