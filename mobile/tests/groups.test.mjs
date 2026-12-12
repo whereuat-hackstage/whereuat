@@ -1,6 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCache } from '../src/groups/cache.ts';
+import { createGroupError } from '../src/groups/create.ts';
+
+test('create errors distinguish membership limits and name validation from outages', () => {
+  assert.match(createGroupError({ code: 'GROUP_LIMIT_REACHED', status: 409 }), /group limit/);
+  for (const code of ['INVALID_NAME', 'VALIDATION_FAILED']) {
+    assert.match(createGroupError({ code, status: 400 }), /group name/);
+  }
+  assert.doesNotMatch(createGroupError({ code: 'UNKNOWN_ERROR', status: 500 }), /connection/);
+  assert.doesNotMatch(createGroupError(), /connection/);
+});
+
+test('only network failures and timeouts suggest checking connectivity', () => {
+  assert.match(createGroupError({ code: 'NETWORK_ERROR', status: 0 }), /connection/);
+  assert.match(createGroupError({ code: 'TIMEOUT', status: 408 }), /connection/);
+});
 
 const group = { id: 'crew', joinCode: 'old' };
 const online = async () => new Uint8Array([1]);
