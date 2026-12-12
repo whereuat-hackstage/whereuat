@@ -10,6 +10,7 @@
     "backendExists": { "value": "${SERVICE_BACKEND_RESOURCE_EXISTS=false}" },
     "backendCpu": { "value": "${WHEREUAT_BACKEND_CPU=1}" },
     "backendMaxReplicas": { "value": "${WHEREUAT_BACKEND_MAX_REPLICAS=3}" },
-    "redisSku": { "value": "${WHEREUAT_REDIS_SKU=Balanced_B1}" }
+    "redisSku": { "value": "${WHEREUAT_REDIS_SKU=Balanced_B1}" },
+    "deployerRedisAccess": { "value": "${WHEREUAT_DEPLOYER_REDIS_ACCESS=false}" }
   }
 }

@@ -11,6 +11,8 @@ param backendExists bool
 param backendCpu int
 param backendMaxReplicas int
 param redisSku string
+@description('Load tests only: lets the deployer seed synthetic users straight into Redis (Entra ID)')
+param deployerRedisAccess bool
 param budgetStartDate string
 @description('GitHub repository (owner/name) whose `main` branch may deploy and tear down (#16, #17)')
 param githubRepository string
@@ -144,6 +146,17 @@ resource backendRedisAccess 'Microsoft.Cache/redisEnterprise/databases/accessPol
   properties: {
     accessPolicyName: 'default'
     user: { objectId: backendIdentity.properties.principalId }
+  }
+}
+
+// Load tests only (#20): the deployer seeds and cleans up synthetic users. Off by default; switched on and off with
+// WHEREUAT_DEPLOYER_REDIS_ACCESS + azd provision, never in the portal.
+resource deployerRedisAccessPolicy 'Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments@2025-07-01' = if (deployerRedisAccess && !empty(principalId)) {
+  parent: redisDatabase
+  name: 'deployer'
+  properties: {
+    accessPolicyName: 'default'
+    user: { objectId: principalId }
   }
 }
 
