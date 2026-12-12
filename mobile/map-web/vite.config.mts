@@ -30,6 +30,8 @@ function embedInApp(): Plugin {
 export default defineConfig({
   root,
   base: './',
+  // The 3D model is imported with `?inline` and ends up base64 in the page.
+  assetsInclude: ['**/*.glb'],
   plugins: [viteSingleFile(), embedInApp()],
   build: { outDir, emptyOutDir: true, target: 'es2020' },
 });

@@ -6,7 +6,8 @@ import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw';
 
 import { onAppMessage, send } from './bridge';
 import { FESTIVAL_CENTER } from './festival';
-import { addPlaces, clearSelection } from './places';
+import { addModel } from './model';
+import { addPlaces, clearSelection, LABEL_LAYER } from './places';
 import { addViewControls, setViewMode } from './view';
 
 // The page is a single HTML string inside the app, so there is no worker file next to it to load.
@@ -24,10 +25,14 @@ const map = new Map({
   zoom: 15.5,
   maxPitch: 70,
   attributionControl: { compact: true },
+  // Smooth edges on the 3D model.
+  canvasContextAttributes: { antialias: true },
 });
 
 map.once('load', () => {
   addPlaces(map);
+  // Above the place polygons, below their names.
+  addModel(map, LABEL_LAYER);
   addViewControls(map);
   onAppMessage((message) => {
     switch (message.type) {

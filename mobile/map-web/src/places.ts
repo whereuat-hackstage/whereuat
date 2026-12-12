@@ -7,7 +7,7 @@ import { send } from './bridge';
 const SOURCE = 'places';
 const FILL_LAYER = 'places-fill';
 const OUTLINE_LAYER = 'places-outline';
-const LABEL_LAYER = 'places-labels';
+export const LABEL_LAYER = 'places-labels';
 
 // Stands are a few metres wide: a fingertip that lands just outside one should still pick it.
 const TAP_TOLERANCE_PX = 10;
