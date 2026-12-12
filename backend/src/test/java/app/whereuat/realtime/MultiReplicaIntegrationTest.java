@@ -2,6 +2,7 @@ package app.whereuat.realtime;
 
 import app.whereuat.WhereuatBackendApplication;
 import app.whereuat.auth.AccessTokenService;
+import app.whereuat.common.RedisClusterContainer;
 import app.whereuat.group.GroupService;
 import app.whereuat.user.User;
 import app.whereuat.user.UserStatus;
@@ -29,7 +30,6 @@ import org.springframework.web.socket.client.standard.StandardWebSocketClient;
 import org.springframework.web.socket.messaging.SessionConnectedEvent;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 import org.springframework.web.socket.messaging.WebSocketStompClient;
-import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -52,14 +52,16 @@ import java.util.function.BooleanSupplier;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Two backend replicas (two application contexts on their own ports) sharing one Redis, with sharded pub/sub:
+ * Two backend replicas (two application contexts on their own ports) sharing one Redis in cluster mode, with sharded
+ * pub/sub as on Azure:
  * a client on each replica must see what happens on the other (design §8.2–§8.5).
  */
 @Testcontainers
 class MultiReplicaIntegrationTest {
 
+    /** Cluster mode with sharded pub/sub, as on Azure Managed Redis (OSS cluster policy). */
     @Container
-    static final GenericContainer<?> REDIS = new GenericContainer<>("redis:8").withExposedPorts(6379);
+    static final RedisClusterContainer REDIS = new RedisClusterContainer();
 
     static Replica one;
     static Replica two;
@@ -92,8 +94,7 @@ class MultiReplicaIntegrationTest {
         Map<String, Object> properties = Map.of(
                 "server.port", "0",
                 "spring.docker.compose.enabled", "false",
-                "spring.data.redis.host", REDIS.getHost(),
-                "spring.data.redis.port", REDIS.getMappedPort(6379).toString(),
+                "spring.data.redis.cluster.nodes", REDIS.node(),
                 "whereuat.auth.code-secret", "test-secret",
                 "whereuat.auth.jwt.private-key", pem("PRIVATE KEY", keys.getPrivate().getEncoded()),
                 "whereuat.auth.jwt.public-key", pem("PUBLIC KEY", keys.getPublic().getEncoded()),
@@ -315,7 +316,7 @@ class MultiReplicaIntegrationTest {
     }
 
     private static long channelSubscribers(String groupId) {
-        var client = RedisClient.create("redis://" + REDIS.getHost() + ":" + REDIS.getMappedPort(6379));
+        var client = RedisClient.create("redis://" + REDIS.node());
         try (var connection = client.connect()) {
             return connection.sync().pubsubShardNumsub(GroupChannel.of(groupId)).get(GroupChannel.of(groupId));
         } finally {
