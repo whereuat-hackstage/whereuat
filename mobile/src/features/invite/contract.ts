@@ -1,6 +1,6 @@
-// GroupService encodes 12 random bytes as unpadded base64url.
+// Design §7.1 sets the minimum. The QR Function accepts up to 64 characters.
 export function validCode(code: unknown): code is string {
-  return typeof code === 'string' && /^[a-zA-Z0-9_-]{16}$/.test(code);
+  return typeof code === 'string' && /^[a-zA-Z0-9_-]{16,64}$/.test(code);
 }
 
 export function scanCode(value: string) {
@@ -27,6 +27,8 @@ export function joinError(code: string, maxGroups: number) {
       return 'This invitation is no longer valid. Ask a member for the latest QR code.';
     case 'RATE_LIMITED':
       return 'Too many attempts. Wait a minute before trying again.';
+    case 'TRY_AGAIN':
+      return 'Your groups are being updated. Try again in a moment.';
     case 'NETWORK_ERROR':
     case 'TIMEOUT':
       return 'Couldn’t reach WhereUAt. Check your connection and try again.';

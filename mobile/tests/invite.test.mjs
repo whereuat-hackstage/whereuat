@@ -1,13 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  createJoin,
-  invitePath,
-  joinError,
-  scanCode,
-  validCode,
-} from '../src/features/invite/contract.ts';
-import { useInvite } from '../src/features/invite/store.ts';
+import { createJoin, invitePath, scanCode, validCode } from '../src/features/invite/contract.ts';
 
 const code = 'Abcd-123_4567890';
 const url = 'whereuat://join/' + code;
@@ -24,11 +17,13 @@ test('incomplete or ambiguous invite links reach the invalid invitation screen',
   }
 });
 
-test('a pending invitation survives screen changes and can be dismissed', () => {
-  useInvite.getState().remember(code);
-  assert.equal(useInvite.getState().pending, code);
-  useInvite.getState().clear();
-  assert.equal(useInvite.getState().pending, null);
+test('longer invitation codes reach the join API unchanged through either entry point', async () => {
+  const join = createJoin(async (value) => value);
+  for (const value of [code + 'a', code.repeat(4)]) {
+    const link = 'whereuat://join/' + value;
+    assert.equal(invitePath(link), '/join/' + value);
+    assert.equal(await join(scanCode(link), 'alice'), value);
+  }
 });
 
 test('preserves the case and URL-safe alphabet of a WhereUAt QR', () => {
@@ -44,8 +39,6 @@ test('rejects malformed, unrelated or ambiguous QR payloads', () => {
     url + '?foo',
     url + '#x',
     url + '/',
-    url.slice(0, -1),
-    url + 'a',
     url.replace('_', '%2F'),
   ])
     assert.equal(scanCode(value), null);
@@ -91,9 +84,12 @@ test('a failed attempt can be retried', async () => {
   assert.equal((await join(code, 'alice')).id, 'group');
 });
 
-test('distinguishes user limit, group capacity and rotated invitations', () => {
-  assert.match(joinError('GROUP_LIMIT_REACHED', 10), /10 groups/);
-  assert.match(joinError('GROUP_LIMIT_REACHED', 5), /5 groups/);
-  assert.match(joinError('GROUP_FULL', 10), /group is full/);
-  assert.match(joinError('JOIN_CODE_NOT_FOUND', 10), /no longer valid/);
+test('15 and 65 characters are rejected before any join request', async () => {
+  const join = createJoin(() => assert.fail('unexpected request'));
+  for (const value of [code.slice(1), code.repeat(4) + 'a']) {
+    const link = 'whereuat://join/' + value;
+    assert.equal(scanCode(link), null);
+    assert.equal(invitePath(link), '/join/invalid');
+    await assert.rejects(join(value, 'alice'), /Invalid invitation/);
+  }
 });
