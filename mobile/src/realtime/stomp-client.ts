@@ -103,6 +103,10 @@ function createClient(): Client {
         currentToken = await tokenForConnect();
         self.connectHeaders = { Authorization: `Bearer ${currentToken}` };
       } catch (error) {
+        // Never fall back to a previous token: without a fresh one this attempt has no
+        // credentials, the server refuses it, and the next attempt tries again.
+        currentToken = null;
+        self.connectHeaders = {};
         if (isApiError(error) && error.status === 401) {
           // The session is over (the auth store logs out too): stop trying.
           void self.deactivate();

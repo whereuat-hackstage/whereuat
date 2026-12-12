@@ -14,6 +14,8 @@ const MAX_FIX_AGE_MS = 2 * 60_000;
 
 let latest: LocationObject | null = null;
 let lastSentAt = 0;
+/** Bumped by reset(): a send that started before logout must not go out after it. */
+let generation = 0;
 
 /** Battery 0–100, or undefined where the device can't tell (e.g. simulators report -1). */
 async function batteryPercent(): Promise<number | undefined> {
@@ -43,12 +45,17 @@ export const locationSender = {
     }
     // Claim the slot before awaiting, so a GPS update and the timer can't both send.
     lastSentAt = now;
+    const started = generation;
+    const bat = await batteryPercent();
+    if (started !== generation) {
+      return; // Stopped (logout) while reading the battery.
+    }
     const { latitude, longitude, accuracy } = location.coords;
     const sent = realtime.publish(DESTINATION, {
       lat: latitude,
       lng: longitude,
       acc: accuracy ?? undefined,
-      bat: await batteryPercent(),
+      bat,
     });
     if (!sent) {
       // Not connected: dropped, not queued. Try again with the newest fix next time.
@@ -57,6 +64,7 @@ export const locationSender = {
   },
 
   reset(): void {
+    generation += 1;
     latest = null;
     lastSentAt = 0;
   },

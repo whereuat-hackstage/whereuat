@@ -1,5 +1,4 @@
 import * as Location from 'expo-location';
-import * as TaskManager from 'expo-task-manager';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
@@ -13,11 +12,33 @@ let watch: Location.LocationSubscription | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
 let starting: Promise<void> | null = null;
 
+async function stopBackgroundTask(): Promise<void> {
+  try {
+    if (await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)) {
+      await Location.stopLocationUpdatesAsync(LOCATION_TASK);
+    }
+  } catch {
+    // Not running (e.g. Expo Go): nothing to stop.
+  }
+}
+
+function stopForegroundUpdates(): void {
+  watch?.remove();
+  watch = null;
+  if (timer) clearInterval(timer);
+  timer = null;
+}
+
+/** Makes the running services match the current permissions; also called after a revoke. */
 async function startUpdates(): Promise<void> {
   const permission = useLocationPermission.getState();
   await permission.refresh();
   const { foreground, background } = useLocationPermission.getState();
   if (foreground !== 'granted') {
+    // Never allowed, or revoked in Settings: nothing may keep running.
+    stopForegroundUpdates();
+    await stopBackgroundTask();
+    locationSender.reset();
     return;
   }
 
@@ -42,7 +63,8 @@ async function startUpdates(): Promise<void> {
       });
     }
   } else {
-    // Expo Go, or background not allowed: send only while the app is open.
+    // Expo Go, or background not allowed (or no longer allowed): only while the app is open.
+    await stopBackgroundTask();
     watch ??= await Location.watchPositionAsync(
       { accuracy: Location.Accuracy.High, timeInterval: SEND_INTERVAL_MS, distanceInterval: 0 },
       (location) => locationSender.update(location),
@@ -65,17 +87,8 @@ export const locationSharing = {
 
   async stop(): Promise<void> {
     await starting;
-    watch?.remove();
-    watch = null;
-    if (timer) clearInterval(timer);
-    timer = null;
-    try {
-      if (await TaskManager.isTaskRegisteredAsync(LOCATION_TASK)) {
-        await Location.stopLocationUpdatesAsync(LOCATION_TASK);
-      }
-    } catch {
-      // Not running (e.g. Expo Go): nothing to stop.
-    }
+    stopForegroundUpdates();
+    await stopBackgroundTask();
     locationSender.reset();
   },
 };
